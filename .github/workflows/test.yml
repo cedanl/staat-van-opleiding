@@ -1,0 +1,20 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync
+      - run: uv run ruff check
+      - run: uv run playwright install --with-deps chromium
+      # De pariteitstest en de demodata-CLI-tests slaan zonder SVO_DEMO over; de rooktests op
+      # tests/fixtures/synthetisch_1cho.csv draaien altijd (reken- en renderpad, ook Ad en hbo).
+      - run: uv run pytest

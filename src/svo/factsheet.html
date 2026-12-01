@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Factsheet opleiding</title>
-<!-- data.js komt van bereken.R; de Npuls-assets (npuls.css, logo, vormen, illustraties) uit het assetpakket -->
-<script src="uit/data.js"></script>
-<script>document.write('<link rel="stylesheet" href="' + D.meta.assets + 'web/npuls.css">');</script>
+<!-- window.D (de data) wordt door svo/render.py vooraf in de pagina gezet; de Npuls-assets staan in assets/ -->
+<script>// Een fout bij opbouwen of tekenen: render.py meldt hem direct (window.renderfout) i.p.v. te wachten.
+window.addEventListener("error", e => { window.renderfout = window.renderfout || e.message; window.klaar = true; });
+document.write('<link rel="stylesheet" href="' + D.meta.assets + 'web/npuls.css">');</script>
 <style>
 @page { size: A4; margin: 0; }
 :root {
@@ -131,7 +132,7 @@ table.rg td { padding: .7mm 1.2mm; border-top: 1px solid var(--g200); vertical-a
 <script>
 // =====================================================================
 // Template: geen opleidingsspecifieke tekst. Koppen, getallen, vensters,
-// annotaties en de plaats van callouts komen uit window.D (bereken.R).
+// annotaties en de plaats van callouts komen uit window.D (svo bereken).
 // =====================================================================
 const M = D.meta, A = M.assets, VGL = M.vgl_kort;
 const C = { blauw:"#3D68EC", oranje:"#DD784B", groen:"#00AF81", geel:"#F4D74B", roze:"#F4D9DC", zwart:"#000", wit:"#fff",
@@ -292,7 +293,7 @@ const trendGrafiek = (host, t, extra={}) => lijnen(host, {xs:t.opl.map(p=>p.jaar
     if (k.id === "instroom") { const d = 100*(parseInt(k.waarde.replace(/\./g,""))-k.gem3)/k.gem3;
       vgl = `<b>${d>=0?"+":"−"}${pct(Math.abs(d))}</b> t.o.v. gemiddeld ${nl(k.gem3)}<br>in de drie jaar ervoor`; }
     else if (k.leeg) vgl = "nog niet waarneembaar";
-    else vgl = `Cohorten ${k.venster} samen: <b>${pct(k.o3)}</b> (n = ${nl(k.n3)})<br>${VGL}: <b>${pct(k.v3)}</b> (n = ${nl(k.nv3)})`;
+    else vgl = `Cohorten ${k.venster} samen: <b>${pct(k.o3)}</b> (n = ${nl(k.n3)})<br>${VGL}: <b>${pct(k.v3)}</b> (n ${k.nv3 == null ? "&lt; " + M.min_n : "= " + nl(k.nv3)})`;
     const d = h("div","kc c"+i, `<div class="label">${k.label}</div><div class="sub">${k.sub}</div>
       <div class="getal">${k.leeg ? "–" : k.waarde}</div><div class="mini" style="height:${k.id==="instroom"?10:7}mm;margin:2.6mm 0 1.4mm"></div><div class="vgl">${vgl}</div>`);
     kc.appendChild(d);
@@ -381,7 +382,7 @@ if (D.eerste) (function(){
     legenda: Object.entries(RK).filter(([k])=>eb.route.some(r=>r.delen.some(d=>d.groep===k))).map(([k,v])=>[v,k]),
     teken: host => { const [s,w,hh] = svgIn(host), rows = eb.route, rij = Math.min(46, hh/rows.length), lw = 44;
       rows.forEach((r,i)=>{ const y = i*rij + 4;
-        T(s, 0, y+9, r.groep, {"font-size":7.6*PT,"font-weight":600, fill:C.zwart}); T(s, 0, y+18, r.toon ? "n " + r.n : (r.n >= M.min_n ? `n ${r.n}, te klein om uit te splitsen` : `minder dan ${M.min_n}`), {"font-size":5.8*PT, fill:C.g600});
+        T(s, 0, y+9, r.groep, {"font-size":7.6*PT,"font-weight":600, fill:C.zwart}); T(s, 0, y+18, r.toon ? "n " + r.n : (r.klein ? `minder dan ${M.min_n}` : r.n == null ? "verborgen (privacy)" : `n ${r.n}, te klein om uit te splitsen`), {"font-size":5.8*PT, fill:C.g600});
         if (!r.toon) return; let x = lw;
         r.delen.forEach(d=>{ const ww = (w-lw)*d.aandeel/100; S("rect",{x, y, width:Math.max(0,ww-1), height:20, fill:RK[d.groep]||C.g200},s);
           if (ww > 24) T(s, x+4, y+13.5, pct(d.aandeel), {"font-size":6.6*PT,"font-weight":600, fill: d.groep==="Doorgaan"? C.wit : C.zwart}); x += ww; }); }); }});
@@ -455,7 +456,7 @@ if (D.eerste) (function(){
       if (gb.gem!=null) { S("line",{x1:X(gb.gem),x2:X(gb.gem),y1:-2,y2:gr.length*rij,stroke:C.zwart,"stroke-width":1,"stroke-dasharray":"2 2"},s); }
       gr.forEach((x,i)=>{ const y = i*rij + rij/2;
         T(s, 0, y+3, past(s, x.groep, 6.6*PT, lw-4), {"font-size":6.6*PT, fill:C.zwart});
-        if (!x.toon) { T(s, w, y+3, `<${M.min_n}`, {"text-anchor":"end","font-size":5.8*PT, fill:C.g600}); return; }
+        if (!x.toon) { T(s, w, y+3, x.klein ? `<${M.min_n}` : "verborgen", {"text-anchor":"end","font-size":5.8*PT, fill:C.g600}); return; }
         S("line",{x1:X(x.lo),x2:X(x.hi),y1:y,y2:y,stroke:C.sblauw,"stroke-width":3,"stroke-linecap":"round"},s);
         S("circle",{cx:X(x.uitval), cy:y, r:3.4, fill:C.blauw, stroke:"#fff","stroke-width":1},s);
         T(s, w, y-0.5, pct(x.uitval), {"text-anchor":"end","font-size":6.4*PT,"font-weight":600, fill:C.zwart});
@@ -493,7 +494,12 @@ if (D.eerste) (function(){
 function pas(el) { const regels = +el.dataset.fit, min = +(el.dataset.min || 14); let pt = parseFloat(getComputedStyle(el).fontSize) * 0.75;
   const lh = () => parseFloat(getComputedStyle(el).lineHeight);
   while (el.getBoundingClientRect().height > regels * lh() + 2 && pt > min) { pt -= 1; el.style.fontSize = pt + "pt"; } }
-document.fonts.ready.then(() => { document.querySelectorAll("[data-fit]").forEach(pas); tekenaars.forEach(f => f()); document.body.dataset.klaar = "1"; });
+// Signaal voor render.py: klaar na fonts + pas() + tekenen. Laden de fonts niet (offline), dan na 10 s toch verder.
+Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 10000))]).then(() => {
+  window.fontOk = [...document.fonts].some(f => /General Sans/.test(f.family) && f.status === "loaded");
+  try { document.querySelectorAll("[data-fit]").forEach(pas); tekenaars.forEach(f => f()); document.body.dataset.klaar = "1"; }
+  catch (e) { window.renderfout = String(e && e.message || e); }
+  window.klaar = true; });
 </script>
 </body>
 </html>

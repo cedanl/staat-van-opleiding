@@ -19,3 +19,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Uitzondering: Npuls-huisstijl
+
+De map `src/svo/assets/` (logo, illustraties, vormen, `npuls.css`) valt **niet** onder de MIT-licentie hierboven.
+Het is Npuls-huisstijl, overgenomen uit de publieke release `npuls-assets-v0.3.0` van cedanl/.github.
+Zie `src/svo/assets/BRON.md` voor de bron en de herkomst per bestand; de vormen zijn CC BY-SA 4.0.
