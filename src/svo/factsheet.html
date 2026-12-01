@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Factsheet opleiding</title>
-<!-- data.js komt van bereken.R; de Npuls-assets (npuls.css, logo, vormen, illustraties) uit het assetpakket -->
-<script src="uit/data.js"></script>
+<!-- window.D (de data) wordt door svo/render.py vooraf in de pagina gezet; de Npuls-assets staan in assets/ -->
 <script>document.write('<link rel="stylesheet" href="' + D.meta.assets + 'web/npuls.css">');</script>
 <style>
 @page { size: A4; margin: 0; }
@@ -131,7 +130,7 @@ table.rg td { padding: .7mm 1.2mm; border-top: 1px solid var(--g200); vertical-a
 <script>
 // =====================================================================
 // Template: geen opleidingsspecifieke tekst. Koppen, getallen, vensters,
-// annotaties en de plaats van callouts komen uit window.D (bereken.R).
+// annotaties en de plaats van callouts komen uit window.D (svo bereken).
 // =====================================================================
 const M = D.meta, A = M.assets, VGL = M.vgl_kort;
 const C = { blauw:"#3D68EC", oranje:"#DD784B", groen:"#00AF81", geel:"#F4D74B", roze:"#F4D9DC", zwart:"#000", wit:"#fff",
@@ -493,7 +492,10 @@ if (D.eerste) (function(){
 function pas(el) { const regels = +el.dataset.fit, min = +(el.dataset.min || 14); let pt = parseFloat(getComputedStyle(el).fontSize) * 0.75;
   const lh = () => parseFloat(getComputedStyle(el).lineHeight);
   while (el.getBoundingClientRect().height > regels * lh() + 2 && pt > min) { pt -= 1; el.style.fontSize = pt + "pt"; } }
-document.fonts.ready.then(() => { document.querySelectorAll("[data-fit]").forEach(pas); tekenaars.forEach(f => f()); document.body.dataset.klaar = "1"; });
+// Signaal voor render.py: klaar na fonts + pas() + tekenen. Laden de fonts niet (offline), dan na 10 s toch verder.
+Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 10000))]).then(() => {
+  window.fontOk = [...document.fonts].some(f => /General Sans/.test(f.family) && f.status === "loaded");
+  document.querySelectorAll("[data-fit]").forEach(pas); tekenaars.forEach(f => f()); document.body.dataset.klaar = "1"; window.klaar = true; });
 </script>
 </body>
 </html>

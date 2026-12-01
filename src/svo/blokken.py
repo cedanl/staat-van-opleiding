@@ -1023,12 +1023,10 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
 
 
 def standaard_assets() -> str:
-    """Map met het Npuls-assetpakket als file-URL (zelfde keuze als bereken.R)."""
-    thuis = os.environ.get("USERPROFILE") or os.environ.get("HOME") or str(Path.home())
-    pad = os.environ.get("NPULS_ASSETS_DIR") or str(
-        Path(thuis) / ".cache" / "ceda" / "npuls-assets" / "0.3.0"
-    )
-    return "file:///" + pad.replace("\\", "/") + "/"
+    """Map met de Npuls-assets als file-URL: `NPULS_ASSETS_DIR`, anders de assets in het pakket."""
+    pad = os.environ.get("NPULS_ASSETS_DIR")
+    pad = Path(pad) if pad else Path(__file__).resolve().parent / "assets"
+    return pad.resolve().as_uri() + "/"
 
 
 # ---- onderdelen met eigen logica ------------------------------------------------------------------------------------

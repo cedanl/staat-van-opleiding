@@ -1,8 +1,9 @@
-"""Opdrachtregel: `svo bereken --invoer <1cho.csv> (--opleiding "<naam>" ... | --alle) [--uit uit/]`."""
+"""Opdrachtregel: `svo maak|bereken --invoer <1cho.csv> (--opleiding "<naam>" ... | --alle) [--uit uit/]`."""
 
 from __future__ import annotations
 
 import argparse
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -12,6 +13,7 @@ import polars as pl
 from .blokken import bouw_factsheet
 from .cohort import Instelling, kies_opleiding, lees_instelling
 from .export import schrijf_js, schrijf_json, slug
+from .render import Renderer, RenderFout
 
 
 def alle_opleidingen(inst: Instelling) -> list[str]:
@@ -21,48 +23,103 @@ def alle_opleidingen(inst: Instelling) -> list[str]:
     return sorted(namen.to_list())
 
 
-def bereken(args: argparse.Namespace) -> int:
-    t0 = time.perf_counter()
-    inst = lees_instelling(args.invoer, studielast=args.studielast, dec_pad=args.dec)
-    t_inlezen = time.perf_counter() - t0
+def _opleidingen(args: argparse.Namespace, inst: Instelling):
+    """Geef per opleiding `(naam, slug, D)`; bij --alle slaat een mislukte opleiding over."""
     if args.alle:
-        namen = alle_opleidingen(inst)
-        vorm = None  # een vorm geldt alleen voor losse opleidingen
+        namen, vorm = alle_opleidingen(inst), None  # een vorm geldt alleen voor losse opleidingen
     else:
-        namen = args.opleiding
-        vorm = args.vorm
-    uit = Path(args.uit)
+        namen, vorm = args.opleiding, args.vorm
     gebruikt: set[str] = set()
-    mislukt: list[tuple[str, str]] = []
-    laatste = None
+    mislukt = 0
     for naam in namen:
-        t1 = time.perf_counter()
         try:
             opl = kies_opleiding(inst, naam, vorm)
             D = bouw_factsheet(inst, opl)
         except Exception as e:  # een opleiding die niet lukt mag de rest niet tegenhouden
             if not args.alle:
                 raise
-            mislukt.append((naam, f"{type(e).__name__}: {e}"))
+            mislukt += 1
             print(f"Overgeslagen: {naam}: {e}", file=sys.stderr)
             continue
         s = slug(naam)
         if s in gebruikt:  # twee namen met dezelfde slug: de code maakt ze uniek
             s = f"{s}-{opl.code}"
         gebruikt.add(s)
+        yield naam, s, D
+    args.aantal, args.mislukt = len(namen), mislukt
+
+
+def bereken(args: argparse.Namespace) -> int:
+    t0 = time.perf_counter()
+    inst = lees_instelling(args.invoer, studielast=args.studielast, dec_pad=args.dec)
+    t_inlezen = time.perf_counter() - t0
+    uit = Path(args.uit)
+    laatste = None
+    t1 = time.perf_counter()
+    for _naam, s, D in _opleidingen(args, inst):
         pad = schrijf_json(D, uit / f"{s}.json")
         laatste = D
         print(f"Geschreven: {pad} ({time.perf_counter() - t1:.2f} s)")
+        t1 = time.perf_counter()
     if laatste is not None and not args.geen_js:
         js = Path(args.js) if args.js else uit / "data.js"
         schrijf_js(laatste, js)
         print(f"Geschreven: {js}")
     totaal = time.perf_counter() - t0
     print(
-        f"Klaar: {len(namen) - len(mislukt)} van {len(namen)} opleidingen in {totaal:.2f} s "
+        f"Klaar: {args.aantal - args.mislukt} van {args.aantal} opleidingen in {totaal:.2f} s "
         f"(inlezen en voorbereiden {t_inlezen:.2f} s)"
     )
-    return 1 if mislukt and not args.alle else 0
+    return 1 if args.mislukt and not args.alle else 0
+
+
+def maak(args: argparse.Namespace) -> int:
+    """Bereken en render: `uit/factsheet_<slug>.pdf` per opleiding."""
+    t0 = time.perf_counter()
+    inst = lees_instelling(args.invoer, studielast=args.studielast, dec_pad=args.dec)
+    uit = Path(args.uit)
+    gemaakt = 0
+    fouten = 0
+    try:
+        with Renderer() as r:
+            t1 = time.perf_counter()
+            for naam, s, D in _opleidingen(args, inst):
+                try:
+                    pdf = r.pdf(D, uit / f"factsheet_{s}.pdf")
+                except RenderFout as e:
+                    if not args.alle:
+                        raise
+                    fouten += 1
+                    print(f"Mislukt: {naam}: {e}", file=sys.stderr)
+                    continue
+                if args.voorbeeld:
+                    doel = Path("voorbeelden")
+                    doel.mkdir(exist_ok=True)
+                    shutil.copy(pdf, doel / pdf.name)
+                gemaakt += 1
+                print(f"PDF: {pdf} ({time.perf_counter() - t1:.2f} s)")
+                t1 = time.perf_counter()
+            for w in r.waarschuwingen:
+                print(f"Waarschuwing: {w}", file=sys.stderr)
+    except RenderFout as e:
+        print(f"Fout: {e}", file=sys.stderr)
+        return 1
+    print(f"Klaar: {gemaakt} van {args.aantal} PDF's in {time.perf_counter() - t0:.2f} s")
+    return 1 if (args.mislukt or fouten) and not args.alle else 0
+
+
+def ververs(args: argparse.Namespace) -> int:
+    from .verversen import ververs_studielast
+
+    ververs_studielast(args.bron, args.uit)
+    return 0
+
+
+def preview(args: argparse.Namespace) -> int:
+    from .preview import maak_preview
+
+    maak_preview(args.pdf, args.map, args.dpi)
+    return 0
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -80,5 +137,25 @@ def main(argv: list[str] | None = None) -> None:
     b.add_argument("--js", help="pad voor data.js (standaard <uit>/data.js)")
     b.add_argument("--geen-js", action="store_true", help="schrijf geen data.js")
     b.set_defaults(functie=bereken)
+    m = sub.add_parser("maak", help="bereken en maak per opleiding een PDF (Playwright)")
+    m.add_argument("--invoer", required=True, help="1CHO-bestand (;-gescheiden)")
+    g2 = m.add_mutually_exclusive_group(required=True)
+    g2.add_argument("--opleiding", action="append", help='opleidingsnaam, bijv. "M Marketing"')
+    g2.add_argument("--alle", action="store_true", help="alle opleidingen van de instelling")
+    m.add_argument("--uit", default="uit", help="uitvoermap (standaard uit/)")
+    m.add_argument("--vorm", help="opleidingsvorm (standaard: de vorm met de meeste eerstejaars)")
+    m.add_argument("--dec", help="decodeertabel Dec_instellingscode.csv (instellingscode;naam)")
+    m.add_argument("--studielast", help="DUO-studielasttabel (standaard data/studielast_croho.csv)")
+    m.add_argument("--voorbeeld", action="store_true", help="kopieer de PDF's ook naar voorbeelden/")
+    m.set_defaults(functie=maak)
+    v = sub.add_parser("ververs-studielast", help="haal de DUO-studielasttabel opnieuw op (CKAN)")
+    v.add_argument("bron", nargs="?", help="een al gedownload DUO-csv gebruiken i.p.v. downloaden")
+    v.add_argument("--uit", help="uitvoerbestand (standaard data/studielast_croho.csv)")
+    v.set_defaults(functie=ververs)
+    pv = sub.add_parser("preview", help="PNG per pagina van een factsheet-PDF")
+    pv.add_argument("pdf")
+    pv.add_argument("map")
+    pv.add_argument("--dpi", type=int, default=110)
+    pv.set_defaults(functie=preview)
     args = p.parse_args(argv)
     raise SystemExit(args.functie(args))

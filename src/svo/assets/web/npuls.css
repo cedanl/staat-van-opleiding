@@ -1,0 +1,136 @@
+/* GEGENEREERD uit design-tokens.json — niet met de hand bewerken (scripts/gen_npuls_css.py, sjabloon scripts/npuls.css.tmpl) */
+/* Npuls web-laag v0.3.0 - waarden komen uit vormgever-npuls-huisstijl/references/design-tokens.json */
+/* General Sans (Fontshare) met Plus Jakarta Sans als digitale vervanger. Cooper Light: lokaal installeren, zie ../fonts.md */
+@import url('https://api.fontshare.com/v2/css?f[]=general-sans@400,600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --npuls-oranje: #DD784B; --npuls-zwart: #000000; --npuls-roze: #F4D9DC; --npuls-blauw: #3D68EC;
+  --npuls-geel: #F4D74B; --npuls-groen: #00AF81; --npuls-wit: #FFFFFF;
+  --npuls-licht-groen: #CCEEE6; --npuls-licht-blauw: #D6E2FD; --npuls-licht-roze: #FAEAEA;
+  --npuls-licht-oranje: #FFE4D8; --npuls-licht-geel: #FCF5D4;
+  --npuls-grijs-50: #F7F7F8; --npuls-grijs-100: #ECECEE; --npuls-grijs-200: #DCDCE0; --npuls-grijs-400: #9A9AA2;
+  --npuls-grijs-600: #5C5C66; --npuls-grijs-800: #2B2B31; --npuls-grijs: #E6E6E6;
+  --npuls-font-primary: 'General Sans', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --npuls-font-secondary: 'Cooper Light', 'Cooper Lt BT', Georgia, 'Times New Roman', serif;
+  --npuls-h1: clamp(40px, 5vw, 56px); --npuls-h2: clamp(28px, 3.5vw, 36px); --npuls-h3: clamp(20px, 2.4vw, 24px);
+  --npuls-body: 16px; --npuls-label: 12.5px;
+  --npuls-space-xs: 4px; --npuls-space-sm: 8px; --npuls-space-md: 16px; --npuls-space-lg: 24px;
+  --npuls-space-xl: 32px; --npuls-space-2xl: 48px; --npuls-space-3xl: 64px; --npuls-space-4xl: 96px;
+  --npuls-radius-sm: 6px; --npuls-radius-md: 12px; --npuls-radius-lg: 20px; --npuls-radius-xl: 32px; --npuls-radius-pill: 9999px;
+  --npuls-shadow-sm: 0 1px 2px rgba(0,0,0,0.06);
+  --npuls-shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --npuls-shadow-lg: 0 12px 32px rgba(0,0,0,0.12);
+}
+
+/* Aliassen voor cedapress-decks (frame.html): korte namen op de tokens hierboven */
+:root {
+  --licht-groen: var(--npuls-licht-groen); --licht-blauw: var(--npuls-licht-blauw); --licht-roze: var(--npuls-licht-roze);
+  --licht-oranje: var(--npuls-licht-oranje); --licht-geel: var(--npuls-licht-geel);
+  --font-primair: var(--npuls-font-primary); --font-secundair: var(--npuls-font-secondary);
+}
+
+body { font-family: var(--npuls-font-primary); font-size: var(--npuls-body); font-weight: 400; color: var(--npuls-zwart); }
+h1, h2, h3 { font-weight: 600; margin: 0 0 var(--npuls-space-md); }
+h1 { font-size: var(--npuls-h1); } h2 { font-size: var(--npuls-h2); } h3 { font-size: var(--npuls-h3); }
+.npuls-label { font-size: var(--npuls-label); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+.npuls-intro, .npuls-quote { font-family: var(--npuls-font-secondary); font-weight: 300; }
+
+/* Toegestane kleurcombinaties (allowed_combinations). Zwart nooit als achtergrond.
+   Gebruik: class="bg-blauw fg-geel". Verboden: geel-op-groen, groen-op-blauw. */
+.bg-oranje { background: var(--npuls-oranje); } .bg-roze { background: var(--npuls-roze); }
+.bg-blauw { background: var(--npuls-blauw); } .bg-geel { background: var(--npuls-geel); }
+.bg-groen { background: var(--npuls-groen); } .bg-wit { background: var(--npuls-wit); }
+.bg-licht-groen { background: var(--npuls-licht-groen); } .bg-licht-blauw { background: var(--npuls-licht-blauw); }
+.bg-licht-roze { background: var(--npuls-licht-roze); } .bg-licht-oranje { background: var(--npuls-licht-oranje); }
+.bg-licht-geel { background: var(--npuls-licht-geel); }
+.fg-oranje { color: var(--npuls-oranje); } .fg-zwart { color: var(--npuls-zwart); } .fg-roze { color: var(--npuls-roze); } .fg-blauw { color: var(--npuls-blauw); }
+.fg-geel { color: var(--npuls-geel); } .fg-groen { color: var(--npuls-groen); } .fg-wit { color: var(--npuls-wit); }
+/* kant-en-klare paren (achtergrond-voorgrond) */
+.npuls-blauw-wit { background: var(--npuls-blauw); color: var(--npuls-wit); }
+.npuls-blauw-geel { background: var(--npuls-blauw); color: var(--npuls-geel); }
+.npuls-blauw-roze { background: var(--npuls-blauw); color: var(--npuls-roze); }
+.npuls-roze-blauw { background: var(--npuls-roze); color: var(--npuls-blauw); }
+.npuls-roze-groen { background: var(--npuls-roze); color: var(--npuls-groen); }
+.npuls-roze-zwart { background: var(--npuls-roze); color: var(--npuls-zwart); }
+.npuls-roze-oranje { background: var(--npuls-roze); color: var(--npuls-oranje); }
+.npuls-geel-oranje { background: var(--npuls-geel); color: var(--npuls-oranje); }
+.npuls-geel-zwart { background: var(--npuls-geel); color: var(--npuls-zwart); }
+.npuls-geel-blauw { background: var(--npuls-geel); color: var(--npuls-blauw); }
+.npuls-groen-roze { background: var(--npuls-groen); color: var(--npuls-roze); }
+.npuls-groen-zwart { background: var(--npuls-groen); color: var(--npuls-zwart); }
+.npuls-oranje-zwart { background: var(--npuls-oranje); color: var(--npuls-zwart); }
+.npuls-oranje-roze { background: var(--npuls-oranje); color: var(--npuls-roze); }
+.npuls-wit-blauw { background: var(--npuls-wit); color: var(--npuls-blauw); }
+.npuls-wit-zwart { background: var(--npuls-wit); color: var(--npuls-zwart); }
+.npuls-wit-groen { background: var(--npuls-wit); color: var(--npuls-groen); }
+.npuls-wit-oranje { background: var(--npuls-wit); color: var(--npuls-oranje); }
+.npuls-licht-groen-blauw { background: var(--npuls-licht-groen); color: var(--npuls-blauw); }
+.npuls-licht-groen-zwart { background: var(--npuls-licht-groen); color: var(--npuls-zwart); }
+.npuls-licht-groen-groen { background: var(--npuls-licht-groen); color: var(--npuls-groen); }
+.npuls-licht-blauw-blauw { background: var(--npuls-licht-blauw); color: var(--npuls-blauw); }
+.npuls-licht-blauw-zwart { background: var(--npuls-licht-blauw); color: var(--npuls-zwart); }
+.npuls-licht-roze-blauw { background: var(--npuls-licht-roze); color: var(--npuls-blauw); }
+.npuls-licht-roze-zwart { background: var(--npuls-licht-roze); color: var(--npuls-zwart); }
+.npuls-licht-roze-groen { background: var(--npuls-licht-roze); color: var(--npuls-groen); }
+.npuls-licht-roze-oranje { background: var(--npuls-licht-roze); color: var(--npuls-oranje); }
+.npuls-licht-oranje-blauw { background: var(--npuls-licht-oranje); color: var(--npuls-blauw); }
+.npuls-licht-oranje-zwart { background: var(--npuls-licht-oranje); color: var(--npuls-zwart); }
+.npuls-licht-oranje-oranje { background: var(--npuls-licht-oranje); color: var(--npuls-oranje); }
+.npuls-licht-geel-blauw { background: var(--npuls-licht-geel); color: var(--npuls-blauw); }
+.npuls-licht-geel-zwart { background: var(--npuls-licht-geel); color: var(--npuls-zwart); }
+.npuls-licht-geel-oranje { background: var(--npuls-licht-geel); color: var(--npuls-oranje); }
+
+/* cedapress-decks: slide-varianten, kaarten, heldenkaart en icoontegels, gegenereerd uit slide_roles, card_roles en tile_pairs.
+   De deck-frame (cedapress/renderers/html/frame.html) houdt alleen layout; wijzig kleurrollen in design-tokens.json. */
+/* Slide-varianten (slide_roles): --paper = achtergrond, --ink = tekst, --accent = accentdeel, --accent-2 = openingsteken citaat */
+.s-blauw { --paper: var(--npuls-blauw); --ink: var(--npuls-wit); --accent: var(--npuls-geel); --accent-2: var(--npuls-roze); }
+.s-roze { --paper: var(--npuls-roze); --ink: var(--npuls-zwart); --accent: var(--npuls-blauw); --accent-2: var(--npuls-oranje); }
+.s-groen { --paper: var(--npuls-groen); --ink: var(--npuls-zwart); --accent: var(--npuls-roze); --accent-2: var(--npuls-zwart); }
+.s-oranje { --paper: var(--npuls-oranje); --ink: var(--npuls-zwart); --accent: var(--npuls-roze); --accent-2: var(--npuls-zwart); }
+.s-geel { --paper: var(--npuls-geel); --ink: var(--npuls-zwart); --accent: var(--npuls-blauw); --accent-2: var(--npuls-oranje); }
+.s-wit { --paper: var(--npuls-wit); --ink: var(--npuls-zwart); --accent: var(--npuls-blauw); --accent-2: var(--npuls-groen); }
+.s-lgeel { --paper: var(--npuls-licht-geel); --ink: var(--npuls-zwart); --accent: var(--npuls-oranje); --accent-2: var(--npuls-blauw); }
+.s-lblauw { --paper: var(--npuls-licht-blauw); --ink: var(--npuls-zwart); --accent: var(--npuls-blauw); --accent-2: var(--npuls-oranje); }
+.s-lgroen { --paper: var(--npuls-licht-groen); --ink: var(--npuls-zwart); --accent: var(--npuls-groen); --accent-2: var(--npuls-oranje); }
+.s-loranje { --paper: var(--npuls-licht-oranje); --ink: var(--npuls-zwart); --accent: var(--npuls-oranje); --accent-2: var(--npuls-blauw); }
+.s-lroze { --paper: var(--npuls-licht-roze); --ink: var(--npuls-zwart); --accent: var(--npuls-oranje); --accent-2: var(--npuls-blauw); }
+/* Titel en citaat op verzadigde vlakken, alleen waar de rol afwijkt van de tekstkleur; op wit en licht-* volgt de titel de layout */
+.s-blauw .quote { color: var(--npuls-geel); }
+/* Markering achter het accentdeel van de titel, waar het accent als tekst te weinig contrast haalt (title_highlight) */
+.s-groen .slide-head h2 .hl { color: var(--ink); background: var(--npuls-roze); padding: 0 .1em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.s-oranje .slide-head h2 .hl { color: var(--ink); background: var(--npuls-roze); padding: 0 .1em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* Kaarten (card_roles); licht-* kaarten gebruiken de rollen van npuls-wit */
+.card.blauw { background: var(--npuls-blauw); color: var(--npuls-wit); }
+.card.oranje { background: var(--npuls-oranje); color: var(--npuls-zwart); }
+.card.groen { background: var(--npuls-groen); color: var(--npuls-zwart); }
+.card.geel { background: var(--npuls-geel); color: var(--npuls-zwart); }
+.card.roze { background: var(--npuls-roze); color: var(--npuls-zwart); }
+.card.wit { background: var(--npuls-wit); color: var(--npuls-zwart); }
+.card.lgroen { background: var(--npuls-licht-groen); color: var(--npuls-zwart); }
+.card.lblauw { background: var(--npuls-licht-blauw); color: var(--npuls-zwart); }
+.card.lroze { background: var(--npuls-licht-roze); color: var(--npuls-zwart); }
+.card.loranje { background: var(--npuls-licht-oranje); color: var(--npuls-zwart); }
+.card.lgeel { background: var(--npuls-licht-geel); color: var(--npuls-zwart); }
+/* Heldenkaart: standaardkleur uit component_defaults.hero, en .held.<kleur> voor alle kaartkleuren (ook de standaard) */
+.held { background: var(--npuls-groen); color: var(--npuls-zwart); }
+.held.blauw { background: var(--npuls-blauw); color: var(--npuls-wit); }
+.held.oranje { background: var(--npuls-oranje); color: var(--npuls-zwart); }
+.held.groen { background: var(--npuls-groen); color: var(--npuls-zwart); }
+.held.geel { background: var(--npuls-geel); color: var(--npuls-zwart); }
+.held.roze { background: var(--npuls-roze); color: var(--npuls-zwart); }
+.held.wit { background: var(--npuls-wit); color: var(--npuls-zwart); }
+/* Icoontegels (tile_pairs.icon_fg): tegelkleur en kleur van het icoon */
+.ico.blauw { background: var(--npuls-blauw); color: var(--npuls-geel); }
+.ico.geel { background: var(--npuls-geel); color: var(--npuls-blauw); }
+.ico.groen { background: var(--npuls-groen); color: var(--npuls-roze); }
+.ico.oranje { background: var(--npuls-oranje); color: var(--npuls-zwart); }
+.ico.roze { background: var(--npuls-roze); color: var(--npuls-blauw); }
+.ico.wit { background: var(--npuls-wit); color: var(--npuls-blauw); }
+
+/* Decks: class="npuls-slide" op de slide */
+.npuls-slide { position: relative; overflow: hidden; font-family: var(--npuls-font-primary); }
+/* Logo linksboven: <img class="npuls-logo" src="logos/npuls-logo-horizontaal-zwart.png" alt="Npuls"> (wit op blauw/groen/oranje) */
+.npuls-logo { position: absolute; top: 3%; left: 3%; height: 6%; width: auto; }
+/* Bogen rechtsonder: <img class="npuls-bogen" src="vormen/bogen.svg" alt=""> */
+.npuls-bogen { position: absolute; right: 0; bottom: 0; height: 45%; width: auto; pointer-events: none; }
