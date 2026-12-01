@@ -102,6 +102,9 @@ def test_maak_schrijft_pdf_voor_elk_type(tmp_path, capsys, naam):
     assert code == 0, err
     pdf = next(tmp_path.glob("factsheet_*.pdf"))
     assert pdf.read_bytes().startswith(b"%PDF")
+    import pypdfium2 as pdfium
+
+    assert len(pdfium.PdfDocument(str(pdf))) == 4  # Ad, bachelor en master: altijd 4 pagina's
 
 
 def test_voorbeeld_kopieert_naar_de_opgegeven_map(tmp_path, capsys):

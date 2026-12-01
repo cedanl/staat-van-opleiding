@@ -933,8 +933,8 @@
     "duur_leeg": false,
     "nominaal": 1,
     "door": null,
-    "noot_status": "Situatie 2 jaar na instroom (nominaal + 1) voor het nieuwste cohort met minstens 10 waarneembare studenten. Elke student telt één keer, in deze volgorde: diploma eigen opleiding, diploma elders op hetzelfde niveau, nog bezig, switch (zelfde niveau), ander niveau, uitval. Cellen onder 10 vallen onder overig.",
-    "noot_rend": "Diploma van de instelling op hetzelfde niveau binnen k jaar, alle eerstejaars; een cohort telt als instroomjaar + k niet na 2023 ligt. Per k het nieuwste waarneembare cohort; sparkline: laatste 6 cohorten.",
+    "noot_status": "Nominaal + 1 = 2 jaar na instroom, nieuwste cohort met minstens 10 waarneembare studenten. Elke student telt één keer; cellen onder 10 vallen onder overig.",
+    "noot_rend": "Diploma van de instelling op hetzelfde niveau binnen k jaar, alle eerstejaars. Per k het nieuwste waarneembare cohort; sparkline: laatste 6 cohorten.",
     "noot_duur": "Van de afgestudeerden in de eigen opleiding uit cohorten 2016–2020 (n = 447): studiejaren tot het diploma. Nominale duur: 60 EC = 1 jaar (DUO, Overzicht Erkenningen ho)."
   },
   "groepen": {
@@ -1200,43 +1200,43 @@
     "regels": [
       {
         "id": "uitval_nieuw",
-        "r": "Uitval nieuwste cohort wijkt af",
-        "d": "Gestopt zonder diploma binnen 2 jaar, nieuwste waarneembare cohort (minstens 30 studenten), tegen alle wo-masters",
+        "r": "Uitval: nieuwste cohort",
+        "d": "nieuwste cohort (minstens 30) tegen alle wo-masters",
         "drempel": "5 pp",
         "gewicht": "1,5"
       },
       {
         "id": "uitval_vgl",
-        "r": "Uitval wijkt af",
-        "d": "Gestopt zonder diploma binnen 2 jaar, laatste 3 cohorten samen, tegen alle wo-masters",
+        "r": "Uitval: 3 cohorten",
+        "d": "laatste 3 cohorten samen tegen alle wo-masters",
         "drempel": "5 pp",
         "gewicht": "1,2"
       },
       {
         "id": "rend_nieuw",
-        "r": "Rendement nieuwste cohort wijkt af",
-        "d": "Diploma binnen 2 jaar, nieuwste waarneembare cohort (minstens 30 studenten), tegen alle wo-masters",
+        "r": "Rendement: nieuwste cohort",
+        "d": "nieuwste cohort (minstens 30) tegen alle wo-masters",
         "drempel": "5 pp",
         "gewicht": "1,4"
       },
       {
         "id": "rend_vgl",
-        "r": "Rendement wijkt af",
-        "d": "Diploma binnen 2 jaar, laatste 3 cohorten, tegen alle wo-masters",
+        "r": "Rendement: 3 cohorten",
+        "d": "laatste 3 cohorten samen tegen alle wo-masters",
         "drempel": "5 pp",
         "gewicht": "1,1"
       },
       {
         "id": "switch_nieuw",
-        "r": "Switch nieuwste cohort wijkt af",
-        "d": "switch binnen 1 jaar, nieuwste waarneembare cohort (minstens 30 studenten), tegen alle wo-masters",
+        "r": "Switch: nieuwste cohort",
+        "d": "nieuwste cohort (minstens 30) tegen alle wo-masters",
         "drempel": "3 pp",
         "gewicht": "0,9"
       },
       {
         "id": "switch_vgl",
-        "r": "Switch wijkt af",
-        "d": "switch binnen 1 jaar (zelfde niveau), laatste 3 cohorten, tegen alle wo-masters",
+        "r": "Switch: 3 cohorten",
+        "d": "laatste 3 cohorten samen (zelfde niveau) tegen alle wo-masters",
         "drempel": "3 pp",
         "gewicht": "0,7"
       },
@@ -1250,14 +1250,14 @@
       {
         "id": "groep_kloof",
         "r": "Verschil tussen groepen",
-        "d": "grootste vaste vergelijking op de groepenpagina",
+        "d": "grootste vaste vergelijking (deze pagina)",
         "drempel": "10 pp",
         "gewicht": "1,0"
       },
       {
         "id": "uitval_trend",
         "r": "Uitval verandert",
-        "d": "laatste 3 cohorten samen tegen de 3 daarvoor",
+        "d": "laatste 3 cohorten tegen de 3 daarvoor",
         "drempel": "5 pp",
         "gewicht": "0,6"
       },

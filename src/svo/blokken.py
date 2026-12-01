@@ -673,7 +673,7 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
             + (
                 f"{pct(dip_o)} heeft een diploma van deze opleiding"
                 if dip_o is not None
-                else "waar staan de studenten?"
+                else "de verdeling over diploma, nog bezig, switch en uitval"
             )
             + (f"; {pct(dip_v)} bij {vgl_kort}" if dip_v is not None else "")
         ),
@@ -699,12 +699,11 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
         "nominaal": nom,
         "door": door,
         "noot_status": (
-            f"Situatie {horizon} jaar na instroom (nominaal + 1) voor het nieuwste cohort met minstens {MIN_N} waarneembare studenten. Elke student telt één keer, in deze volgorde: "
-            "diploma eigen opleiding, diploma elders op hetzelfde niveau, nog bezig, switch (zelfde niveau), ander niveau, uitval. "
-            f"Cellen onder {MIN_N} vallen onder overig."
+            f"Nominaal + 1 = {horizon} jaar na instroom, nieuwste cohort met minstens {MIN_N} waarneembare studenten. "
+            f"Elke student telt één keer; cellen onder {MIN_N} vallen onder overig."
         ),
         "noot_rend": (
-            f"Diploma van de instelling op hetzelfde niveau binnen k jaar, alle eerstejaars; een cohort telt als instroomjaar + k niet na {L} ligt. Per k het nieuwste waarneembare cohort; sparkline: laatste {SPARK} cohorten."
+            f"Diploma van de instelling op hetzelfde niveau binnen k jaar, alle eerstejaars. Per k het nieuwste waarneembare cohort; sparkline: laatste {SPARK} cohorten."
         ),
         "noot_duur": (
             f"Van de afgestudeerden in de eigen opleiding uit cohorten {min(duur_c)}–{max(duur_c)} ({n_tekst(duur_df.height)}): "
@@ -969,27 +968,24 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
         "vgl_gem": gemiddeld(pc_v),
         "kolommen": kolommen,
         "regels": [
-            {"id": "uitval_nieuw", "r": "Uitval nieuwste cohort wijkt af",
-             "d": f"{uitval_label}, nieuwste waarneembare cohort (minstens {MIN_N_REGEL} studenten), tegen {vgl_kort}",
-             "drempel": "5 pp"},
-            {"id": "uitval_vgl", "r": "Uitval wijkt af",
-             "d": f"{uitval_label}, laatste 3 cohorten samen, tegen {vgl_kort}", "drempel": "5 pp"},
-            {"id": "rend_nieuw", "r": "Rendement nieuwste cohort wijkt af",
-             "d": f"{rend_label}, nieuwste waarneembare cohort (minstens {MIN_N_REGEL} studenten), tegen {vgl_kort}",
-             "drempel": "5 pp"},
-            {"id": "rend_vgl", "r": "Rendement wijkt af",
-             "d": f"{rend_label}, laatste 3 cohorten, tegen {vgl_kort}", "drempel": "5 pp"},
-            {"id": "switch_nieuw", "r": "Switch nieuwste cohort wijkt af",
-             "d": f"switch binnen 1 jaar, nieuwste waarneembare cohort (minstens {MIN_N_REGEL} studenten), tegen {vgl_kort}",
-             "drempel": "3 pp"},
-            {"id": "switch_vgl", "r": "Switch wijkt af",
-             "d": f"switch binnen 1 jaar (zelfde niveau), laatste 3 cohorten, tegen {vgl_kort}", "drempel": "3 pp"},
+            {"id": "uitval_nieuw", "r": "Uitval: nieuwste cohort",
+             "d": f"nieuwste cohort (minstens {MIN_N_REGEL}) tegen {vgl_kort}", "drempel": "5 pp"},
+            {"id": "uitval_vgl", "r": "Uitval: 3 cohorten",
+             "d": f"laatste 3 cohorten samen tegen {vgl_kort}", "drempel": "5 pp"},
+            {"id": "rend_nieuw", "r": "Rendement: nieuwste cohort",
+             "d": f"nieuwste cohort (minstens {MIN_N_REGEL}) tegen {vgl_kort}", "drempel": "5 pp"},
+            {"id": "rend_vgl", "r": "Rendement: 3 cohorten",
+             "d": f"laatste 3 cohorten samen tegen {vgl_kort}", "drempel": "5 pp"},
+            {"id": "switch_nieuw", "r": "Switch: nieuwste cohort",
+             "d": f"nieuwste cohort (minstens {MIN_N_REGEL}) tegen {vgl_kort}", "drempel": "3 pp"},
+            {"id": "switch_vgl", "r": "Switch: 3 cohorten",
+             "d": f"laatste 3 cohorten samen (zelfde niveau) tegen {vgl_kort}", "drempel": "3 pp"},
             {"id": "instroom", "r": "Instroom verandert",
              "d": "laatste cohort tegen het gemiddelde van de 3 daarvoor", "drempel": "20%"},
             {"id": "groep_kloof", "r": "Verschil tussen groepen",
-             "d": "grootste vaste vergelijking op de groepenpagina", "drempel": "10 pp"},
+             "d": "grootste vaste vergelijking (deze pagina)", "drempel": "10 pp"},
             {"id": "uitval_trend", "r": "Uitval verandert",
-             "d": "laatste 3 cohorten samen tegen de 3 daarvoor", "drempel": "5 pp"},
+             "d": "laatste 3 cohorten tegen de 3 daarvoor", "drempel": "5 pp"},
             {"id": "rend_trend", "r": "Rendement verandert",
              "d": "laatste 3 cohorten tegen de 3 daarvoor", "drempel": "5 pp"},
         ],

@@ -655,7 +655,7 @@
     "noot_feb": "Uitvallers uit cohorten 2020–2022 (n = 237). Uitschrijven per 31 augustus betekent: niet opnieuw ingeschreven. Alleen een uitschrijving vóór 1 februari zegt iets over vroeg stoppen."
   },
   "succes": {
-    "kop": "Cohort 2019, 4 jaar na instroom: waar staan de studenten?; 9% bij alle wo-bachelors",
+    "kop": "Cohort 2019, 4 jaar na instroom: de verdeling over diploma, nog bezig, switch en uitval; 9% bij alle wo-bachelors",
     "horizon": 4,
     "statussen": [
       "Diploma eigen opleiding",
@@ -913,8 +913,8 @@
       "rest": 11,
       "noot": "Eerstejaars van deze opleiding met het bachelordiploma (alle cohorten, n = 98). Direct = masterinschrijving bij de instelling uiterlijk het studiejaar na het diploma; ooit: 17%. Masters onder 10 vallen onder andere."
     },
-    "noot_status": "Situatie 4 jaar na instroom (nominaal + 1) voor het nieuwste cohort met minstens 10 waarneembare studenten. Elke student telt één keer, in deze volgorde: diploma eigen opleiding, diploma elders op hetzelfde niveau, nog bezig, switch (zelfde niveau), ander niveau, uitval. Cellen onder 10 vallen onder overig.",
-    "noot_rend": "Diploma van de instelling op hetzelfde niveau binnen k jaar, alle eerstejaars; een cohort telt als instroomjaar + k niet na 2023 ligt. Per k het nieuwste waarneembare cohort; sparkline: laatste 6 cohorten.",
+    "noot_status": "Nominaal + 1 = 4 jaar na instroom, nieuwste cohort met minstens 10 waarneembare studenten. Elke student telt één keer; cellen onder 10 vallen onder overig.",
+    "noot_rend": "Diploma van de instelling op hetzelfde niveau binnen k jaar, alle eerstejaars. Per k het nieuwste waarneembare cohort; sparkline: laatste 6 cohorten.",
     "noot_duur": "Van de afgestudeerden in de eigen opleiding uit cohorten 2014–2018 (n = 26): studiejaren tot het diploma. Nominale duur: 180 EC = 3 jaar (DUO, Overzicht Erkenningen ho)."
   },
   "groepen": {
@@ -1268,43 +1268,43 @@
     "regels": [
       {
         "id": "uitval_nieuw",
-        "r": "Uitval nieuwste cohort wijkt af",
-        "d": "Uitval na 1 jaar, nieuwste waarneembare cohort (minstens 30 studenten), tegen alle wo-bachelors",
+        "r": "Uitval: nieuwste cohort",
+        "d": "nieuwste cohort (minstens 30) tegen alle wo-bachelors",
         "drempel": "5 pp",
         "gewicht": "1,5"
       },
       {
         "id": "uitval_vgl",
-        "r": "Uitval wijkt af",
-        "d": "Uitval na 1 jaar, laatste 3 cohorten samen, tegen alle wo-bachelors",
+        "r": "Uitval: 3 cohorten",
+        "d": "laatste 3 cohorten samen tegen alle wo-bachelors",
         "drempel": "5 pp",
         "gewicht": "1,2"
       },
       {
         "id": "rend_nieuw",
-        "r": "Rendement nieuwste cohort wijkt af",
-        "d": "Diploma binnen 4 jaar (herinschrijvers), nieuwste waarneembare cohort (minstens 30 studenten), tegen alle wo-bachelors",
+        "r": "Rendement: nieuwste cohort",
+        "d": "nieuwste cohort (minstens 30) tegen alle wo-bachelors",
         "drempel": "5 pp",
         "gewicht": "1,4"
       },
       {
         "id": "rend_vgl",
-        "r": "Rendement wijkt af",
-        "d": "Diploma binnen 4 jaar (herinschrijvers), laatste 3 cohorten, tegen alle wo-bachelors",
+        "r": "Rendement: 3 cohorten",
+        "d": "laatste 3 cohorten samen tegen alle wo-bachelors",
         "drempel": "5 pp",
         "gewicht": "1,1"
       },
       {
         "id": "switch_nieuw",
-        "r": "Switch nieuwste cohort wijkt af",
-        "d": "switch binnen 1 jaar, nieuwste waarneembare cohort (minstens 30 studenten), tegen alle wo-bachelors",
+        "r": "Switch: nieuwste cohort",
+        "d": "nieuwste cohort (minstens 30) tegen alle wo-bachelors",
         "drempel": "3 pp",
         "gewicht": "0,9"
       },
       {
         "id": "switch_vgl",
-        "r": "Switch wijkt af",
-        "d": "switch binnen 1 jaar (zelfde niveau), laatste 3 cohorten, tegen alle wo-bachelors",
+        "r": "Switch: 3 cohorten",
+        "d": "laatste 3 cohorten samen (zelfde niveau) tegen alle wo-bachelors",
         "drempel": "3 pp",
         "gewicht": "0,7"
       },
@@ -1318,14 +1318,14 @@
       {
         "id": "groep_kloof",
         "r": "Verschil tussen groepen",
-        "d": "grootste vaste vergelijking op de groepenpagina",
+        "d": "grootste vaste vergelijking (deze pagina)",
         "drempel": "10 pp",
         "gewicht": "1,0"
       },
       {
         "id": "uitval_trend",
         "r": "Uitval verandert",
-        "d": "laatste 3 cohorten samen tegen de 3 daarvoor",
+        "d": "laatste 3 cohorten tegen de 3 daarvoor",
         "drempel": "5 pp",
         "gewicht": "0,6"
       },
