@@ -23,7 +23,7 @@ def alle_opleidingen(inst: Instelling) -> list[str]:
 
 def bereken(args: argparse.Namespace) -> int:
     t0 = time.perf_counter()
-    inst = lees_instelling(args.invoer, dec_pad=args.dec)
+    inst = lees_instelling(args.invoer, studielast=args.studielast, dec_pad=args.dec)
     t_inlezen = time.perf_counter() - t0
     if args.alle:
         namen = alle_opleidingen(inst)
@@ -76,6 +76,7 @@ def main(argv: list[str] | None = None) -> None:
     b.add_argument("--uit", default="uit", help="uitvoermap (standaard uit/)")
     b.add_argument("--vorm", help="opleidingsvorm (standaard: de vorm met de meeste eerstejaars)")
     b.add_argument("--dec", help="decodeertabel Dec_instellingscode.csv (instellingscode;naam)")
+    b.add_argument("--studielast", help="DUO-studielasttabel (standaard data/studielast_croho.csv)")
     b.add_argument("--js", help="pad voor data.js (standaard <uit>/data.js)")
     b.add_argument("--geen-js", action="store_true", help="schrijf geen data.js")
     b.set_defaults(functie=bereken)

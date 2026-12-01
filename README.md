@@ -18,6 +18,20 @@ Een factsheet van 6 pagina's per opleiding (5 voor een master), in Npuls-huissti
 Geen AI: vaste regels bepalen wat opvalt. Een regel slaat alleen aan bij genoeg studenten
 (minstens 30), een effect boven de drempel en een 95%-betrouwbaarheidsinterval zonder nul.
 
+## Python (`svo`, in opbouw)
+
+Het rekenwerk van `bereken.R` is ook beschikbaar als Python-pakket (uv, polars; geen R nodig).
+Het levert dezelfde data; `tests/test_pariteit.py` vergelijkt met de R-uitvoer in `tests/golden/`.
+
+```bash
+uv run svo bereken --invoer 1cho.csv --opleiding "M Marketing" [--vorm voltijd] [--uit uit/]
+uv run svo bereken --invoer 1cho.csv --alle            # alle opleidingen in een run
+uv run pytest                                          # SVO_DEMO = pad naar het demobestand
+```
+
+Per opleiding komt er `uit/<slug>.json`; `uit/data.js` (`window.D = ...;`) is de laatst berekende
+opleiding, voor `factsheet.html`. Het 1CHO-bestand wordt een keer gelezen.
+
 ## Draaien
 
 Vanuit de root van deze repo:

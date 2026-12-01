@@ -109,6 +109,8 @@ def eerste_max(waarden: list) -> int | None:
 # ---- hoofdfunctie ---------------------------------------------------------------------------------------------------
 def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) -> dict:
     """Bereken alles voor een opleiding en geef het datamodel (dict) voor het template."""
+    if opl.coh.height == 0:
+        raise ValueError(f"Geen eerstejaars-cohort voor {opl.naam} ({opl.vorm})")
     verrijk_opleiding(inst, opl)
     L = inst.L
     coh, vgl = opl.coh, opl.vgl
@@ -259,11 +261,16 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
         ]
         herk_lv = []
 
-    leeftijden = [
-        x
-        for j, x in zip(vgl["jaar"], vgl["leeftijd"], strict=True)
-        if j in range(L - 4, L + 1) and x is not None
-    ]
+    def leeftijden_van(d: pl.DataFrame) -> list[int]:
+        return [
+            x
+            for j, x in zip(d["jaar"], d["leeftijd"], strict=True)
+            if j in range(L - 4, L + 1) and x is not None
+        ]
+
+    # mediane leeftijd van de vergelijkingsgroep; bereken.R faalt als die leeg is, wij vallen terug
+    # op de eigen opleiding (afwijking van R, alleen in dat randgeval)
+    leeftijden = leeftijden_van(vgl) or leeftijden_van(coh)
     med_leeftijd = round(statistics.median(leeftijden))
 
     def leeftijd_klasse() -> pl.Expr:
