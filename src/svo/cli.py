@@ -35,7 +35,11 @@ def _opleidingen(args: argparse.Namespace, inst: Instelling):
         try:
             opl = kies_opleiding(inst, naam, vorm)
             D = bouw_factsheet(inst, opl)
-        except Exception as e:  # een opleiding die niet lukt mag de rest niet tegenhouden
+        except ValueError as e:  # onbekende opleiding of vorm: een nette melding, geen traceback
+            mislukt += 1
+            print(f"Fout: {naam}: {e}", file=sys.stderr)
+            continue
+        except Exception as e:  # bij --alle mag een opleiding die niet lukt de rest niet tegenhouden
             if not args.alle:
                 raise
             mislukt += 1
@@ -70,7 +74,7 @@ def bereken(args: argparse.Namespace) -> int:
         f"Klaar: {args.aantal - args.mislukt} van {args.aantal} opleidingen in {totaal:.2f} s "
         f"(inlezen en voorbereiden {t_inlezen:.2f} s)"
     )
-    return 1 if args.mislukt and not args.alle else 0
+    return 1 if args.mislukt else 0
 
 
 def maak(args: argparse.Namespace) -> int:
@@ -105,7 +109,7 @@ def maak(args: argparse.Namespace) -> int:
         print(f"Fout: {e}", file=sys.stderr)
         return 1
     print(f"Klaar: {gemaakt} van {args.aantal} PDF's in {time.perf_counter() - t0:.2f} s")
-    return 1 if (args.mislukt or fouten) and not args.alle else 0
+    return 1 if args.mislukt or fouten else 0
 
 
 def ververs(args: argparse.Namespace) -> int:
