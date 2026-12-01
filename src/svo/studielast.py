@@ -1,6 +1,6 @@
 """Opleidingstype en nominale duur, uit de DUO-tabel "Overzicht Erkenningen ho".
 
-`data/studielast_croho.csv` (CC-BY 4.0) wordt ververst met `ververs_studielast.R`.
+`data/studielast_croho.csv` (CC-BY 4.0) wordt ververst met `svo ververs-studielast`.
 Per code en vorm geldt het record dat loopt op 1 september van het peiljaar
 (begindatum <= datum < einddatum); is er geen geldig record, dan het meest recente.
 """

@@ -3,7 +3,7 @@
 > **Prototype.** Dit is een verkenning van een factsheet per opleiding (ontstaan uit
 > [issue #49](https://github.com/cedanl/staat-van-onderwijsinstelling/issues/49) van
 > cedanl/staat-van-onderwijsinstelling). Het staat buiten het package `staat1cho` en gebruikt
-> eigen definities die nog naar het package moeten. Gebruik de uitkomsten niet voor besluiten zolang dit
+> eigen definities (`src/svo/cohort.py`). Gebruik de uitkomsten niet voor besluiten zolang dit
 > een prototype is.
 
 Een factsheet van 6 pagina's per opleiding (5 voor een master), in Npuls-huisstijl:
@@ -18,56 +18,55 @@ Een factsheet van 6 pagina's per opleiding (5 voor een master), in Npuls-huissti
 Geen AI: vaste regels bepalen wat opvalt. Een regel slaat alleen aan bij genoeg studenten
 (minstens 30), een effect boven de drempel en een 95%-betrouwbaarheidsinterval zonder nul.
 
-## Python (`svo`, in opbouw)
-
-Het rekenwerk van `bereken.R` is ook beschikbaar als Python-pakket (uv, polars; geen R nodig).
-Het levert dezelfde data; `tests/test_pariteit.py` vergelijkt met de R-uitvoer in `tests/golden/`.
-
-```bash
-uv run svo bereken --invoer 1cho.csv --opleiding "M Marketing" [--vorm voltijd] [--uit uit/]
-uv run svo bereken --invoer 1cho.csv --alle            # alle opleidingen in een run
-uv run pytest                                          # SVO_DEMO = pad naar het demobestand
-```
-
-Per opleiding komt er `uit/<slug>.json`; `uit/data.js` (`window.D = ...;`) is de laatst berekende
-opleiding, voor `factsheet.html`. Het 1CHO-bestand wordt een keer gelezen.
-
 ## Draaien
 
-Vanuit de root van deze repo:
+Nodig: [uv](https://docs.astral.sh/uv/) (Python >= 3.13). Eenmalig vanuit de root van deze repo:
 
 ```bash
-bash render.sh "B International Business Administration" "M Marketing"
-Rscript preview.R uit/factsheet_m-marketing.pdf <map-voor-png> # optioneel
+uv sync
+uv run playwright install chromium
 ```
 
-Het package `staat1cho` is nodig voor twee hulpobjecten (`categoriseer_vooropleiding()` en
-`ONBEKENDE_POSTCODES`, niet geexporteerd, dus `staat1cho:::`). Kies een van de twee:
+Daarna een PDF per opleiding (A4, in `uit/`; die map staat niet in git):
 
-- installeren: `remotes::install_github("cedanl/staat-van-onderwijsinstelling")`
-- of `STAAT1CHO_DIR` zetten op een lokale clone van die repo (wordt met `devtools::load_all` geladen).
-  Die clone levert ook het demobestand `data/EV299XX24_DEMO_enriched.csv`.
+```bash
+uv run svo maak --invoer 1cho.csv --opleiding "M Marketing" [--vorm voltijd] [--uit uit/]
+uv run svo maak --invoer 1cho.csv --alle              # alle opleidingen van de instelling in een run
+uv run svo maak --invoer 1cho.csv --opleiding "M Marketing" --voorbeeld   # ook een kopie in voorbeelden/
+```
 
-- `bereken.R` leest een 1CHO-bestand en schrijft `uit/data.js`. Argumenten: opleidingsnaam,
-  uitvoerbestand, 1CHO-bestand, vorm (standaard de vorm met de meeste eerstejaars), decodeertabel
-  instellingscode. Het 1CHO-bestand is verplicht, behalve als `STAAT1CHO_DIR` is gezet (dan het demobestand).
-  `render.sh` geeft geen 1CHO-pad door; zet daarvoor `STAAT1CHO_DIR`.
-- `factsheet.html` is het template. Het bevat geen opleidingsspecifieke tekst; alles komt uit `data.js`.
-- `render.sh` maakt de PDF met headless Chrome (of Edge). Met `VOORBEELD=1` komt er een kopie in `voorbeelden/`.
-- Uitvoer in `uit/` staat niet in git.
+Het 1CHO-bestand wordt een keer gelezen en een browser maakt alle PDF's. Een demobestand staat in
+[staat-van-onderwijsinstelling](https://github.com/cedanl/staat-van-onderwijsinstelling)
+(`data/EV299XX24_DEMO_enriched.csv`).
 
-Nodig: R met dplyr, tidyr, readr, jsonlite, devtools (alleen met `STAAT1CHO_DIR`), pdftools (alleen preview),
-Chrome of Edge, en het Npuls-assetpakket (logo, vormen, illustraties, `npuls.css`) in
-`~/.cache/ceda/npuls-assets/0.3.0/` of in de map uit `NPULS_ASSETS_DIR`. Het assetpakket staat
-niet in deze repo. De vorm "bogen" staat als SVG-pad in het template (bron: npuls-assets 0.3.0,
-`vormen/bogen.svg`, CC BY-SA 4.0). Lettertype: General Sans via Fontshare; renderen vraagt dus internet.
+Overige commando's:
+
+```bash
+uv run svo bereken --invoer 1cho.csv --opleiding "M Marketing"   # alleen het datamodel: uit/<slug>.json en uit/data.js
+uv run svo preview uit/factsheet_m-marketing.pdf <map-voor-png>  # PNG per pagina, voor een visuele controle
+uv run svo ververs-studielast                                    # DUO-studielasttabel opnieuw ophalen (zie Studielast)
+uv run pytest                                                    # SVO_DEMO = pad naar het demobestand
+uv run ruff check
+```
+
+Onderdelen:
+
+- `src/svo/` rekent (inlezen, `cohort.py` met de definities, `studielast.py`, `regels.py`, `blokken.py`)
+  en rendert (`render.py`). `tests/test_pariteit.py` vergelijkt de uitvoer met `tests/golden/`.
+- `src/svo/factsheet.html` is het template. Het bevat geen opleidingsspecifieke tekst; de data komt als
+  `window.D` de pagina in. Het template zet `window.klaar = true` zodra fonts, titels en grafieken klaar zijn;
+  `svo maak` wacht daarop (geen tijdbudget).
+- `src/svo/assets/` bevat de Npuls-assets die het template gebruikt (logo, CC-icoon, illustraties,
+  `npuls.css`); bron en licentie in `BRON.md`. `NPULS_ASSETS_DIR` wijst naar een andere map met dezelfde indeling.
+- Lettertype: General Sans via Fontshare (niet in de repo), dus renderen vraagt internet. Lukt dat niet,
+  dan meldt `svo maak` een waarschuwing en gebruikt de PDF een vervangend lettertype.
 
 ## Studielast (nominale duur)
 
 `data/studielast_croho.csv` is een uittreksel uit **DUO Open Onderwijsdata, Overzicht Erkenningen ho**
 (`overzicht-erkenningen-ho`), licentie **CC-BY 4.0**, opgehaald op 30 november 2026. Per CROHO-code
 (`ERKENDEOPLEIDINGSCODE` = `opleiding_actueel_equivalent` in 1CHO): niveau, vorm, studielast (EC) en
-de geldigheidsperiode. Opnieuw ophalen: `Rscript ververs_studielast.R` (via de CKAN-API;
+de geldigheidsperiode. Opnieuw ophalen: `uv run svo ververs-studielast` (via de CKAN-API;
 draait niet automatisch, zodat renderen offline werkt).
 
 - Nominale duur = studielast / 60 jaar (dus × 12 maanden).
@@ -77,7 +76,7 @@ draait niet automatisch, zodat renderen offline werkt).
 - Staat de code er niet in, dan geldt de standaard per type (Ad 2, hbo-bachelor 4, wo-bachelor 3,
   master `MASTER_NOMINAAL_STANDAARD_JAREN` = 3 jaar). De factsheet meldt dat dan op de cover en in de bijlage.
 
-## Afwijkingen van de package-definities (later naar het package)
+## Afwijkingen van de package-definities
 
 | Onderwerp | Package nu | Factsheet |
 |---|---|---|

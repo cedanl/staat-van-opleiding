@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 def slug(naam: str) -> str:
-    """Bestandsnaam uit een opleidingsnaam, zoals in render.sh (kleine letters, rest wordt een streepje)."""
+    """Bestandsnaam uit een opleidingsnaam, zoals in het oude render.sh (kleine letters, rest wordt een streepje)."""
     s = re.sub(r"[^a-z0-9]+", "-", re.sub(r"[A-Z]", lambda m: m.group().lower(), naam))
     return s.strip("-")
 
