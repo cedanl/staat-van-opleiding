@@ -1,0 +1,1824 @@
+{
+  "meta": {
+    "opleiding": "Marketing",
+    "type": "wo_ma",
+    "type_label": "Master (wo)",
+    "master": true,
+    "vorm": "voltijd",
+    "croho": "60048",
+    "croho_extra": [],
+    "instelling": "Demo-instelling (21PL)",
+    "demo": true,
+    "vgl_kort": "alle wo-masters",
+    "vgl_lang": "alle wo-masters (voltijd) van Demo-instelling (21PL), zonder deze opleiding",
+    "min_n": 10,
+    "min_n_regel": 30,
+    "peildatum": "1 oktober 2023",
+    "bron": "1CijferHO",
+    "nominaal": 1,
+    "nominaal_tekst": "1 jaar",
+    "nominaal_gevonden": true,
+    "nominaal_noot": "Nominale duur: 60 EC = 1 jaar (DUO, Overzicht Erkenningen ho).",
+    "horizon": 2,
+    "uitval_label": "Gestopt zonder diploma binnen 2 jaar",
+    "rend_label": "Diploma binnen 2 jaar",
+    "assets": "file:///C:/Users/Aslam/.cache/ceda/npuls-assets/0.3.0/"
+  },
+  "lead": "Het aandeel met een diploma binnen 2 jaar ligt 25 procentpunt hoger dan bij alle wo-masters.",
+  "opvallend": [
+    {
+      "id": "rend_vgl",
+      "soort": "regel",
+      "ratio": 4.92598,
+      "kort": "Rendement hoger dan alle wo-masters",
+      "kop": "Het aandeel met een diploma binnen 2 jaar ligt 25 procentpunt hoger dan bij alle wo-masters.",
+      "tekst": "Cohorten 2019–2021: 72% (n = 381) tegen 47% bij alle wo-masters (n = 1.087). Verschil 25 procentpunt, 95%-BI 19 tot 30.",
+      "score": 4.92598
+    },
+    {
+      "id": "uitval_vgl",
+      "soort": "regel",
+      "ratio": 4.473049,
+      "kort": "Uitval lager dan alle wo-masters",
+      "kop": "Het aandeel dat zonder diploma stopt binnen 2 jaar ligt 22 procentpunt lager dan bij alle wo-masters.",
+      "tekst": "Cohorten 2019–2021: 25% (n = 381) tegen 48% bij alle wo-masters (n = 1.087). Verschil 22 procentpunt, 95%-BI -28 tot -17.",
+      "score": 4.473049
+    }
+  ],
+  "kerncijfers": [
+    {
+      "id": "instroom",
+      "label": "Instroom",
+      "sub": "eerstejaars opleiding 2023",
+      "waarde": "99",
+      "gem3": 106.333333,
+      "spark": [
+        {
+          "jaar": 2012,
+          "n": 144
+        },
+        {
+          "jaar": 2013,
+          "n": 114
+        },
+        {
+          "jaar": 2014,
+          "n": 81
+        },
+        {
+          "jaar": 2015,
+          "n": 93
+        },
+        {
+          "jaar": 2016,
+          "n": 113
+        },
+        {
+          "jaar": 2017,
+          "n": 103
+        },
+        {
+          "jaar": 2018,
+          "n": 143
+        },
+        {
+          "jaar": 2019,
+          "n": 144
+        },
+        {
+          "jaar": 2020,
+          "n": 105
+        },
+        {
+          "jaar": 2021,
+          "n": 132
+        },
+        {
+          "jaar": 2022,
+          "n": 82
+        },
+        {
+          "jaar": 2023,
+          "n": 99
+        }
+      ]
+    },
+    {
+      "id": "rend_nom",
+      "label": "Diploma binnen 1 jaar",
+      "sub": "cohort 2022 · n = 82",
+      "waarde": "71%",
+      "o": 70.731707,
+      "o3": 69.905956,
+      "v3": 42.29765,
+      "n3": 319,
+      "nv3": 1149,
+      "venster": "2020–2022"
+    },
+    {
+      "id": "rend",
+      "label": "Diploma binnen 2 jaar",
+      "sub": "cohort 2021 · n = 132",
+      "waarde": "70%",
+      "o": 70.454545,
+      "o3": 71.91601,
+      "v3": 47.286109,
+      "n3": 381,
+      "nv3": 1087,
+      "venster": "2019–2021"
+    },
+    {
+      "id": "uitval",
+      "label": "Gestopt zonder diploma binnen 2 jaar",
+      "sub": "cohort 2021 · n = 132",
+      "waarde": "25%",
+      "o": 25,
+      "o3": 25.19685,
+      "v3": 47.562098,
+      "n3": 381,
+      "nv3": 1087,
+      "venster": "2019–2021"
+    }
+  ],
+  "trend": {
+    "uitval": {
+      "label": "Gestopt zonder diploma binnen 2 jaar",
+      "opl": [
+        {
+          "jaar": 2012,
+          "v": 43.75,
+          "n": 144
+        },
+        {
+          "jaar": 2013,
+          "v": 41.22807,
+          "n": 114
+        },
+        {
+          "jaar": 2014,
+          "v": 25.925926,
+          "n": 81
+        },
+        {
+          "jaar": 2015,
+          "v": 22.580645,
+          "n": 93
+        },
+        {
+          "jaar": 2016,
+          "v": 22.123894,
+          "n": 113
+        },
+        {
+          "jaar": 2017,
+          "v": 25.242718,
+          "n": 103
+        },
+        {
+          "jaar": 2018,
+          "v": 25.174825,
+          "n": 143
+        },
+        {
+          "jaar": 2019,
+          "v": 25,
+          "n": 144
+        },
+        {
+          "jaar": 2020,
+          "v": 25.714286,
+          "n": 105
+        },
+        {
+          "jaar": 2021,
+          "v": 25,
+          "n": 132
+        },
+        {
+          "jaar": 2022,
+          "v": null,
+          "n": null
+        },
+        {
+          "jaar": 2023,
+          "v": null,
+          "n": null
+        }
+      ],
+      "vgl": [
+        {
+          "jaar": 2012,
+          "v": 38.135593,
+          "n": 236
+        },
+        {
+          "jaar": 2013,
+          "v": 42.194093,
+          "n": 237
+        },
+        {
+          "jaar": 2014,
+          "v": 43.724696,
+          "n": 247
+        },
+        {
+          "jaar": 2015,
+          "v": 40.063091,
+          "n": 317
+        },
+        {
+          "jaar": 2016,
+          "v": 44.561404,
+          "n": 285
+        },
+        {
+          "jaar": 2017,
+          "v": 46.5625,
+          "n": 320
+        },
+        {
+          "jaar": 2018,
+          "v": 43.909348,
+          "n": 353
+        },
+        {
+          "jaar": 2019,
+          "v": 51.147541,
+          "n": 305
+        },
+        {
+          "jaar": 2020,
+          "v": 48.333333,
+          "n": 360
+        },
+        {
+          "jaar": 2021,
+          "v": 44.312796,
+          "n": 422
+        },
+        {
+          "jaar": 2022,
+          "v": null,
+          "n": null
+        },
+        {
+          "jaar": 2023,
+          "v": null,
+          "n": null
+        }
+      ]
+    },
+    "rend": {
+      "label": "Diploma binnen 2 jaar",
+      "opl": [
+        {
+          "jaar": 2012,
+          "v": 49.305556,
+          "n": 144
+        },
+        {
+          "jaar": 2013,
+          "v": 50.877193,
+          "n": 114
+        },
+        {
+          "jaar": 2014,
+          "v": 70.37037,
+          "n": 81
+        },
+        {
+          "jaar": 2015,
+          "v": 74.193548,
+          "n": 93
+        },
+        {
+          "jaar": 2016,
+          "v": 76.106195,
+          "n": 113
+        },
+        {
+          "jaar": 2017,
+          "v": 73.786408,
+          "n": 103
+        },
+        {
+          "jaar": 2018,
+          "v": 71.328671,
+          "n": 143
+        },
+        {
+          "jaar": 2019,
+          "v": 73.611111,
+          "n": 144
+        },
+        {
+          "jaar": 2020,
+          "v": 71.428571,
+          "n": 105
+        },
+        {
+          "jaar": 2021,
+          "v": 70.454545,
+          "n": 132
+        },
+        {
+          "jaar": 2022,
+          "v": null,
+          "n": null
+        },
+        {
+          "jaar": 2023,
+          "v": null,
+          "n": null
+        }
+      ],
+      "vgl": [
+        {
+          "jaar": 2012,
+          "v": 57.20339,
+          "n": 236
+        },
+        {
+          "jaar": 2013,
+          "v": 52.320675,
+          "n": 237
+        },
+        {
+          "jaar": 2014,
+          "v": 49.797571,
+          "n": 247
+        },
+        {
+          "jaar": 2015,
+          "v": 54.88959,
+          "n": 317
+        },
+        {
+          "jaar": 2016,
+          "v": 49.824561,
+          "n": 285
+        },
+        {
+          "jaar": 2017,
+          "v": 49.0625,
+          "n": 320
+        },
+        {
+          "jaar": 2018,
+          "v": 50.708215,
+          "n": 353
+        },
+        {
+          "jaar": 2019,
+          "v": 43.934426,
+          "n": 305
+        },
+        {
+          "jaar": 2020,
+          "v": 46.666667,
+          "n": 360
+        },
+        {
+          "jaar": 2021,
+          "v": 50.236967,
+          "n": 422
+        },
+        {
+          "jaar": 2022,
+          "v": null,
+          "n": null
+        },
+        {
+          "jaar": 2023,
+          "v": null,
+          "n": null
+        }
+      ]
+    },
+    "noot": "Per instroomcohort; punten met minder dan 10 studenten tonen we niet. Gestopt = niet meer ingeschreven bij de instelling 2 jaar na instroom en geen diploma. Rendement: diploma van de instelling op hetzelfde niveau binnen 2 jaar. "
+  },
+  "trend_kop": "Gestopt zonder diploma binnen 2 jaar is stabiel over de cohorten",
+  "instroom": {
+    "kop": "562 eerstejaars in 2019–2023: +5% tegen de vijf jaar ervoor; bij alle wo-masters +19%",
+    "volume": [
+      {
+        "jaar": 2012,
+        "n": 144,
+        "delen": [
+          {
+            "groep": "andere bachelor van de instelling",
+            "n": 36
+          },
+          {
+            "groep": "hbo",
+            "n": 33
+          },
+          {
+            "groep": "overig of onbekend",
+            "n": 38
+          },
+          {
+            "groep": "overig",
+            "n": 37
+          }
+        ]
+      },
+      {
+        "jaar": 2013,
+        "n": 114,
+        "delen": [
+          {
+            "groep": "andere bachelor van de instelling",
+            "n": 30
+          },
+          {
+            "groep": "hbo",
+            "n": 26
+          },
+          {
+            "groep": "overig of onbekend",
+            "n": 25
+          },
+          {
+            "groep": "overig",
+            "n": 33
+          }
+        ]
+      },
+      {
+        "jaar": 2014,
+        "n": 81,
+        "delen": [
+          {
+            "groep": "andere bachelor van de instelling",
+            "n": 18
+          },
+          {
+            "groep": "andere wo-instelling",
+            "n": 17
+          },
+          {
+            "groep": "hbo",
+            "n": 24
+          },
+          {
+            "groep": "overig",
+            "n": 22
+          }
+        ]
+      },
+      {
+        "jaar": 2015,
+        "n": 93,
+        "delen": [
+          {
+            "groep": "andere bachelor van de instelling",
+            "n": 23
+          },
+          {
+            "groep": "andere wo-instelling",
+            "n": 15
+          },
+          {
+            "groep": "hbo",
+            "n": 41
+          },
+          {
+            "groep": "overig",
+            "n": 14
+          }
+        ]
+      },
+      {
+        "jaar": 2016,
+        "n": 113,
+        "delen": [
+          {
+            "groep": "andere bachelor van de instelling",
+            "n": 31
+          },
+          {
+            "groep": "andere wo-instelling",
+            "n": 17
+          },
+          {
+            "groep": "hbo",
+            "n": 29
+          },
+          {
+            "groep": "overig of onbekend",
+            "n": 23
+          },
+          {
+            "groep": "overig",
+            "n": 13
+          }
+        ]
+      },
+      {
+        "jaar": 2017,
+        "n": 103,
+        "delen": [
+          {
+            "groep": "andere bachelor van de instelling",
+            "n": 21
+          },
+          {
+            "groep": "andere wo-instelling",
+            "n": 23
+          },
+          {
+            "groep": "hbo",
+            "n": 32
+          },
+          {
+            "groep": "overig",
+            "n": 27
+          }
+        ]
+      },
+      {
+        "jaar": 2018,
+        "n": 143,
+        "delen": [
+          {
+            "groep": "andere bachelor van de instelling",
+            "n": 35
+          },
+          {
+            "groep": "hbo",
+            "n": 38
+          },
+          {
+            "groep": "overig of onbekend",
+            "n": 33
+          },
+          {
+            "groep": "overig",
+            "n": 37
+          }
+        ]
+      },
+      {
+        "jaar": 2019,
+        "n": 144,
+        "delen": [
+          {
+            "groep": "andere bachelor van de instelling",
+            "n": 44
+          },
+          {
+            "groep": "andere wo-instelling",
+            "n": 32
+          },
+          {
+            "groep": "hbo",
+            "n": 41
+          },
+          {
+            "groep": "overig of onbekend",
+            "n": 17
+          },
+          {
+            "groep": "overig",
+            "n": 10
+          }
+        ]
+      },
+      {
+        "jaar": 2020,
+        "n": 105,
+        "delen": [
+          {
+            "groep": "andere bachelor van de instelling",
+            "n": 25
+          },
+          {
+            "groep": "hbo",
+            "n": 30
+          },
+          {
+            "groep": "overig of onbekend",
+            "n": 23
+          },
+          {
+            "groep": "overig",
+            "n": 27
+          }
+        ]
+      },
+      {
+        "jaar": 2021,
+        "n": 132,
+        "delen": [
+          {
+            "groep": "andere bachelor van de instelling",
+            "n": 37
+          },
+          {
+            "groep": "hbo",
+            "n": 32
+          },
+          {
+            "groep": "overig of onbekend",
+            "n": 33
+          },
+          {
+            "groep": "overig",
+            "n": 30
+          }
+        ]
+      },
+      {
+        "jaar": 2022,
+        "n": 82,
+        "delen": [
+          {
+            "groep": "andere bachelor van de instelling",
+            "n": 20
+          },
+          {
+            "groep": "andere wo-instelling",
+            "n": 23
+          },
+          {
+            "groep": "hbo",
+            "n": 24
+          },
+          {
+            "groep": "overig of onbekend",
+            "n": 15
+          }
+        ]
+      },
+      {
+        "jaar": 2023,
+        "n": 99,
+        "delen": [
+          {
+            "groep": "andere bachelor van de instelling",
+            "n": 29
+          },
+          {
+            "groep": "andere wo-instelling",
+            "n": 17
+          },
+          {
+            "groep": "hbo",
+            "n": 31
+          },
+          {
+            "groep": "overig",
+            "n": 22
+          }
+        ]
+      }
+    ],
+    "herkomst_lv": ["eigen bachelor (International Business Administration)", "andere bachelor van de instelling", "andere wo-instelling", "hbo", "buitenland", "overig of onbekend", "overig"],
+    "master": true,
+    "volume_kop": "30% van de masterstudenten deed de bachelor bij deze instelling",
+    "samenstelling": [
+      {
+        "naam": "Geslacht",
+        "groepen": [
+          {
+            "groep": "vrouw",
+            "nu": 204,
+            "voor": 173
+          },
+          {
+            "groep": "man",
+            "nu": 358,
+            "voor": 360
+          }
+        ]
+      },
+      {
+        "naam": "Leeftijd",
+        "groepen": [
+          {
+            "groep": "23 of jonger",
+            "nu": 285,
+            "voor": 273
+          },
+          {
+            "groep": "24",
+            "nu": 84,
+            "voor": 83
+          },
+          {
+            "groep": "25",
+            "nu": 75,
+            "voor": 73
+          },
+          {
+            "groep": "26 of ouder",
+            "nu": 118,
+            "voor": 104
+          }
+        ]
+      },
+      {
+        "naam": "Herkomst",
+        "groepen": [
+          {
+            "groep": "Nederlands",
+            "nu": 497,
+            "voor": 488
+          },
+          {
+            "groep": "internationaal",
+            "nu": 65,
+            "voor": 45
+          }
+        ]
+      },
+      {
+        "naam": "Vorige opleiding",
+        "groepen": [
+          {
+            "groep": "bachelor bij deze instelling",
+            "nu": 167,
+            "voor": 145
+          },
+          {
+            "groep": "elders of onbekend",
+            "nu": 395,
+            "voor": 388
+          }
+        ]
+      }
+    ],
+    "p_nu": "2019–2023",
+    "p_voor": "2014–2018",
+    "samenstelling_kop": "De samenstelling van de instroom is stabiel",
+    "tegels": [
+      {
+        "prov": "Groningen",
+        "afk": "GR",
+        "x": 4,
+        "y": 1,
+        "n": 4,
+        "aandeel": 0.788955,
+        "zichtbaar": false
+      },
+      {
+        "prov": "Friesland",
+        "afk": "FR",
+        "x": 3,
+        "y": 1,
+        "n": 2,
+        "aandeel": 0.394477,
+        "zichtbaar": false
+      },
+      {
+        "prov": "Noord-Holland",
+        "afk": "NH",
+        "x": 2,
+        "y": 2,
+        "n": 347,
+        "aandeel": 68.441815,
+        "zichtbaar": true
+      },
+      {
+        "prov": "Flevoland",
+        "afk": "FL",
+        "x": 3,
+        "y": 2,
+        "n": 14,
+        "aandeel": 2.761341,
+        "zichtbaar": true
+      },
+      {
+        "prov": "Drenthe",
+        "afk": "DR",
+        "x": 4,
+        "y": 2,
+        "n": 1,
+        "aandeel": 0.197239,
+        "zichtbaar": false
+      },
+      {
+        "prov": "Zuid-Holland",
+        "afk": "ZH",
+        "x": 2,
+        "y": 3,
+        "n": 54,
+        "aandeel": 10.650888,
+        "zichtbaar": true
+      },
+      {
+        "prov": "Utrecht",
+        "afk": "UT",
+        "x": 3,
+        "y": 3,
+        "n": 64,
+        "aandeel": 12.623274,
+        "zichtbaar": true
+      },
+      {
+        "prov": "Overijssel",
+        "afk": "OV",
+        "x": 4,
+        "y": 3,
+        "n": 5,
+        "aandeel": 0.986193,
+        "zichtbaar": false
+      },
+      {
+        "prov": "Zeeland",
+        "afk": "ZE",
+        "x": 1,
+        "y": 4,
+        "n": 2,
+        "aandeel": 0.394477,
+        "zichtbaar": false
+      },
+      {
+        "prov": "Noord-Brabant",
+        "afk": "NB",
+        "x": 2,
+        "y": 4,
+        "n": 6,
+        "aandeel": 1.183432,
+        "zichtbaar": false
+      },
+      {
+        "prov": "Gelderland",
+        "afk": "GE",
+        "x": 3,
+        "y": 4,
+        "n": 7,
+        "aandeel": 1.380671,
+        "zichtbaar": false
+      },
+      {
+        "prov": "Limburg",
+        "afk": "LI",
+        "x": 3,
+        "y": 5,
+        "n": 1,
+        "aandeel": 0.197239,
+        "zichtbaar": false
+      }
+    ],
+    "herkomst_kop": "68% woont in Noord-Holland",
+    "noot_volume": "Eerstejaars van de opleiding (hoofdinschrijving, voltijd, geen schakelprogramma). Herkomst: bachelordiploma van de instelling uit de inschrijvingen; anders de hoogste vooropleiding binnen het ho. Groepen onder 10 vallen onder overig. Andere vormen (alle cohorten): deeltijd 18; die tellen hier niet mee.",
+    "noot_samenstelling": "Aantal eerstejaars per groep in 2019–2023 tegen 2014–2018. Groepen onder 10 vallen onder overig.",
+    "noot_herkomst": "Woonplaats van eerstejaars 2019–2023 met een Nederlandse postcode (n = 507). Provincie benaderd uit de postcode."
+  },
+  "eerste": null,
+  "succes": {
+    "kop": "2 jaar na instroom heeft 72% een diploma van deze opleiding; 47% bij alle wo-masters",
+    "horizon": 2,
+    "statussen": ["Diploma eigen opleiding", "Diploma elders (zelfde niveau)", "Nog bezig", "Switch", "Ander niveau", "Uitval"],
+    "status": [
+      {
+        "jaar": 2012,
+        "n": 144,
+        "delen": [
+          {
+            "groep": "Diploma eigen opleiding",
+            "n": 71,
+            "aandeel": 49.305556
+          },
+          {
+            "groep": "Uitval",
+            "n": 63,
+            "aandeel": 43.75
+          },
+          {
+            "groep": "overig",
+            "n": 10,
+            "aandeel": 6.944444
+          }
+        ]
+      },
+      {
+        "jaar": 2013,
+        "n": 114,
+        "delen": [
+          {
+            "groep": "Diploma eigen opleiding",
+            "n": 58,
+            "aandeel": 50.877193
+          },
+          {
+            "groep": "overig",
+            "n": 56,
+            "aandeel": 49.122807
+          }
+        ]
+      },
+      {
+        "jaar": 2014,
+        "n": 81,
+        "delen": [
+          {
+            "groep": "Diploma eigen opleiding",
+            "n": 57,
+            "aandeel": 70.37037
+          },
+          {
+            "groep": "overig",
+            "n": 24,
+            "aandeel": 29.62963
+          }
+        ]
+      },
+      {
+        "jaar": 2015,
+        "n": 93,
+        "delen": [
+          {
+            "groep": "Diploma eigen opleiding",
+            "n": 69,
+            "aandeel": 74.193548
+          },
+          {
+            "groep": "overig",
+            "n": 24,
+            "aandeel": 25.806452
+          }
+        ]
+      },
+      {
+        "jaar": 2016,
+        "n": 113,
+        "delen": [
+          {
+            "groep": "Diploma eigen opleiding",
+            "n": 86,
+            "aandeel": 76.106195
+          },
+          {
+            "groep": "overig",
+            "n": 27,
+            "aandeel": 23.893805
+          }
+        ]
+      },
+      {
+        "jaar": 2017,
+        "n": 103,
+        "delen": [
+          {
+            "groep": "Diploma eigen opleiding",
+            "n": 76,
+            "aandeel": 73.786408
+          },
+          {
+            "groep": "overig",
+            "n": 27,
+            "aandeel": 26.213592
+          }
+        ]
+      },
+      {
+        "jaar": 2018,
+        "n": 143,
+        "delen": [
+          {
+            "groep": "Diploma eigen opleiding",
+            "n": 102,
+            "aandeel": 71.328671
+          },
+          {
+            "groep": "overig",
+            "n": 41,
+            "aandeel": 28.671329
+          }
+        ]
+      },
+      {
+        "jaar": 2019,
+        "n": 144,
+        "delen": [
+          {
+            "groep": "Diploma eigen opleiding",
+            "n": 106,
+            "aandeel": 73.611111
+          },
+          {
+            "groep": "overig",
+            "n": 38,
+            "aandeel": 26.388889
+          }
+        ]
+      },
+      {
+        "jaar": 2020,
+        "n": 105,
+        "delen": [
+          {
+            "groep": "Diploma eigen opleiding",
+            "n": 75,
+            "aandeel": 71.428571
+          },
+          {
+            "groep": "overig",
+            "n": 30,
+            "aandeel": 28.571429
+          }
+        ]
+      },
+      {
+        "jaar": 2021,
+        "n": 132,
+        "delen": [
+          {
+            "groep": "Diploma eigen opleiding",
+            "n": 93,
+            "aandeel": 70.454545
+          },
+          {
+            "groep": "overig",
+            "n": 39,
+            "aandeel": 29.545455
+          }
+        ]
+      }
+    ],
+    "pool": [
+      {
+        "s": "Diploma eigen opleiding",
+        "o": 71.91601,
+        "v": 47.194112
+      },
+      {
+        "s": "Nog bezig",
+        "o": null,
+        "v": 2.667893
+      },
+      {
+        "s": "Uitval",
+        "o": 25.19685,
+        "v": 47.562098
+      },
+      {
+        "s": "overig",
+        "o": 2.887139,
+        "v": 2.575897
+      }
+    ],
+    "pool_venster": "2019–2021",
+    "rend": [
+      {
+        "k": 1,
+        "opl": [
+          {
+            "jaar": 2012,
+            "v": 40.972222,
+            "n": 144
+          },
+          {
+            "jaar": 2013,
+            "v": 37.719298,
+            "n": 114
+          },
+          {
+            "jaar": 2014,
+            "v": 66.666667,
+            "n": 81
+          },
+          {
+            "jaar": 2015,
+            "v": 72.043011,
+            "n": 93
+          },
+          {
+            "jaar": 2016,
+            "v": 71.681416,
+            "n": 113
+          },
+          {
+            "jaar": 2017,
+            "v": 70.873786,
+            "n": 103
+          },
+          {
+            "jaar": 2018,
+            "v": 70.629371,
+            "n": 143
+          },
+          {
+            "jaar": 2019,
+            "v": 71.527778,
+            "n": 144
+          },
+          {
+            "jaar": 2020,
+            "v": 70.47619,
+            "n": 105
+          },
+          {
+            "jaar": 2021,
+            "v": 68.939394,
+            "n": 132
+          },
+          {
+            "jaar": 2022,
+            "v": 70.731707,
+            "n": 82
+          },
+          {
+            "jaar": 2023,
+            "v": null,
+            "n": null
+          }
+        ],
+        "vgl": [
+          {
+            "jaar": 2012,
+            "v": 50.847458,
+            "n": 236
+          },
+          {
+            "jaar": 2013,
+            "v": 41.350211,
+            "n": 237
+          },
+          {
+            "jaar": 2014,
+            "v": 40.890688,
+            "n": 247
+          },
+          {
+            "jaar": 2015,
+            "v": 49.526814,
+            "n": 317
+          },
+          {
+            "jaar": 2016,
+            "v": 43.157895,
+            "n": 285
+          },
+          {
+            "jaar": 2017,
+            "v": 42.1875,
+            "n": 320
+          },
+          {
+            "jaar": 2018,
+            "v": 46.175637,
+            "n": 353
+          },
+          {
+            "jaar": 2019,
+            "v": 36.065574,
+            "n": 305
+          },
+          {
+            "jaar": 2020,
+            "v": 38.611111,
+            "n": 360
+          },
+          {
+            "jaar": 2021,
+            "v": 44.312796,
+            "n": 422
+          },
+          {
+            "jaar": 2022,
+            "v": 43.59673,
+            "n": 367
+          },
+          {
+            "jaar": 2023,
+            "v": null,
+            "n": null
+          }
+        ]
+      },
+      {
+        "k": 2,
+        "opl": [
+          {
+            "jaar": 2012,
+            "v": 49.305556,
+            "n": 144
+          },
+          {
+            "jaar": 2013,
+            "v": 50.877193,
+            "n": 114
+          },
+          {
+            "jaar": 2014,
+            "v": 70.37037,
+            "n": 81
+          },
+          {
+            "jaar": 2015,
+            "v": 74.193548,
+            "n": 93
+          },
+          {
+            "jaar": 2016,
+            "v": 76.106195,
+            "n": 113
+          },
+          {
+            "jaar": 2017,
+            "v": 73.786408,
+            "n": 103
+          },
+          {
+            "jaar": 2018,
+            "v": 71.328671,
+            "n": 143
+          },
+          {
+            "jaar": 2019,
+            "v": 73.611111,
+            "n": 144
+          },
+          {
+            "jaar": 2020,
+            "v": 71.428571,
+            "n": 105
+          },
+          {
+            "jaar": 2021,
+            "v": 70.454545,
+            "n": 132
+          },
+          {
+            "jaar": 2022,
+            "v": null,
+            "n": null
+          },
+          {
+            "jaar": 2023,
+            "v": null,
+            "n": null
+          }
+        ],
+        "vgl": [
+          {
+            "jaar": 2012,
+            "v": 57.20339,
+            "n": 236
+          },
+          {
+            "jaar": 2013,
+            "v": 52.320675,
+            "n": 237
+          },
+          {
+            "jaar": 2014,
+            "v": 49.797571,
+            "n": 247
+          },
+          {
+            "jaar": 2015,
+            "v": 54.88959,
+            "n": 317
+          },
+          {
+            "jaar": 2016,
+            "v": 49.824561,
+            "n": 285
+          },
+          {
+            "jaar": 2017,
+            "v": 49.0625,
+            "n": 320
+          },
+          {
+            "jaar": 2018,
+            "v": 50.708215,
+            "n": 353
+          },
+          {
+            "jaar": 2019,
+            "v": 43.934426,
+            "n": 305
+          },
+          {
+            "jaar": 2020,
+            "v": 46.666667,
+            "n": 360
+          },
+          {
+            "jaar": 2021,
+            "v": 50.236967,
+            "n": 422
+          },
+          {
+            "jaar": 2022,
+            "v": null,
+            "n": null
+          },
+          {
+            "jaar": 2023,
+            "v": null,
+            "n": null
+          }
+        ]
+      }
+    ],
+    "rend_kop": "Diploma binnen 2 jaar: 72% in cohorten 2019–2021; 47% bij alle wo-masters",
+    "duur": [
+      {
+        "jr": 1,
+        "n": 432,
+        "label": "1",
+        "nominaal": true,
+        "aandeel": 96.644295,
+        "toon": true
+      },
+      {
+        "jr": 2,
+        "n": 13,
+        "label": "2",
+        "nominaal": false,
+        "aandeel": 2.908277,
+        "toon": false
+      },
+      {
+        "jr": 3,
+        "n": 2,
+        "label": "3+",
+        "nominaal": false,
+        "aandeel": 0.447427,
+        "toon": false
+      }
+    ],
+    "duur_kop": "97% van de afgestudeerden haalt het diploma binnen 1 jaar",
+    "duur_leeg": false,
+    "nominaal": 1,
+    "door": null,
+    "noot_status": "Situatie 2 jaar na instroom (nominaal + 1), per cohort. Elke student telt één keer, in deze volgorde: diploma eigen opleiding, diploma elders op hetzelfde niveau, nog bezig, switch (zelfde niveau), ander niveau, uitval. Cellen onder 10 vallen onder overig.",
+    "noot_rend": "Diploma van de instelling op hetzelfde niveau binnen k jaar, alle eerstejaars; een cohort telt als instroomjaar + k niet na 2023 ligt.",
+    "noot_duur": "Van de afgestudeerden in de eigen opleiding uit cohorten 2016–2020 (n = 447): studiejaren tot het diploma. Nominale duur: 60 EC = 1 jaar (DUO, Overzicht Erkenningen ho)."
+  },
+  "groepen": {
+    "kop": "Geen duidelijke verschillen in uitval tussen groepen",
+    "groepen": [
+      {
+        "naam": "Geslacht",
+        "groepen": [
+          {
+            "groep": "vrouw",
+            "n": 224,
+            "uitval": 29.464286,
+            "lo": 23.880821,
+            "hi": 35.740249,
+            "toon": true,
+            "aandeel": 35.725678
+          },
+          {
+            "groep": "man",
+            "n": 403,
+            "uitval": 22.828784,
+            "lo": 18.998674,
+            "hi": 27.172022,
+            "toon": true,
+            "aandeel": 64.274322
+          }
+        ],
+        "contrast": {
+          "label": "mannen tegen vrouwen",
+          "d": -6.635502,
+          "lo": -13.876788,
+          "hi": 0.605785,
+          "zeker": false,
+          "na": 403,
+          "nb": 224
+        }
+      },
+      {
+        "naam": "Leeftijd",
+        "groepen": [
+          {
+            "groep": "23 of jonger",
+            "n": 308,
+            "uitval": 25.974026,
+            "lo": 21.394131,
+            "hi": 31.145877,
+            "toon": true,
+            "aandeel": 49.122807
+          },
+          {
+            "groep": "24",
+            "n": 93,
+            "uitval": 16.129032,
+            "lo": 10.02499,
+            "hi": 24.920323,
+            "toon": true,
+            "aandeel": 14.832536
+          },
+          {
+            "groep": "25",
+            "n": 94,
+            "uitval": 25.531915,
+            "lo": 17.799224,
+            "hi": 35.186009,
+            "toon": true,
+            "aandeel": 14.992026
+          },
+          {
+            "groep": "26 of ouder",
+            "n": 132,
+            "uitval": 29.545455,
+            "lo": 22.429588,
+            "hi": 37.81823,
+            "toon": true,
+            "aandeel": 21.052632
+          }
+        ],
+        "contrast": {
+          "label": "ouder dan 24 tegen 24 of jonger",
+          "d": 4.185333,
+          "lo": -2.990638,
+          "hi": 11.361304,
+          "zeker": false,
+          "na": 226,
+          "nb": 401
+        }
+      },
+      {
+        "naam": "Herkomst",
+        "groepen": [
+          {
+            "groep": "Nederlands",
+            "n": 562,
+            "uitval": 25.44484,
+            "lo": 22.018895,
+            "hi": 29.204203,
+            "toon": true,
+            "aandeel": 89.633174
+          },
+          {
+            "groep": "internationaal",
+            "n": 65,
+            "uitval": 23.076923,
+            "lo": 14.513708,
+            "hi": 34.64494,
+            "toon": true,
+            "aandeel": 10.366826
+          }
+        ],
+        "contrast": {
+          "label": "internationaal tegen Nederlands",
+          "d": -2.367917,
+          "lo": -13.225236,
+          "hi": 8.489403,
+          "zeker": false,
+          "na": 65,
+          "nb": 562
+        }
+      },
+      {
+        "naam": "Vorige opleiding",
+        "groepen": [
+          {
+            "groep": "bachelor bij deze instelling",
+            "n": 174,
+            "uitval": 24.712644,
+            "lo": 18.89582,
+            "hi": 31.621945,
+            "toon": true,
+            "aandeel": 27.751196
+          },
+          {
+            "groep": "elders of onbekend",
+            "n": 453,
+            "uitval": 25.386313,
+            "lo": 21.596922,
+            "hi": 29.58966,
+            "toon": true,
+            "aandeel": 72.248804
+          }
+        ],
+        "contrast": {
+          "label": "elders tegen eigen bachelor",
+          "d": 0.67367,
+          "lo": -6.885478,
+          "hi": 8.232817,
+          "zeker": false,
+          "na": 453,
+          "nb": 174
+        }
+      }
+    ],
+    "gem": 25.199362,
+    "venster": "2017–2021",
+    "wat": "gestopt zonder diploma binnen 2 jaar",
+    "noot": "Cohorten 2017–2021 samen (n = 627). Stip = gestopt zonder diploma, lijn = 95%-betrouwbaarheidsinterval; streep = gemiddelde 25%. Verschil: vaste vergelijking per kenmerk, met 95%-BI; een verschil telt als het interval de nul niet raakt. Groepen onder 10 tonen we niet."
+  },
+  "bijlage": {
+    "opl": [
+      {
+        "jaar": 2014,
+        "n": 81,
+        "uitval": 25.925926,
+        "switch": null,
+        "r1": 66.666667,
+        "r2": 70.37037,
+        "r3": null,
+        "rh": null
+      },
+      {
+        "jaar": 2015,
+        "n": 93,
+        "uitval": 22.580645,
+        "switch": null,
+        "r1": 72.043011,
+        "r2": 74.193548,
+        "r3": null,
+        "rh": null
+      },
+      {
+        "jaar": 2016,
+        "n": 113,
+        "uitval": 22.123894,
+        "switch": null,
+        "r1": 71.681416,
+        "r2": 76.106195,
+        "r3": null,
+        "rh": null
+      },
+      {
+        "jaar": 2017,
+        "n": 103,
+        "uitval": 25.242718,
+        "switch": null,
+        "r1": 70.873786,
+        "r2": 73.786408,
+        "r3": null,
+        "rh": null
+      },
+      {
+        "jaar": 2018,
+        "n": 143,
+        "uitval": 25.174825,
+        "switch": null,
+        "r1": 70.629371,
+        "r2": 71.328671,
+        "r3": null,
+        "rh": null
+      },
+      {
+        "jaar": 2019,
+        "n": 144,
+        "uitval": 25,
+        "switch": null,
+        "r1": 71.527778,
+        "r2": 73.611111,
+        "r3": null,
+        "rh": null
+      },
+      {
+        "jaar": 2020,
+        "n": 105,
+        "uitval": 25.714286,
+        "switch": null,
+        "r1": 70.47619,
+        "r2": 71.428571,
+        "r3": null,
+        "rh": null
+      },
+      {
+        "jaar": 2021,
+        "n": 132,
+        "uitval": 25,
+        "switch": null,
+        "r1": 68.939394,
+        "r2": 70.454545,
+        "r3": null,
+        "rh": null
+      },
+      {
+        "jaar": 2022,
+        "n": 82,
+        "uitval": null,
+        "switch": null,
+        "r1": 70.731707,
+        "r2": null,
+        "r3": null,
+        "rh": null
+      },
+      {
+        "jaar": 2023,
+        "n": 99,
+        "uitval": null,
+        "switch": null,
+        "r1": null,
+        "r2": null,
+        "r3": null,
+        "rh": null
+      }
+    ],
+    "vgl": [
+      {
+        "jaar": 2014,
+        "n": 247,
+        "uitval": 43.724696,
+        "switch": null,
+        "r1": 40.890688,
+        "r2": 49.797571,
+        "r3": null,
+        "rh": null
+      },
+      {
+        "jaar": 2015,
+        "n": 317,
+        "uitval": 40.063091,
+        "switch": null,
+        "r1": 49.526814,
+        "r2": 54.88959,
+        "r3": null,
+        "rh": null
+      },
+      {
+        "jaar": 2016,
+        "n": 285,
+        "uitval": 44.561404,
+        "switch": null,
+        "r1": 43.157895,
+        "r2": 49.824561,
+        "r3": null,
+        "rh": null
+      },
+      {
+        "jaar": 2017,
+        "n": 320,
+        "uitval": 46.5625,
+        "switch": null,
+        "r1": 42.1875,
+        "r2": 49.0625,
+        "r3": null,
+        "rh": null
+      },
+      {
+        "jaar": 2018,
+        "n": 353,
+        "uitval": 43.909348,
+        "switch": null,
+        "r1": 46.175637,
+        "r2": 50.708215,
+        "r3": null,
+        "rh": null
+      },
+      {
+        "jaar": 2019,
+        "n": 305,
+        "uitval": 51.147541,
+        "switch": null,
+        "r1": 36.065574,
+        "r2": 43.934426,
+        "r3": null,
+        "rh": null
+      },
+      {
+        "jaar": 2020,
+        "n": 360,
+        "uitval": 48.333333,
+        "switch": null,
+        "r1": 38.611111,
+        "r2": 46.666667,
+        "r3": null,
+        "rh": null
+      },
+      {
+        "jaar": 2021,
+        "n": 422,
+        "uitval": 44.312796,
+        "switch": null,
+        "r1": 44.312796,
+        "r2": 50.236967,
+        "r3": null,
+        "rh": null
+      },
+      {
+        "jaar": 2022,
+        "n": 367,
+        "uitval": null,
+        "switch": null,
+        "r1": 43.59673,
+        "r2": null,
+        "r3": null,
+        "rh": null
+      },
+      {
+        "jaar": 2023,
+        "n": 357,
+        "uitval": null,
+        "switch": null,
+        "r1": null,
+        "r2": null,
+        "r3": null,
+        "rh": null
+      }
+    ],
+    "kolommen": [
+      {
+        "k": "n",
+        "t": "Eerstejaars",
+        "e": "n"
+      },
+      {
+        "k": "uitval",
+        "t": "Gestopt 2 jr",
+        "e": "%"
+      },
+      {
+        "k": "r1",
+        "t": "Diploma 1 jr",
+        "e": "%"
+      },
+      {
+        "k": "r2",
+        "t": "Diploma 2 jr",
+        "e": "%"
+      }
+    ],
+    "regels": [
+      {
+        "id": "uitval_vgl",
+        "r": "Uitval wijkt af",
+        "d": "Gestopt zonder diploma binnen 2 jaar, laatste 3 cohorten samen, tegen alle wo-masters",
+        "drempel": "5 pp",
+        "gewicht": "1,0"
+      },
+      {
+        "id": "uitval_trend",
+        "r": "Uitval verandert",
+        "d": "laatste 3 cohorten samen tegen de 3 daarvoor",
+        "drempel": "5 pp",
+        "gewicht": "1,2"
+      },
+      {
+        "id": "rend_vgl",
+        "r": "Rendement wijkt af",
+        "d": "Diploma binnen 2 jaar, laatste 3 cohorten, tegen alle wo-masters",
+        "drempel": "5 pp",
+        "gewicht": "1,0"
+      },
+      {
+        "id": "rend_trend",
+        "r": "Rendement verandert",
+        "d": "laatste 3 cohorten tegen de 3 daarvoor",
+        "drempel": "5 pp",
+        "gewicht": "0,9"
+      },
+      {
+        "id": "switch_vgl",
+        "r": "Switch wijkt af",
+        "d": "switch binnen 1 jaar (zelfde niveau) tegen alle wo-masters",
+        "drempel": "3 pp",
+        "gewicht": "0,7"
+      },
+      {
+        "id": "instroom",
+        "r": "Instroom verandert",
+        "d": "laatste cohort tegen het gemiddelde van de 3 daarvoor",
+        "drempel": "20%",
+        "gewicht": "0,8"
+      },
+      {
+        "id": "groep_kloof",
+        "r": "Verschil tussen groepen",
+        "d": "grootste vaste vergelijking op de groepenpagina",
+        "drempel": "10 pp",
+        "gewicht": "1,0"
+      }
+    ],
+    "gevuurd": [
+      "rend_vgl",
+      "uitval_vgl"
+    ]
+  },
+  "definities": [
+    {
+      "t": "Cohort",
+      "d": "eerstejaars van de opleiding: hoofdinschrijving, eerste jaar in deze opleiding bij de instelling, geen schakelprogramma."
+    },
+    {
+      "t": "Gestopt",
+      "d": "niet meer ingeschreven bij de instelling 2 jaar na instroom en geen diploma."
+    },
+    {
+      "t": "Rendement",
+      "d": "diploma van de instelling op hetzelfde niveau binnen k jaar; waarneembaar als instroomjaar + k niet na 2023 ligt."
+    },
+    {
+      "t": "Vergelijking",
+      "d": "alle wo-masters (voltijd) van Demo-instelling (21PL), zonder deze opleiding."
+    },
+    {
+      "t": "Venster",
+      "d": "laatste waarneembare cohort, plus de laatste 3 cohorten samen; altijd met n."
+    },
+    {
+      "t": "Privacy",
+      "d": "groepen en cellen onder 10 tonen we niet; als één cel uit het totaal af te leiden is, voegen we hem samen."
+    },
+    {
+      "t": "Nominaal",
+      "d": "Nominale duur: 60 EC = 1 jaar (DUO, Overzicht Erkenningen ho)."
+    }
+  ]
+}
