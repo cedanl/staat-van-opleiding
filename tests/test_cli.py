@@ -42,11 +42,13 @@ def test_alle_opleidingen_in_een_run(tmp_path):
     assert "b-tandheelkunde.json" in bestanden and not (tmp_path / "data.js").exists()
 
 
-def test_maak_schrijft_pdf(tmp_path):
+def test_maak_schrijft_pdf(tmp_path, capsys):
     pytest.importorskip("playwright")
     with pytest.raises(SystemExit) as e:
         main(["maak", "--invoer", str(DEMO), "--opleiding", "M Marketing", "--uit", str(tmp_path)])
-    if e.value.code != 0:
-        pytest.skip("Chromium niet beschikbaar")
+    err = capsys.readouterr().err
+    if e.value.code != 0 and "Chromium start niet" in err:
+        pytest.skip("Chromium niet geinstalleerd")
+    assert e.value.code == 0, err
     pdf = tmp_path / "factsheet_m-marketing.pdf"
     assert pdf.read_bytes().startswith(b"%PDF")

@@ -14,5 +14,7 @@ jobs:
           enable-cache: true
       - run: uv sync
       - run: uv run ruff check
-      # De pariteitstest en de CLI-tests slaan zonder demodata (SVO_DEMO) over; dat is goed.
+      - run: uv run playwright install --with-deps chromium
+      # De pariteitstest en de demodata-CLI-tests slaan zonder SVO_DEMO over; de rooktests op
+      # tests/fixtures/synthetisch_1cho.csv draaien altijd (reken- en renderpad, ook Ad en hbo).
       - run: uv run pytest
