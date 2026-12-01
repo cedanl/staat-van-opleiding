@@ -1,0 +1,31 @@
+[project]
+name = "svo"
+version = "0.1.0"
+description = "Factsheet per opleiding (prototype): rekenlaag in Python, zelfde uitkomsten als bereken.R"
+readme = "README.md"
+requires-python = ">=3.13"
+license = { text = "MIT" }
+authors = [{ name = "CEDA", email = "ceda@cedanl.org" }]
+dependencies = [
+    "polars>=1.0",
+]
+
+[project.scripts]
+svo = "svo.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/svo"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
