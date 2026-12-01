@@ -106,3 +106,14 @@ def test_samenstelling_valt_terug_op_drie_cohorten_bij_een_klein_nieuwste_cohort
     D = bouw_factsheet(inst, kies_opleiding(inst, "B Mini"))
     sam = D["instroom"]["samenstelling"]
     assert sam["label"] == "cohorten 2022–2024 samen"
+
+
+def test_samenstelling_bij_terugval_noemt_n_en_kop_van_de_cohorten_samen(tmp_path):
+    # nieuwste cohort 8 (< MIN_N), de drie samen 8 + 20 + 20 = 48: wel te tonen, niet "minder dan 10"
+    o = Opl(**{**HBO_BA.__dict__, "naam": "B Terugval", "code": "99022",
+               "cohorten": {2019: 20, 2020: 20, 2021: 20, 2022: 20, 2023: 20, 2024: 8}})  # fmt: skip
+    inst = lees_instelling(schrijf_1cho(tmp_path / "t.csv", standaard_opleidingen() + [o]))
+    sam_d = bouw_factsheet(inst, kies_opleiding(inst, "B Terugval"))["instroom"]
+    assert sam_d["samenstelling"]["label"] == "cohorten 2022–2024 samen"
+    assert sam_d["samenstelling"]["n"] == 48
+    assert not sam_d["samenstelling_kop"].startswith("Te weinig")

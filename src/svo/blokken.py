@@ -384,7 +384,7 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
     def teken(x: float) -> str:
         return "+" if x >= 0 else "−"
 
-    if n_nieuw < MIN_N_REGEL:
+    if xo.height < MIN_N_REGEL:
         samenstelling_kop = "Te weinig eerstejaars om de samenstelling betrouwbaar te vergelijken"
     elif verschillen and abs(verschillen[0][0]) >= 10:
         _, dim, g0 = verschillen[0]
@@ -437,7 +437,7 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
         "volume_kop": volume_kop,
         "samenstelling": {
             "label": S_LABEL,
-            "n": n_nieuw if n_nieuw >= MIN_N else None,
+            "n": xo.height if xo.height >= MIN_N else None,  # bij terugval: de cohorten samen
             "dims": sam_dims,
         },
         "samenstelling_kop": samenstelling_kop,
