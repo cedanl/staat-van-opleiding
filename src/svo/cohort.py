@@ -304,7 +304,7 @@ def status_op(inst: Instelling, c0: pl.DataFrame, k: int) -> pl.DataFrame:
             .otherwise(pl.lit(STATUSSEN[5]))
             .alias("status"),
         )
-        .select("pnr", "jaar", "status", "waarneembaar")
+        .select("pnr", "jaar", pl.col("ecode").alias("code"), "status", "waarneembaar")
     )
 
 
@@ -315,31 +315,33 @@ def verrijk(inst: Instelling, c0: pl.DataFrame, horizon: int) -> pl.DataFrame:
     switch, herinschrijver en de kenmerken voor de groepen (vooropleiding, herkomst, ervaring).
     """
     s1 = status_op(inst, c0, 1).select(
-        "pnr", "jaar", pl.col("status").alias("st1"), pl.col("waarneembaar").alias("obs1")
+        "pnr", "jaar", "code", pl.col("status").alias("st1"), pl.col("waarneembaar").alias("obs1")
     )
     sh = status_op(inst, c0, horizon).select(
-        "pnr", "jaar", pl.col("status").alias("sth"), pl.col("waarneembaar").alias("obsh")
+        "pnr", "jaar", "code", pl.col("status").alias("sth"), pl.col("waarneembaar").alias("obsh")
     )
-    out = c0.join(s1, on=["pnr", "jaar"], how="left").join(sh, on=["pnr", "jaar"], how="left")
+    out = c0.join(s1, on=["pnr", "jaar", "code"], how="left").join(
+        sh, on=["pnr", "jaar", "code"], how="left"
+    )
     # diploma zelfde niveau bij de instelling (dj_zelfde) en in de eigen opleiding (dj_eigen)
     dz = (
-        c0.select("pnr", "jaar", "laag")
-        .join(inst.dipl, on="pnr", how="inner")
+        c0.select("pnr", "jaar", "code", "laag")
+        .join(inst.dipl.rename({"code": "dcode"}), on="pnr", how="inner")
         .filter(pl.col("dlaag") == pl.col("laag"))
-        .group_by("pnr", "jaar")
+        .group_by("pnr", "jaar", "code")
         .agg(pl.col("dj").min().alias("dj_zelfde"))
     )
     de = (
         c0.select("pnr", "jaar", "code", "laag")
         .join(inst.dipl, on=["pnr", "code"], how="inner")
         .filter(pl.col("dlaag") == pl.col("laag"))
-        .group_by("pnr", "jaar")
+        .group_by("pnr", "jaar", "code")
         .agg(pl.col("dj").min().alias("dj_eigen"))
     )
     voorop = categoriseer_vooropleiding(pl.col("vo_oms"))
     return (
-        out.join(dz, on=["pnr", "jaar"], how="left")
-        .join(de, on=["pnr", "jaar"], how="left")
+        out.join(dz, on=["pnr", "jaar", "code"], how="left")
+        .join(de, on=["pnr", "jaar", "code"], how="left")
         .with_columns(
             (pl.col("st1") == "Uitval").alias("uitval1"),
             (pl.col("st1") == "Switch").alias("switch1"),

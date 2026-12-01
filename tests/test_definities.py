@@ -289,3 +289,21 @@ def test_uitschrijfdatum_blijft_een_datum():
     inst = maak_inst([ins("s", 2018, "A", d_uit=dt.date(2019, 1, 15))])
     v = verrijk(inst, inst.coh_alle.filter(pl.col("code") == "A"), horizon=2)
     assert v["d_uit"].to_list() == [dt.date(2019, 1, 15)]
+
+
+def test_verrijk_telt_student_met_twee_eerstejaarsinschrijvingen_in_een_jaar_niet_dubbel():
+    """Een student met twee opleidingen in hetzelfde jaar is twee cohortrijen (per code), geen vier."""
+    inst = maak_inst(
+        [
+            ins("s1", 2018, "A"),
+            ins("s1", 2018, "B"),
+            ins("s1", 2019, "A", vj=2),
+            ins("s2", 2018, "A"),
+            ins("s2", 2019, "A", vj=2),
+        ]
+    )
+    c0 = inst.coh_alle.filter(pl.col("code").is_in(["A", "B"]))
+    assert c0.height == 3
+    v = verrijk(inst, c0, horizon=2)
+    assert v.height == c0.height
+    assert v.select("pnr", "code").is_unique().all()
