@@ -1,6 +1,6 @@
 uit/
 # publieke DUO-tabel (CC-BY 4.0) hoort wel in git, ondanks *.csv in de root-.gitignore
-!data/studielast_croho.csv
+!src/svo/data/studielast_croho.csv
 
 .venv/
 __pycache__/

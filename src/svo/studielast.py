@@ -1,6 +1,6 @@
 """Opleidingstype en nominale duur, uit de DUO-tabel "Overzicht Erkenningen ho".
 
-`data/studielast_croho.csv` (CC-BY 4.0) wordt ververst met `svo ververs-studielast`.
+`src/svo/data/studielast_croho.csv` (package-data, CC-BY 4.0) wordt ververst met `svo ververs-studielast`.
 Per code en vorm geldt het record dat loopt op 1 september van het peiljaar
 (begindatum <= datum < einddatum); is er geen geldig record, dan het meest recente.
 """
@@ -10,6 +10,7 @@ from __future__ import annotations
 import csv
 import datetime as dt
 from dataclasses import dataclass
+from importlib import resources
 from pathlib import Path
 
 import polars as pl
@@ -33,7 +34,7 @@ NIVEAU_TYPE = {
 }
 MASTERS = ("wo_ma", "hbo_ma")
 
-STANDAARD_PAD = Path(__file__).resolve().parents[2] / "data" / "studielast_croho.csv"
+STANDAARD_PAD = resources.files("svo") / "data" / "studielast_croho.csv"
 
 
 @dataclass(frozen=True)
@@ -46,9 +47,9 @@ class Studielast:
 
 def lees_studielast(pad: str | Path | None = None) -> dict[str, list[dict]]:
     """Lees de DUO-tabel als dict `code -> records` (in bronvolgorde)."""
-    pad = Path(pad) if pad else STANDAARD_PAD
+    bron = Path(pad) if pad else STANDAARD_PAD
     uit: dict[str, list[dict]] = {}
-    with open(pad, encoding="utf-8", newline="") as f:
+    with bron.open(encoding="utf-8", newline="") as f:
         for rij in csv.DictReader(f):
             uit.setdefault(rij["code"], []).append(
                 {

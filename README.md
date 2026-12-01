@@ -63,10 +63,10 @@ Onderdelen:
 
 ## Studielast (nominale duur)
 
-`data/studielast_croho.csv` is een uittreksel uit **DUO Open Onderwijsdata, Overzicht Erkenningen ho**
+`src/svo/data/studielast_croho.csv` (package-data, zit in het wheel) is een uittreksel uit **DUO Open Onderwijsdata, Overzicht Erkenningen ho**
 (`overzicht-erkenningen-ho`), licentie **CC-BY 4.0**, opgehaald op 30 november 2026. Per CROHO-code
 (`ERKENDEOPLEIDINGSCODE` = `opleiding_actueel_equivalent` in 1CHO): niveau, vorm, studielast (EC) en
-de geldigheidsperiode. Opnieuw ophalen: `uv run svo ververs-studielast` (via de CKAN-API;
+de geldigheidsperiode. Opnieuw ophalen: `uv run svo ververs-studielast` (schrijft naar het bronbestand in de repo; bij een geinstalleerd pakket geef je `--uit` op; via de CKAN-API;
 draait niet automatisch, zodat renderen offline werkt).
 
 - Nominale duur = studielast / 60 jaar (dus × 12 maanden).

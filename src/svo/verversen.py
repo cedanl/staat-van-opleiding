@@ -108,8 +108,17 @@ def _haal(url: str) -> bytes:
 
 
 def ververs_studielast(bron: str | Path | None = None, uit: str | Path | None = None) -> Path:
-    """Download (of lees `bron`) en schrijf `data/studielast_croho.csv`."""
-    uit = Path(uit) if uit else STANDAARD_PAD
+    """Download (of lees `bron`) en schrijf `src/svo/data/studielast_croho.csv`.
+
+    Zonder `uit` schrijven we naar het bronbestand in de repo; dat kan alleen bij een
+    editable installatie (`uv sync`). Bij een geinstalleerd pakket is `--uit` verplicht.
+    """
+    if uit:
+        uit = Path(uit)
+    elif (Path(__file__).resolve().parents[2] / "pyproject.toml").exists():
+        uit = Path(str(STANDAARD_PAD))
+    else:
+        raise ValueError("Geef --uit op: het pakket is niet editable geinstalleerd.")
     if bron and Path(bron).exists():
         rijen = lees_bron(bron)
     else:
