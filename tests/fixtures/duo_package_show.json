@@ -1,0 +1,4 @@
+{"success": true, "result": {"resources": [
+  {"url": "https://onderwijsdata.duo.nl/dataset/x/resource/y/download/overzicht.xlsx"},
+  {"url": "https://onderwijsdata.duo.nl/dataset/x/resource/z/download/overzicht.CSV"},
+  {"url": "https://onderwijsdata.duo.nl/dataset/x/resource/w/download/ander.csv"}]}}
