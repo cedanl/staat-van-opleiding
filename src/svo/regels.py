@@ -1,0 +1,257 @@
+"""Statistiek (Wilson-interval, verschil van proporties), vensters en de vaste regels voor "wat valt op".
+
+Geen AI: een regel slaat alleen aan bij genoeg studenten (MIN_N_REGEL), een effect boven de drempel
+en een 95%-betrouwbaarheidsinterval zonder nul. Score = effect / drempel * gewicht.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Callable
+from dataclasses import dataclass
+
+from .cohort import MIN_N
+from .opmaak import is_na, nl, pct, pp
+
+MIN_N_REGEL = 30  # een regel kijkt alleen naar groepen met minstens zoveel studenten
+POOL = 3  # gepoold venster: de laatste 3 waarneembare cohorten
+
+
+# ---- statistiek -------------------------------------------------------------------------------------------------
+def wilson(k: float, n: float | None, z: float = 1.96) -> tuple[float | None, float | None]:
+    """Wilson-interval (95%) voor een proportie, in procenten."""
+    if is_na(n) or n == 0:
+        return (None, None)
+    p = k / n
+    m = (p + z**2 / (2 * n)) / (1 + z**2 / n)
+    h = z * math.sqrt(p * (1 - p) / n + z**2 / (4 * n**2)) / (1 + z**2 / n)
+    return (100 * (m - h), 100 * (m + h))
+
+
+def verschil(k1, n1, k2, n2, z: float = 1.96) -> dict:
+    """Verschil van twee proporties met 95%-BI (normale benadering), in procentpunt."""
+    if is_na(n1) or is_na(n2) or n1 == 0 or n2 == 0:
+        return {"d": None, "lo": None, "hi": None, "zeker": False}
+    p1, p2 = k1 / n1, k2 / n2
+    se = math.sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2)
+    d = 100 * (p1 - p2)
+    h = 100 * z * se
+    return {"d": d, "lo": d - h, "hi": d + h, "zeker": (d - h) > 0 or (d + h) < 0}
+
+
+def onderdruk(groepen: list[tuple], overig: str = "overig") -> list[tuple]:
+    """Privacy voor een verdeling (stapel, 100%-balk): cellen onder MIN_N gaan naar "overig".
+
+    Is "overig" daarna zelf 1..MIN_N-1, dan gaat ook de kleinste getoonde cel erbij, zodat geen
+    cel uit het totaal af te leiden is (complement). `groepen` is een lijst (groep, n).
+    """
+    d = [(g, int(n)) for g, n in groepen if n is not None and n > 0]
+    klein = [n < MIN_N for _, n in d]
+    if not any(klein):
+        return d
+    rest = sum(n for (_, n), kl in zip(d, klein, strict=True) if kl)
+    d = [x for x, kl in zip(d, klein, strict=True) if not kl]
+    while 0 < rest < MIN_N and d:
+        i = min(range(len(d)), key=lambda q: d[q][1])  # eerste kleinste
+        rest += d[i][1]
+        del d[i]
+    if rest > 0:
+        d.append((overig, rest))
+    if sum(n for _, n in d) < MIN_N or all(g == overig for g, _ in d):
+        return []  # alleen "overig" over: niets te tonen
+    return d
+
+
+# ---- vensters ---------------------------------------------------------------------------------------------------
+def p100(k, n):
+    """Percentage k/n, of None als n ontbreekt of onder MIN_N ligt."""
+    if is_na(n) or n < MIN_N:
+        return None
+    return 100 * k / n
+
+
+def som(pc: dict[int, dict], jaren, kol: str) -> int:
+    """Som van een teller over de gegeven jaren; ontbrekende waarden tellen niet mee (na.rm)."""
+    return sum(pc[j][kol] for j in jaren if j in pc and pc[j].get(kol) is not None)
+
+
+def laatste_obs(pc: dict[int, dict], nkol: str):
+    """Laatste cohortjaar met minstens MIN_N waarneembare studenten, of None."""
+    j = [jr for jr, x in pc.items() if x.get(nkol) is not None and x[nkol] >= MIN_N]
+    return max(j) if j else None
+
+
+def venster(pc_o: dict, pc_v: dict, kkol: str, nkol: str) -> dict | None:
+    """Een vensterconventie: laatste cohort plus de laatste POOL cohorten samen, altijd met n."""
+    j = laatste_obs(pc_o, nkol)
+    if j is None:
+        return None
+    jj = list(range(j - POOL + 1, j + 1))
+    k3, n3 = som(pc_o, jj, kkol), som(pc_o, jj, nkol)
+    kv3, nv3 = som(pc_v, jj, kkol), som(pc_v, jj, nkol)
+    return {
+        "jaar": j,
+        "van": min(jj),
+        "tot": j,
+        "o": p100(pc_o[j][kkol], pc_o[j][nkol]),
+        "n": pc_o[j][nkol],
+        "o3": p100(k3, n3),
+        "n3": n3,
+        "k3": k3,
+        "v3": p100(kv3, nv3),
+        "nv3": nv3,
+        "kv3": kv3,
+    }
+
+
+def venster_tekst(w: dict | None) -> str:
+    if w is None:
+        return ""
+    return (
+        f"cohort {w['jaar']} (n = {w['n']}); cohorten {w['van']}–{w['tot']} samen: "
+        f"{pct(w['o3'])} (n = {nl(w['n3'])})"
+    )
+
+
+def pool_trend(pc_o: dict, kkol: str, nkol: str) -> dict | None:
+    """De laatste POOL waarneembare cohorten tegen de POOL daarvoor."""
+    j = laatste_obs(pc_o, nkol)
+    if j is None:
+        return None
+    a = list(range(j - POOL + 1, j + 1))
+    b = list(range(j - 2 * POOL + 1, j - POOL + 1))
+    return {
+        "j": j,
+        "k1": som(pc_o, a, kkol),
+        "n1": som(pc_o, a, nkol),
+        "k0": som(pc_o, b, kkol),
+        "n0": som(pc_o, b, nkol),
+        "van": j - 2 * POOL + 1,
+        "tot": j,
+    }
+
+
+# ---- regels -----------------------------------------------------------------------------------------------------
+def vergelijk_regel(w, drempel: float, wat_kort: str, wat: str, vgl_kort: str) -> dict | None:
+    """Wijkt de opleiding af van de vergelijkingsgroep (gepoold venster)?"""
+    if w is None or w["n3"] < MIN_N_REGEL or w["nv3"] < MIN_N_REGEL:
+        return None
+    v = verschil(w["k3"], w["n3"], w["kv3"], w["nv3"])
+    if abs(v["d"]) < drempel or not v["zeker"]:
+        return None
+    hoger = v["d"] > 0
+    return {
+        "ratio": abs(v["d"]) / drempel,
+        "kort": f"{wat_kort} {'hoger' if hoger else 'lager'} dan {vgl_kort}",
+        "kop": f"{wat} ligt {pp(v['d'])} {'hoger' if hoger else 'lager'} dan bij {vgl_kort}.",
+        "tekst": (
+            f"Cohorten {w['van']}–{w['tot']}: {pct(w['o3'])} (n = {nl(w['n3'])}) tegen "
+            f"{pct(w['v3'])} bij {vgl_kort} (n = {nl(w['nv3'])}). Verschil {nl(abs(v['d']))} "
+            f"procentpunt, 95%-BI {nl(v['lo'])} tot {nl(v['hi'])}."
+        ),
+    }
+
+
+def trend_regel(t, drempel: float, wat_kort: str, wat: str) -> dict | None:
+    """Verandert de uitkomst ten opzichte van de POOL cohorten daarvoor?"""
+    if t is None or t["n1"] < MIN_N_REGEL or t["n0"] < MIN_N_REGEL:
+        return None
+    v = verschil(t["k1"], t["n1"], t["k0"], t["n0"])
+    if abs(v["d"]) < drempel or not v["zeker"]:
+        return None
+    stijgt = v["d"] > 0
+    p0, p1 = 100 * t["k0"] / t["n0"], 100 * t["k1"] / t["n1"]
+    return {
+        "ratio": abs(v["d"]) / drempel,
+        "kort": f"{wat_kort} {'stijgt' if stijgt else 'daalt'}",
+        "kop": f"{wat} is {'gestegen' if stijgt else 'gedaald'} van {pct(p0)} naar {pct(p1)}.",
+        "tekst": (
+            f"Cohorten {t['tot'] - POOL + 1}–{t['tot']}: {pct(p1)} (n = {nl(t['n1'])}), tegen "
+            f"{pct(p0)} in {t['van']}–{t['tot'] - POOL} (n = {nl(t['n0'])}). "
+            f"95%-BI van het verschil: {nl(v['lo'])} tot {nl(v['hi'])} procentpunt."
+        ),
+    }
+
+
+def regel(id_: str, gewicht: float, f: Callable[[], dict | None]) -> dict | None:
+    """Voer een regel uit; een fout of None betekent dat de regel niet aanslaat."""
+    try:
+        r = f()
+    except (ZeroDivisionError, KeyError, TypeError):
+        return None
+    if r is None:
+        return None
+    return {"id": id_, "soort": "regel", **r, "score": r["ratio"] * gewicht}
+
+
+def instroom_regel(n_coh: Callable[[int], int], L: int) -> dict | None:
+    """Verandert de instroom meer dan 20% ten opzichte van het gemiddelde van de 3 jaar ervoor?"""
+    n1 = n_coh(L)
+    n0 = sum(n_coh(j) for j in range(L - 3, L)) / 3
+    if n1 < MIN_N_REGEL or n0 < MIN_N_REGEL:
+        return None
+    ch = 100 * (n1 - n0) / n0
+    if abs(ch) < 20:
+        return None
+    groeit = ch > 0
+    return {
+        "ratio": abs(ch) / 20,
+        "kort": f"Instroom {'groeit' if groeit else 'krimpt'}",
+        "kop": f"De instroom {'groeit' if groeit else 'krimpt'} naar {n1} studenten.",
+        "tekst": (
+            f"In {L} begonnen {n1} studenten, tegen gemiddeld {nl(n0)} in {L - 3}–{L - 1} "
+            f"({'+' if groeit else '−'}{pct(abs(ch))})."
+        ),
+    }
+
+
+def groepkloof_regel(groot: dict | None, pool_g5: list[int]) -> dict | None:
+    """Het grootste verschil tussen groepen op de groepenpagina (drempel 10 procentpunt)."""
+    if groot is None:
+        return None
+    g = groot["contrast"]
+    if not g["zeker"] or abs(g["d"]) < 10 or min(g["na"], g["nb"]) < MIN_N_REGEL:
+        return None
+    meer = g["d"] > 0
+    return {
+        "ratio": abs(g["d"]) / 10,
+        "kort": f"Verschil bij {groot['naam'].lower()}",
+        "kop": f"Verschil in uitval: {g['label']} {pp(g['d'])}.",
+        "tekst": (
+            f"{g['label']}: {pp(g['d'])} {'meer' if meer else 'minder'} uitval (95%-BI "
+            f"{nl(g['lo'])} tot {nl(g['hi'])}; n = {g['na']} en {g['nb']}, cohorten "
+            f"{min(pool_g5)}–{max(pool_g5)})."
+        ),
+    }
+
+
+def context_regel(w, wat: str, vgl_kort: str) -> dict | None:
+    """Context bij een uitkomst die geen regel werd: de cijfers op een rij."""
+    if w is None:
+        return None
+    v = verschil(w["k3"], w["n3"], w["kv3"], w["nv3"])
+    if is_na(v["d"]):
+        oordeel = "niet te bepalen"
+    elif v["zeker"]:
+        oordeel = "klein"  # (sic) zo staat het in bereken.R
+    else:
+        oordeel = "niet zeker"
+    return {
+        "id": "ctx",
+        "soort": "context",
+        "kort": "Ter vergelijking",
+        "tekst": (
+            f"{wat}, cohorten {w['van']}–{w['tot']}: {pct(w['o3'])} (n = {nl(w['n3'])}), bij "
+            f"{vgl_kort} {pct(w['v3'])}. Dat verschil is {oordeel}."
+        ),
+    }
+
+
+@dataclass
+class Vensters:
+    """De vensters (laatste cohort plus gepoold) waar de pagina's en regels op steunen."""
+
+    uit: dict | None
+    sw: dict | None
+    rend: dict | None
+    rend_nom: dict | None
