@@ -382,7 +382,7 @@ if (D.eerste) (function(){
     legenda: Object.entries(RK).filter(([k])=>eb.route.some(r=>r.delen.some(d=>d.groep===k))).map(([k,v])=>[v,k]),
     teken: host => { const [s,w,hh] = svgIn(host), rows = eb.route, rij = Math.min(46, hh/rows.length), lw = 44;
       rows.forEach((r,i)=>{ const y = i*rij + 4;
-        T(s, 0, y+9, r.groep, {"font-size":7.6*PT,"font-weight":600, fill:C.zwart}); T(s, 0, y+18, r.toon ? "n " + r.n : (r.n >= M.min_n ? `n ${r.n}, te klein om uit te splitsen` : `minder dan ${M.min_n}`), {"font-size":5.8*PT, fill:C.g600});
+        T(s, 0, y+9, r.groep, {"font-size":7.6*PT,"font-weight":600, fill:C.zwart}); T(s, 0, y+18, r.toon ? "n " + r.n : (r.klein ? `minder dan ${M.min_n}` : r.n == null ? "verborgen (privacy)" : `n ${r.n}, te klein om uit te splitsen`), {"font-size":5.8*PT, fill:C.g600});
         if (!r.toon) return; let x = lw;
         r.delen.forEach(d=>{ const ww = (w-lw)*d.aandeel/100; S("rect",{x, y, width:Math.max(0,ww-1), height:20, fill:RK[d.groep]||C.g200},s);
           if (ww > 24) T(s, x+4, y+13.5, pct(d.aandeel), {"font-size":6.6*PT,"font-weight":600, fill: d.groep==="Doorgaan"? C.wit : C.zwart}); x += ww; }); }); }});
@@ -456,7 +456,7 @@ if (D.eerste) (function(){
       if (gb.gem!=null) { S("line",{x1:X(gb.gem),x2:X(gb.gem),y1:-2,y2:gr.length*rij,stroke:C.zwart,"stroke-width":1,"stroke-dasharray":"2 2"},s); }
       gr.forEach((x,i)=>{ const y = i*rij + rij/2;
         T(s, 0, y+3, past(s, x.groep, 6.6*PT, lw-4), {"font-size":6.6*PT, fill:C.zwart});
-        if (!x.toon) { T(s, w, y+3, `<${M.min_n}`, {"text-anchor":"end","font-size":5.8*PT, fill:C.g600}); return; }
+        if (!x.toon) { T(s, w, y+3, x.klein ? `<${M.min_n}` : "verborgen", {"text-anchor":"end","font-size":5.8*PT, fill:C.g600}); return; }
         S("line",{x1:X(x.lo),x2:X(x.hi),y1:y,y2:y,stroke:C.sblauw,"stroke-width":3,"stroke-linecap":"round"},s);
         S("circle",{cx:X(x.uitval), cy:y, r:3.4, fill:C.blauw, stroke:"#fff","stroke-width":1},s);
         T(s, w, y-0.5, pct(x.uitval), {"text-anchor":"end","font-size":6.4*PT,"font-weight":600, fill:C.zwart});

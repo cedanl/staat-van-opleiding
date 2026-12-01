@@ -62,6 +62,19 @@ def onderdruk(groepen: list[tuple], overig: str = "overig") -> list[tuple]:
     return d
 
 
+def complement_index(ns: list[int]) -> int | None:
+    """Welke groep moet extra verborgen worden omdat precies een groep verborgen is?
+
+    Is er precies een groep met 0 < n < MIN_N, dan is die uit het totaal en de zichtbare
+    groepen af te leiden. Geef dan de index van de kleinste zichtbare groep (de eerste bij
+    gelijke stand), anders None. Lege groepen (n = 0) tellen niet als verborgen.
+    """
+    if sum(1 for n in ns if 0 < n < MIN_N) != 1:
+        return None
+    zicht = [i for i, n in enumerate(ns) if n >= MIN_N]
+    return min(zicht, key=lambda i: ns[i]) if zicht else None
+
+
 # ---- vensters ---------------------------------------------------------------------------------------------------
 def p100(k, n):
     """Percentage k/n, of None als n ontbreekt of onder MIN_N ligt."""

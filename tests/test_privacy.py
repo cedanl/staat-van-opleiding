@@ -1,0 +1,66 @@
+"""Privacy: geen enkele verborgen waarde mag uit totalen en zichtbare groepen af te leiden zijn."""
+
+from __future__ import annotations
+
+import pytest
+
+from svo.blokken import bouw_factsheet
+from svo.cohort import MIN_N, kies_opleiding, lees_instelling
+from svo.regels import complement_index
+from tests.synthetisch import HBO_BA, Opl, schrijf_1cho, standaard_opleidingen
+
+
+def test_complement_index_verbergt_de_kleinste_zichtbare_bij_precies_een_verborgen_groep():
+    assert complement_index([50, 14, 15, 5]) == 1  # 5 verborgen: ook de kleinste zichtbare (14)
+    assert complement_index([50, 15, 14, 5]) == 2
+    assert complement_index([20, 20, 5]) == 0  # gelijk: de eerste kleinste
+    assert complement_index([50, 14, 15]) is None  # niets verborgen
+    assert complement_index([50, 14, 5, 3]) is None  # twee verborgen: som is niet af te leiden
+    assert complement_index([5, 3, 2]) is None  # niets zichtbaars om te verbergen
+    assert complement_index([50, 0, 12]) is None  # een lege groep is geen verborgen groep
+    assert complement_index([50, 0, 12, 4]) == 2
+
+
+@pytest.fixture(scope="module")
+def D(tmp_path_factory):
+    # per cohort van 30: 1 mbo-student (5 in de pool = verborgen), 30 havo, 29 vwo
+    def vo(i):
+        if i == 1:
+            return "mbo economie niveau 4"
+        return "havo profiel economie & maatschappij" if i % 2 else "vwo algemeen"
+
+    privacy = Opl(**{**HBO_BA.__dict__, "naam": "B Privacy", "code": "99010",
+                     "cohorten": dict.fromkeys(range(2019, 2025), 60), "vooropleiding": vo})  # fmt: skip
+    pad = tmp_path_factory.mktemp("privacy") / "p.csv"
+    schrijf_1cho(pad, standaard_opleidingen() + [privacy])
+    inst = lees_instelling(pad)
+    return bouw_factsheet(inst, kies_opleiding(inst, "B Privacy"))
+
+
+def test_groepenpagina_verbergt_ook_de_kleinste_zichtbare_groep(D):
+    rijen = {
+        q["groep"]: q
+        for q in next(g for g in D["groepen"]["groepen"] if g["naam"] == "Vooropleiding")["groepen"]
+    }
+    assert rijen["mbo"]["toon"] is False and rijen["mbo"]["klein"] is True
+    assert rijen["mbo"]["aandeel"] is None  # uit het aandeel zou n terug te rekenen zijn
+    verborgen = [g for g, q in rijen.items() if not q["toon"] and not q["klein"]]
+    assert len(verborgen) == 1  # de kleinste zichtbare groep, ook zonder eigen n < 10
+    q = rijen[verborgen[0]]
+    assert q["n"] is None and q["aandeel"] is None and q["uitval"] is None and q["lo"] is None
+    zichtbaar = [q for q in rijen.values() if q["toon"]]
+    assert len(zichtbaar) >= 1 and all(q["n"] >= MIN_N for q in zichtbaar)
+    # het contrast mbo-tegen-havo/vwo raakt de extra verborgen groep: geen n en geen verschil
+    c = next(g for g in D["groepen"]["groepen"] if g["naam"] == "Vooropleiding")["contrast"]
+    if verborgen[0] in ("havo", "vwo", "mbo"):
+        assert c["d"] is None and c["na"] is None and c["nb"] is None
+
+
+def test_route_verbergt_ook_de_kleinste_zichtbare_groep(D):
+    route = {r["groep"]: r for r in D["eerste"]["route"]}
+    assert route["mbo"]["toon"] is False
+    verborgen = [g for g, r in route.items() if not r["toon"] and not r["klein"]]
+    zichtbaar = [g for g, r in route.items() if r["toon"]]
+    assert len(verborgen) == 1 and zichtbaar  # n >= 10 maar toch verborgen: complement
+    assert route[verborgen[0]]["n"] is None  # ook de n, anders is de verborgen groep af te leiden
+    assert route[verborgen[0]]["delen"] == []

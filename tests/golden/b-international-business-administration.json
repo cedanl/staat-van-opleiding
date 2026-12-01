@@ -945,12 +945,14 @@
         "groep": "havo",
         "n": 38,
         "toon": false,
+        "klein": false,
         "delen": []
       },
       {
         "groep": "vwo",
         "n": 239,
         "toon": true,
+        "klein": false,
         "delen": [
           {
             "groep": "Uitval",
@@ -968,12 +970,14 @@
         "groep": "mbo",
         "n": 2,
         "toon": false,
+        "klein": true,
         "delen": []
       },
       {
         "groep": "overig",
         "n": 7,
         "toon": false,
+        "klein": true,
         "delen": []
       }
     ],
@@ -983,13 +987,20 @@
     "feb_kop": "14% van de uitvallers schreef zich al vóór 1 februari uit",
     "noot_uitval": "Uitval = niet ingeschreven bij de instelling op 1 oktober van jaar 2 en geen diploma (vaste horizon). Stippellijn: alle wo-bachelors (voltijd) van Demo-instelling (21PL), zonder deze opleiding.",
     "noot_switch": "Switch = op 1 oktober van jaar 2 ingeschreven bij een andere opleiding van hetzelfde niveau, niet meer bij deze. Noemer = alle eerstejaars van waarneembare cohorten.",
-    "noot_route": "Uitkomst op 1 oktober van jaar 2, cohorten 2020–2022. Doorgaan = nog in deze opleiding of al diploma. Cellen onder 10 vallen onder overig.",
+    "noot_route": "Uitkomst op 1 oktober van jaar 2, cohorten 2020–2022. Doorgaan = nog in deze opleiding of al diploma. Cellen onder 10 vallen onder overig; is precies één vooropleiding te klein, dan verbergen we ook de kleinste andere.",
     "noot_feb": "Uitvallers uit cohorten 2020–2022 (n = 237). Uitschrijven per 31 augustus betekent: niet opnieuw ingeschreven. Alleen een uitschrijving vóór 1 februari zegt iets over vroeg stoppen."
   },
   "succes": {
     "kop": "4 jaar na instroom heeft 14% een diploma van deze opleiding; 10% bij alle wo-bachelors",
     "horizon": 4,
-    "statussen": ["Diploma eigen opleiding", "Diploma elders (zelfde niveau)", "Nog bezig", "Switch", "Ander niveau", "Uitval"],
+    "statussen": [
+      "Diploma eigen opleiding",
+      "Diploma elders (zelfde niveau)",
+      "Nog bezig",
+      "Switch",
+      "Ander niveau",
+      "Uitval"
+    ],
     "status": [
       {
         "jaar": 2010,
@@ -1613,7 +1624,8 @@
             "lo": 75.460102,
             "hi": 92.965909,
             "toon": true,
-            "aandeel": 12.215321
+            "aandeel": 12.215321,
+            "klein": false
           },
           {
             "groep": "vwo",
@@ -1622,7 +1634,8 @@
             "lo": 77.078645,
             "hi": 84.73225,
             "toon": true,
-            "aandeel": 82.608696
+            "aandeel": 82.608696,
+            "klein": false
           },
           {
             "groep": "mbo",
@@ -1631,7 +1644,8 @@
             "lo": null,
             "hi": null,
             "toon": false,
-            "aandeel": 0.828157
+            "aandeel": null,
+            "klein": true
           },
           {
             "groep": "buitenlands",
@@ -1640,7 +1654,8 @@
             "lo": 77.189816,
             "hi": 100,
             "toon": true,
-            "aandeel": 2.691511
+            "aandeel": 2.691511,
+            "klein": false
           },
           {
             "groep": "overig",
@@ -1649,7 +1664,8 @@
             "lo": null,
             "hi": null,
             "toon": false,
-            "aandeel": 0.621118
+            "aandeel": null,
+            "klein": true
           }
         ],
         "contrast": {
@@ -1672,7 +1688,8 @@
             "lo": 78.006137,
             "hi": 89.901251,
             "toon": true,
-            "aandeel": 28.778468
+            "aandeel": 28.778468,
+            "klein": false
           },
           {
             "groep": "man",
@@ -1681,7 +1698,8 @@
             "lo": 76.944389,
             "hi": 85.152841,
             "toon": true,
-            "aandeel": 71.221532
+            "aandeel": 71.221532,
+            "klein": false
           }
         ],
         "contrast": {
@@ -1704,7 +1722,8 @@
             "lo": 77.314623,
             "hi": 88.002989,
             "toon": true,
-            "aandeel": 38.509317
+            "aandeel": 38.509317,
+            "klein": false
           },
           {
             "groep": "19",
@@ -1713,7 +1732,8 @@
             "lo": 74.688616,
             "hi": 89.217315,
             "toon": true,
-            "aandeel": 20.910973
+            "aandeel": 20.910973,
+            "klein": false
           },
           {
             "groep": "20",
@@ -1722,7 +1742,8 @@
             "lo": 70.62961,
             "hi": 87.617208,
             "toon": true,
-            "aandeel": 16.977226
+            "aandeel": 16.977226,
+            "klein": false
           },
           {
             "groep": "21 of ouder",
@@ -1731,7 +1752,8 @@
             "lo": 73.474906,
             "hi": 87.62406,
             "toon": true,
-            "aandeel": 23.602484
+            "aandeel": 23.602484,
+            "klein": false
           }
         ],
         "contrast": {
@@ -1754,7 +1776,8 @@
             "lo": 78.090018,
             "hi": 85.06677,
             "toon": true,
-            "aandeel": 96.89441
+            "aandeel": 96.89441,
+            "klein": false
           },
           {
             "groep": "internationaal",
@@ -1763,7 +1786,8 @@
             "lo": 79.611073,
             "hi": 100,
             "toon": true,
-            "aandeel": 3.10559
+            "aandeel": 3.10559,
+            "klein": false
           }
         ],
         "contrast": {
@@ -1786,7 +1810,8 @@
             "lo": 78.247828,
             "hi": 86.64124,
             "toon": true,
-            "aandeel": 63.975155
+            "aandeel": 63.975155,
+            "klein": false
           },
           {
             "groep": "eerder in het ho",
@@ -1795,7 +1820,8 @@
             "lo": 75.191711,
             "hi": 86.661084,
             "toon": true,
-            "aandeel": 36.024845
+            "aandeel": 36.024845,
+            "klein": false
           }
         ],
         "contrast": {
@@ -1812,7 +1838,7 @@
     "gem": 82.401656,
     "venster": "2018–2022",
     "wat": "uitval na 1 jaar",
-    "noot": "Cohorten 2018–2022 samen (n = 483). Stip = uitval na 1 jaar, lijn = 95%-betrouwbaarheidsinterval; streep = gemiddelde 82%. Verschil: vaste vergelijking per kenmerk, met 95%-BI; een verschil telt als het interval de nul niet raakt. Groepen onder 10 tonen we niet."
+    "noot": "Cohorten 2018–2022 samen (n = 483). Stip = uitval na 1 jaar, lijn = 95%-betrouwbaarheidsinterval; streep = gemiddelde 82%. Verschil: vaste vergelijking per kenmerk, met 95%-BI; een verschil telt als het interval de nul niet raakt. Groepen onder 10 tonen we niet; is er precies één zo'n groep, dan verbergen we ook de kleinste andere groep van dat kenmerk."
   },
   "bijlage": {
     "opl": [

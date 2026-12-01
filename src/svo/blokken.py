@@ -28,6 +28,7 @@ from .opmaak import is_na, nl, pct, pp, zonder_prefix
 from .regels import (
     MIN_N_REGEL,
     POOL,
+    complement_index,
     context_regel,
     groepkloof_regel,
     instroom_regel,
@@ -464,16 +465,24 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
         else:
             j1 = coh.filter(pl.col("obs1"), pl.col("jaar").is_between(W_UIT["van"], W_UIT["tot"]))
             uit_venster = f"{W_UIT['van']}–{W_UIT['tot']}"
+        route_groepen = ["havo", "vwo", "mbo", "overig"]
+        vg = (
+            pl.when(pl.col("voorop").is_in(["havo", "vwo", "mbo"]))
+            .then(pl.col("voorop"))
+            .otherwise(pl.lit("overig"))
+        )
+        route_x = {g: j1.filter(vg == g) for g in route_groepen}
+        # complement: het totaal is bekend (n van het venster), dus bij een verborgen groep
+        # verbergen we ook de kleinste zichtbare, met n en al
+        extra = complement_index([route_x[g].height for g in route_groepen])
         route = []
-        for g in ["havo", "vwo", "mbo", "overig"]:
-            vg = (
-                pl.when(pl.col("voorop").is_in(["havo", "vwo", "mbo"]))
-                .then(pl.col("voorop"))
-                .otherwise(pl.lit("overig"))
-            )
-            x = j1.filter(vg == g)
+        for i, g in enumerate(route_groepen):
+            x = route_x[g]
+            if i == extra:
+                route.append({"groep": g, "n": None, "toon": False, "klein": False, "delen": []})
+                continue
             if x.height < MIN_N:
-                route.append({"groep": g, "n": x.height, "toon": False, "delen": []})
+                route.append({"groep": g, "n": x.height, "toon": False, "klein": True, "delen": []})
                 continue
             u = (
                 pl.when(pl.col("st1").is_in(["Nog bezig", "Diploma eigen opleiding"]))
@@ -486,9 +495,10 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
             )
             o = onderdruk(tel(x, u))
             if not o:
-                route.append({"groep": g, "n": x.height, "toon": False, "delen": []})
+                route.append({"groep": g, "n": x.height, "toon": False, "klein": False, "delen": []})
             else:
-                route.append({"groep": g, "n": x.height, "toon": True, "delen": aandelen(o)})
+                route.append({"groep": g, "n": x.height, "toon": True, "klein": False,
+                              "delen": aandelen(o)})  # fmt: skip
         zichtbaar = [x for x in route if x["toon"]]
         if len(zichtbaar) < 2:
             route_kop = "Uitkomst na 1 jaar per vooropleiding"
@@ -548,7 +558,7 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
             ),
             "noot_route": (
                 f"Uitkomst op 1 oktober van jaar 2, cohorten {uit_venster}. "
-                f"Doorgaan = nog in deze opleiding of al diploma. Cellen onder {MIN_N} vallen onder overig."
+                f"Doorgaan = nog in deze opleiding of al diploma. Cellen onder {MIN_N} vallen onder overig; is precies één vooropleiding te klein, dan verbergen we ook de kleinste andere."
             ),
             "noot_feb": (
                 f"Uitvallers uit cohorten {uit_venster} (n = {uitv.height}). "
@@ -718,6 +728,17 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
             )
         t_rijen = [q for q in t_rijen if q["groep"] is not None and q["groep"] != "onbekend"]
         t_rijen.sort(key=lambda q: orde.index(q["groep"]) if q["groep"] in orde else len(orde))
+        for q in t_rijen:
+            q["klein"] = not q["toon"]  # n < MIN_N; hieronder kan een groep ook om privacy vallen
+        # complement: is precies een groep verborgen, dan is die uit het totaal af te leiden
+        extra = complement_index([q["n"] for q in t_rijen])
+        extra_groep = None
+        if extra is not None:
+            extra_groep = t_rijen[extra]["groep"]
+            t_rijen[extra].update(toon=False, uitval=None, lo=None, hi=None, n=None)
+        for q in t_rijen:
+            if not q["toon"]:
+                q["aandeel"] = None  # anders is n uit het aandeel terug te rekenen
         # vast contrast
         cg = CONTRAST[dnaam]
         if dnaam == "Vooropleiding":
@@ -739,6 +760,17 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
             if a.height >= MIN_N and b.height >= MIN_N
             else None
         )
+        # het contrast toont n en verschil van zijn twee kanten; zit daar de extra verborgen groep
+        # in, dan lekt die alsnog en tonen we het contrast niet
+        if dnaam == "Vooropleiding":
+            zijden = (["mbo"], ["havo", "vwo"])
+        elif dnaam == "Leeftijd":
+            zijden = (orde[2:], orde[:2])
+        else:
+            zijden = ([cg[0]], [cg[1]])
+        contrast_verborgen = extra_groep is not None and extra_groep in zijden[0] + zijden[1]
+        if contrast_verborgen:
+            v = None
         groepen.append(
             {
                 "naam": dnaam,
@@ -749,8 +781,8 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
                     "lo": v["lo"] if v else None,
                     "hi": v["hi"] if v else None,
                     "zeker": v["zeker"] if v else False,
-                    "na": a.height,
-                    "nb": b.height,
+                    "na": None if contrast_verborgen else a.height,
+                    "nb": None if contrast_verborgen else b.height,
                 },
             }
         )
@@ -779,7 +811,7 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
             + ("gestopt zonder diploma" if is_master else "uitval na 1 jaar")
             + f", lijn = 95%-betrouwbaarheidsinterval; streep = gemiddelde {pct(gem_g)}. "
             "Verschil: vaste vergelijking per kenmerk, met 95%-BI; een verschil telt als het interval de nul niet raakt. "
-            f"Groepen onder {MIN_N} tonen we niet."
+            f"Groepen onder {MIN_N} tonen we niet; is er precies één zo'n groep, dan verbergen we ook de kleinste andere groep van dat kenmerk."
         ),
     }
 

@@ -8,6 +8,7 @@ elke 5e valt na een jaar uit, elke 3e haalt het diploma na de nominale duur (als
 from __future__ import annotations
 
 import csv
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -34,6 +35,8 @@ class Opl:
     nominaal: int
     cohorten: dict[int, int] = field(default_factory=dict)  # instroomjaar -> aantal eerstejaars
     vorm: str = "voltijd"
+    # student-index -> omschrijving vooropleiding (standaard: wisselt over vier soorten)
+    vooropleiding: Callable[[int], str] | None = None
 
 
 AD = Opl("Ad Fixture Zorg", "99001", "associate degree", "hoger beroepsonderwijs", "bachelor", 2)
@@ -66,7 +69,9 @@ def _rij(o: Opl, i: int, jaar: int, instroom: int, diploma: int | None) -> dict:
         ),
         indicatie_eer_actueel="EER-student",
         eerste_jaar_in_het_hoger_onderwijs=str(instroom if i % 6 else instroom - 3),
-        hoogste_vooropleiding_voor_het_ho_omschrijving_vooropleiding=VOOROPLEIDINGEN[i % 4],
+        hoogste_vooropleiding_voor_het_ho_omschrijving_vooropleiding=o.vooropleiding(i)
+        if o.vooropleiding
+        else VOOROPLEIDINGEN[i % 4],
         gem_eindcijfer_vo_van_de_hoogste_vooropl_voor_het_ho=f"{65 + i % 20:03d}",
         hoogste_vooropleiding_binnen_het_ho="",
         instelling_van_de_hoogste_vooropl_binnen_het_ho="",

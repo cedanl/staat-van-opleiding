@@ -674,7 +674,15 @@
         ]
       }
     ],
-    "herkomst_lv": ["eigen bachelor (International Business Administration)", "andere bachelor van de instelling", "andere wo-instelling", "hbo", "buitenland", "overig of onbekend", "overig"],
+    "herkomst_lv": [
+      "eigen bachelor (International Business Administration)",
+      "andere bachelor van de instelling",
+      "andere wo-instelling",
+      "hbo",
+      "buitenland",
+      "overig of onbekend",
+      "overig"
+    ],
     "master": true,
     "volume_kop": "30% van de masterstudenten deed de bachelor bij deze instelling",
     "samenstelling": [
@@ -871,7 +879,14 @@
   "succes": {
     "kop": "2 jaar na instroom heeft 72% een diploma van deze opleiding; 47% bij alle wo-masters",
     "horizon": 2,
-    "statussen": ["Diploma eigen opleiding", "Diploma elders (zelfde niveau)", "Nog bezig", "Switch", "Ander niveau", "Uitval"],
+    "statussen": [
+      "Diploma eigen opleiding",
+      "Diploma elders (zelfde niveau)",
+      "Nog bezig",
+      "Switch",
+      "Ander niveau",
+      "Uitval"
+    ],
     "status": [
       {
         "jaar": 2012,
@@ -1366,7 +1381,8 @@
             "lo": 23.880821,
             "hi": 35.740249,
             "toon": true,
-            "aandeel": 35.725678
+            "aandeel": 35.725678,
+            "klein": false
           },
           {
             "groep": "man",
@@ -1375,7 +1391,8 @@
             "lo": 18.998674,
             "hi": 27.172022,
             "toon": true,
-            "aandeel": 64.274322
+            "aandeel": 64.274322,
+            "klein": false
           }
         ],
         "contrast": {
@@ -1398,7 +1415,8 @@
             "lo": 21.394131,
             "hi": 31.145877,
             "toon": true,
-            "aandeel": 49.122807
+            "aandeel": 49.122807,
+            "klein": false
           },
           {
             "groep": "24",
@@ -1407,7 +1425,8 @@
             "lo": 10.02499,
             "hi": 24.920323,
             "toon": true,
-            "aandeel": 14.832536
+            "aandeel": 14.832536,
+            "klein": false
           },
           {
             "groep": "25",
@@ -1416,7 +1435,8 @@
             "lo": 17.799224,
             "hi": 35.186009,
             "toon": true,
-            "aandeel": 14.992026
+            "aandeel": 14.992026,
+            "klein": false
           },
           {
             "groep": "26 of ouder",
@@ -1425,7 +1445,8 @@
             "lo": 22.429588,
             "hi": 37.81823,
             "toon": true,
-            "aandeel": 21.052632
+            "aandeel": 21.052632,
+            "klein": false
           }
         ],
         "contrast": {
@@ -1448,7 +1469,8 @@
             "lo": 22.018895,
             "hi": 29.204203,
             "toon": true,
-            "aandeel": 89.633174
+            "aandeel": 89.633174,
+            "klein": false
           },
           {
             "groep": "internationaal",
@@ -1457,7 +1479,8 @@
             "lo": 14.513708,
             "hi": 34.64494,
             "toon": true,
-            "aandeel": 10.366826
+            "aandeel": 10.366826,
+            "klein": false
           }
         ],
         "contrast": {
@@ -1480,7 +1503,8 @@
             "lo": 18.89582,
             "hi": 31.621945,
             "toon": true,
-            "aandeel": 27.751196
+            "aandeel": 27.751196,
+            "klein": false
           },
           {
             "groep": "elders of onbekend",
@@ -1489,7 +1513,8 @@
             "lo": 21.596922,
             "hi": 29.58966,
             "toon": true,
-            "aandeel": 72.248804
+            "aandeel": 72.248804,
+            "klein": false
           }
         ],
         "contrast": {
@@ -1506,7 +1531,7 @@
     "gem": 25.199362,
     "venster": "2017–2021",
     "wat": "gestopt zonder diploma binnen 2 jaar",
-    "noot": "Cohorten 2017–2021 samen (n = 627). Stip = gestopt zonder diploma, lijn = 95%-betrouwbaarheidsinterval; streep = gemiddelde 25%. Verschil: vaste vergelijking per kenmerk, met 95%-BI; een verschil telt als het interval de nul niet raakt. Groepen onder 10 tonen we niet."
+    "noot": "Cohorten 2017–2021 samen (n = 627). Stip = gestopt zonder diploma, lijn = 95%-betrouwbaarheidsinterval; streep = gemiddelde 25%. Verschil: vaste vergelijking per kenmerk, met 95%-BI; een verschil telt als het interval de nul niet raakt. Groepen onder 10 tonen we niet; is er precies één zo'n groep, dan verbergen we ook de kleinste andere groep van dat kenmerk."
   },
   "bijlage": {
     "opl": [
