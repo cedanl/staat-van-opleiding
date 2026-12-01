@@ -97,8 +97,8 @@ def maak(args: argparse.Namespace) -> int:
                     print(f"Mislukt: {naam}: {e}", file=sys.stderr)
                     continue
                 if args.voorbeeld:
-                    doel = Path("voorbeelden")
-                    doel.mkdir(exist_ok=True)
+                    doel = Path(args.voorbeeld)
+                    doel.mkdir(parents=True, exist_ok=True)
                     shutil.copy(pdf, doel / pdf.name)
                 gemaakt += 1
                 print(f"PDF: {pdf} ({time.perf_counter() - t1:.2f} s)")
@@ -150,7 +150,13 @@ def main(argv: list[str] | None = None) -> None:
     m.add_argument("--vorm", help="opleidingsvorm (standaard: de vorm met de meeste eerstejaars)")
     m.add_argument("--dec", help="decodeertabel Dec_instellingscode.csv (instellingscode;naam)")
     m.add_argument("--studielast", help="DUO-studielasttabel (standaard: de meegeleverde tabel)")
-    m.add_argument("--voorbeeld", action="store_true", help="kopieer de PDF's ook naar voorbeelden/")
+    m.add_argument(
+        "--voorbeeld",
+        nargs="?",
+        const="voorbeelden",
+        metavar="MAP",
+        help="kopieer de PDF's ook naar MAP (zonder MAP: voorbeelden/ in de huidige map)",
+    )
     m.set_defaults(functie=maak)
     v = sub.add_parser("ververs-studielast", help="haal de DUO-studielasttabel opnieuw op (CKAN)")
     v.add_argument("bron", nargs="?", help="een al gedownload DUO-csv gebruiken i.p.v. downloaden")

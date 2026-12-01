@@ -102,3 +102,15 @@ def test_maak_schrijft_pdf_voor_elk_type(tmp_path, capsys, naam):
     assert code == 0, err
     pdf = next(tmp_path.glob("factsheet_*.pdf"))
     assert pdf.read_bytes().startswith(b"%PDF")
+
+
+def test_voorbeeld_kopieert_naar_de_opgegeven_map(tmp_path, capsys):
+    pytest.importorskip("playwright")
+    doel = tmp_path / "mijn" / "voorbeelden"
+    code = draai("maak", "--invoer", str(FIXTURE), "--opleiding", "Ad Fixture Zorg",
+                 "--uit", str(tmp_path / "uit"), "--voorbeeld", str(doel))  # fmt: skip
+    err = capsys.readouterr().err
+    if code != 0 and chromium_ontbreekt(err):
+        pytest.skip("Chromium niet geinstalleerd")
+    assert code == 0, err
+    assert (doel / "factsheet_ad-fixture-zorg.pdf").exists()
