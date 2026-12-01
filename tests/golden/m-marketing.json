@@ -1531,7 +1531,7 @@
     "gem": 25.199362,
     "venster": "2017–2021",
     "wat": "gestopt zonder diploma binnen 2 jaar",
-    "noot": "Cohorten 2017–2021 samen (n = 627). Stip = gestopt zonder diploma, lijn = 95%-betrouwbaarheidsinterval; streep = gemiddelde 25%. Verschil: vaste vergelijking per kenmerk, met 95%-BI; een verschil telt als het interval de nul niet raakt. Groepen onder 10 tonen we niet; is er precies één zo'n groep, dan verbergen we ook de kleinste andere groep van dat kenmerk."
+    "noot": "Cohorten 2017–2021 samen (n = 627). Stip = gestopt zonder diploma, lijn = 95%-betrouwbaarheidsinterval; streep = gemiddelde 25%. Verschil: vaste vergelijking per kenmerk, met 95%-BI; een verschil telt als het interval de nul niet raakt. Groepen onder 10 (en zo nodig de kleinste andere) tonen we niet."
   },
   "bijlage": {
     "opl": [

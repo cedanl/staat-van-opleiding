@@ -563,7 +563,7 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
             ),
             "noot_route": (
                 f"Uitkomst op 1 oktober van jaar 2, cohorten {uit_venster}. "
-                f"Doorgaan = nog in deze opleiding of al diploma. Cellen onder {MIN_N} vallen onder overig; is precies één vooropleiding te klein, dan verbergen we ook de kleinste andere."
+                f"Doorgaan = nog in deze opleiding of al diploma. Cellen onder {MIN_N} (en zo nodig de kleinste andere) vallen onder overig."
             ),
             "noot_feb": (
                 f"Uitvallers uit cohorten {uit_venster} ({n_tekst(uitv.height)}). "
@@ -816,7 +816,7 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
             + ("gestopt zonder diploma" if is_master else "uitval na 1 jaar")
             + f", lijn = 95%-betrouwbaarheidsinterval; streep = gemiddelde {pct(gem_g)}. "
             "Verschil: vaste vergelijking per kenmerk, met 95%-BI; een verschil telt als het interval de nul niet raakt. "
-            f"Groepen onder {MIN_N} tonen we niet; is er precies één zo'n groep, dan verbergen we ook de kleinste andere groep van dat kenmerk."
+            f"Groepen onder {MIN_N} (en zo nodig de kleinste andere) tonen we niet."
         ),
     }
 

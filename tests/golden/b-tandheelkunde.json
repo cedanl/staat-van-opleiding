@@ -981,7 +981,7 @@
     "feb_kop": "3% van de uitvallers schreef zich al vóór 1 februari uit",
     "noot_uitval": "Uitval = niet ingeschreven bij de instelling op 1 oktober van jaar 2 en geen diploma (vaste horizon). Stippellijn: alle wo-bachelors (voltijd) van Demo-instelling (21PL), zonder deze opleiding.",
     "noot_switch": "Switch = op 1 oktober van jaar 2 ingeschreven bij een andere opleiding van hetzelfde niveau, niet meer bij deze. Noemer = alle eerstejaars van waarneembare cohorten.",
-    "noot_route": "Uitkomst op 1 oktober van jaar 2, cohorten 2020–2022. Doorgaan = nog in deze opleiding of al diploma. Cellen onder 10 vallen onder overig; is precies één vooropleiding te klein, dan verbergen we ook de kleinste andere.",
+    "noot_route": "Uitkomst op 1 oktober van jaar 2, cohorten 2020–2022. Doorgaan = nog in deze opleiding of al diploma. Cellen onder 10 (en zo nodig de kleinste andere) vallen onder overig.",
     "noot_feb": "Uitvallers uit cohorten 2020–2022 (n = 173). Uitschrijven per 31 augustus betekent: niet opnieuw ingeschreven. Alleen een uitschrijving vóór 1 februari zegt iets over vroeg stoppen."
   },
   "succes": {
@@ -1895,7 +1895,7 @@
     "gem": 79.846939,
     "venster": "2018–2022",
     "wat": "uitval na 1 jaar",
-    "noot": "Cohorten 2018–2022 samen (n = 392). Stip = uitval na 1 jaar, lijn = 95%-betrouwbaarheidsinterval; streep = gemiddelde 80%. Verschil: vaste vergelijking per kenmerk, met 95%-BI; een verschil telt als het interval de nul niet raakt. Groepen onder 10 tonen we niet; is er precies één zo'n groep, dan verbergen we ook de kleinste andere groep van dat kenmerk."
+    "noot": "Cohorten 2018–2022 samen (n = 392). Stip = uitval na 1 jaar, lijn = 95%-betrouwbaarheidsinterval; streep = gemiddelde 80%. Verschil: vaste vergelijking per kenmerk, met 95%-BI; een verschil telt als het interval de nul niet raakt. Groepen onder 10 (en zo nodig de kleinste andere) tonen we niet."
   },
   "bijlage": {
     "opl": [
