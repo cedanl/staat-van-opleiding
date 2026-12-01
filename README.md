@@ -6,17 +6,23 @@
 > eigen definities (`src/svo/cohort.py`). Gebruik de uitkomsten niet voor besluiten zolang dit
 > een prototype is.
 
-Een factsheet van 6 pagina's per opleiding (5 voor een master), in Npuls-huisstijl:
+Een factsheet van 4 pagina's per opleiding (Ad, bachelor en master), in Npuls-huisstijl. Het nieuwste
+waarneembare cohort is steeds het grootste element, met n, het cohortjaar en de vergelijkingsgroep; de
+trend is alleen een kleine sparkline (zonder as) en een regel "t.o.v. gemiddelde 3 cohorten ervoor".
+Gepoolde cijfers van 3 cohorten staan als kleine context eronder. Maximaal 4 beelden per pagina.
 
-1. **Samenvatting**: kerncijfers met n en venster, één trendgrafiek, wat opvalt (vaste regels)
-2. **Instroom**: volume per cohort (master: naar herkomst), samenstelling, woonplaats
-3. **Eerste jaar** (alleen Ad en bachelor): uitval, switch, uitkomst per vooropleiding, vroeg stoppen
-4. **Studiesucces**: status op nominaal + 1, rendement, studieduur, doorstroom naar een master
-5. **Groepen**: uitval per groep met 95%-betrouwbaarheidsinterval, vaste vergelijkingen
-6. **Bijlage**: kengetallen per cohort, definities, de regels
+1. **Samenvatting**: vier tegels (instroom, uitval of gestopt, rendement, switch), wat opvalt (vaste regels)
+2. **Instroom**: nieuwste cohort met sparkline (master: ook herkomst), samenstelling tegen de vergelijkingsgroep, woonplaats
+3. **Studiesucces**: eerste jaar (alleen Ad en bachelor: uitval, switch, uitkomst per vooropleiding),
+   status op nominaal + 1 (opleiding tegen vergelijking), rendement per venster, doorstroom naar een master
+   (master: studieduur in plaats van het eerste jaar en de doorstroom)
+4. **Groepen en bijlage**: verschil in uitval tussen groepen (vaste vergelijkingen met 95%-betrouwbaarheidsinterval),
+   kengetallen van de laatste 6 cohorten, definities en regels in kleine tekst
 
 Geen AI: vaste regels bepalen wat opvalt. Een regel slaat alleen aan bij genoeg studenten
-(minstens 30), een effect boven de drempel en een 95%-betrouwbaarheidsinterval zonder nul.
+(minstens 30), een effect boven de drempel en een 95%-betrouwbaarheidsinterval zonder nul. Afwijking
+nu (nieuwste cohort, dan de laatste 3 cohorten) tegen de vergelijkingsgroep weegt zwaarder dan een
+trend; de regel "nieuwste cohort wijkt af" slaat alleen aan bij n >= 30 aan beide kanten.
 
 ## Draaien
 
@@ -89,8 +95,9 @@ draait niet automatisch, zodat renderen offline werkt).
 | Nominale duur | niet aanwezig | DUO-studielast (zie hierboven). |
 
 Verder: geen vo-blokken voor masters, privacyregel n < 10 overal (ook in stapels, met samenvoegen
-als een cel uit het totaal af te leiden is), één vensterconventie (laatste cohort plus de laatste 3
-cohorten samen, altijd met n).
+als een cel uit het totaal af te leiden is), één vensterconventie (nieuwste cohort per indicator, met
+jaar en n, plus de laatste 3 cohorten samen als context). Sparklines en gemiddelden dragen geen n per punt;
+punten onder 10 ontbreken. Het percentage doorstroom naar een master verdwijnt bij minder dan 10 doorstromers.
 
 ## Voorbeelden
 
