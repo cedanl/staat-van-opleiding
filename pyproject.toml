@@ -4,7 +4,8 @@ version = "0.1.0"
 description = "Factsheet per opleiding (prototype): rekenlaag en rendering in Python"
 readme = "README.md"
 requires-python = ">=3.13"
-license = { text = "MIT" }
+license = "MIT AND LicenseRef-Npuls-huisstijl"
+license-files = ["LICENSE.md", "src/svo/assets/BRON.md"]
 authors = [{ name = "CEDA", email = "ceda@cedanl.org" }]
 dependencies = [
     "pillow>=13.0.0",

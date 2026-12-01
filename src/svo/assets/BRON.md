@@ -10,9 +10,10 @@ lokaal `~/.cache/ceda/npuls-assets/0.3.0/`). Alleen de bestanden die `factsheet.
 
 De vorm "bogen" staat als SVG-pad in het template zelf (bron: `vormen/bogen.svg`, CC BY-SA 4.0).
 
-**Licentie:** het assetpakket noemt zelf geen licentie per bestand; alleen de vormen zijn elders als
-CC BY-SA 4.0 aangemerkt. Logo en illustraties zijn Npuls-huisstijl: gebruik ze voor Npuls/CEDA-uitingen
-(te bevestigen bij Npuls voordat de repo publiek wordt).
+**Licentie:** deze bestanden vallen niet onder de MIT-licentie van de code (zie `LICENSE.md`). Het is
+Npuls-huisstijl; de bron is de publieke release `npuls-assets-v0.3.0` van cedanl/.github. Het assetpakket
+noemt zelf geen licentie per bestand; alleen de vormen zijn als CC BY-SA 4.0 aangemerkt. Gebruik logo en
+illustraties voor Npuls/CEDA-uitingen.
 
 **Lettertype:** er staan bewust geen fontbestanden in de repo. General Sans (Fontshare, ITF Free Font
 License) wordt bij het renderen via Fontshare geladen. Lukt dat niet (offline), dan valt de pagina terug op

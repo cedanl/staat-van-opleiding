@@ -32,7 +32,7 @@ Daarna een PDF per opleiding (A4, in `uit/`; die map staat niet in git):
 ```bash
 uv run svo maak --invoer 1cho.csv --opleiding "M Marketing" [--vorm voltijd] [--uit uit/]
 uv run svo maak --invoer 1cho.csv --alle              # alle opleidingen van de instelling in een run
-uv run svo maak --invoer 1cho.csv --opleiding "M Marketing" --voorbeeld   # ook een kopie in voorbeelden/
+uv run svo maak --invoer 1cho.csv --opleiding "M Marketing" --voorbeeld   # ook een kopie in voorbeelden/ (of --voorbeeld MAP)
 ```
 
 Het 1CHO-bestand wordt een keer gelezen en een browser maakt alle PDF's. Een demobestand staat in
@@ -57,7 +57,7 @@ Onderdelen:
   `window.D` de pagina in. Het template zet `window.klaar = true` zodra fonts, titels en grafieken klaar zijn;
   `svo maak` wacht daarop (geen tijdbudget).
 - `src/svo/assets/` bevat de Npuls-assets die het template gebruikt (logo, CC-icoon, illustraties,
-  `npuls.css`); bron en licentie in `BRON.md`. `NPULS_ASSETS_DIR` wijst naar een andere map met dezelfde indeling.
+  `npuls.css`); bron en licentie in `BRON.md`. Deze map valt niet onder de MIT-licentie (zie Licentie). `NPULS_ASSETS_DIR` wijst naar een andere map met dezelfde indeling.
 - Lettertype: General Sans via Fontshare (niet in de repo), dus renderen vraagt internet. Lukt dat niet,
   dan meldt `svo maak` een waarschuwing en gebruikt de PDF een vervangend lettertype.
 
@@ -95,3 +95,9 @@ cohorten samen, altijd met n).
 ## Voorbeelden
 
 `voorbeelden/` bevat één PDF per testopleiding, gemaakt met **demodata** (de cijfers zijn niet echt).
+
+## Licentie
+
+De code is MIT (`LICENSE.md`). `src/svo/assets/` is hier **uitgezonderd**: dat is Npuls-huisstijl uit de
+publieke release `npuls-assets-v0.3.0` van cedanl/.github (de vormen zijn CC BY-SA 4.0), zie `src/svo/assets/BRON.md`.
+De studielasttabel is CC-BY 4.0 (DUO).
