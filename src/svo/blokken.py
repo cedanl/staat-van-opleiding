@@ -457,7 +457,13 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
 
     # ---- eerste jaar (alleen Ad en bachelor) -----------------------------------------------------------------
     if not is_master:
-        j1 = coh.filter(pl.col("obs1"), pl.col("jaar").is_between(W_UIT["van"], W_UIT["tot"]))
+        # zonder waarneembaar cohort van minstens MIN_N is er niets te tonen: lege tegels
+        if W_UIT is None:
+            j1 = coh.clear()
+            uit_venster = "nog niet waarneembaar"
+        else:
+            j1 = coh.filter(pl.col("obs1"), pl.col("jaar").is_between(W_UIT["van"], W_UIT["tot"]))
+            uit_venster = f"{W_UIT['van']}–{W_UIT['tot']}"
         route = []
         for g in ["havo", "vwo", "mbo", "overig"]:
             vg = (
@@ -541,11 +547,11 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
                 "Noemer = alle eerstejaars van waarneembare cohorten."
             ),
             "noot_route": (
-                f"Uitkomst op 1 oktober van jaar 2, cohorten {W_UIT['van']}–{W_UIT['tot']}. "
+                f"Uitkomst op 1 oktober van jaar 2, cohorten {uit_venster}. "
                 f"Doorgaan = nog in deze opleiding of al diploma. Cellen onder {MIN_N} vallen onder overig."
             ),
             "noot_feb": (
-                f"Uitvallers uit cohorten {W_UIT['van']}–{W_UIT['tot']} (n = {uitv.height}). "
+                f"Uitvallers uit cohorten {uit_venster} (n = {uitv.height}). "
                 "Uitschrijven per 31 augustus betekent: niet opnieuw ingeschreven. "
                 "Alleen een uitschrijving vóór 1 februari zegt iets over vroeg stoppen."
             ),
@@ -764,7 +770,12 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
         "venster": f"{min(POOL_G5)}–{max(POOL_G5)}" if POOL_G5 else "",
         "wat": f"gestopt zonder diploma binnen {horizon} jaar" if is_master else "uitval na 1 jaar",
         "noot": (
-            f"Cohorten {min(POOL_G5)}–{max(POOL_G5)} samen (n = {nl(gx.height)}). Stip = "
+            (
+                f"Cohorten {min(POOL_G5)}–{max(POOL_G5)} samen (n = {nl(gx.height)}). "
+                if POOL_G5
+                else "Nog geen waarneembaar cohort. "
+            )
+            + "Stip = "
             + ("gestopt zonder diploma" if is_master else "uitval na 1 jaar")
             + f", lijn = 95%-betrouwbaarheidsinterval; streep = gemiddelde {pct(gem_g)}. "
             "Verschil: vaste vergelijking per kenmerk, met 95%-BI; een verschil telt als het interval de nul niet raakt. "

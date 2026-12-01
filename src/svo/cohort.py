@@ -197,6 +197,9 @@ def kies_opleiding(inst: Instelling, naam: str, vorm: str | None = None) -> Ople
         if not vormen:
             raise ValueError(f"Geen eerstejaars gevonden voor {naam}")
         vorm = vormen[0][0]
+    elif vorm not in {v for v, _ in vormen}:
+        bekend = ", ".join(f"{v} ({n})" for v, n in vormen) or "geen"
+        raise ValueError(f"Geen eerstejaars in vorm {vorm} voor {naam}; wel: {bekend}")
 
     slx = studielast_op(inst.sl, code, vorm, L)
     nom_exact = slx.jaren if slx else float(NOMINAAL_JAREN[typ])
