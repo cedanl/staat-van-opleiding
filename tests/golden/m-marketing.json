@@ -766,8 +766,8 @@
         "afk": "GR",
         "x": 4,
         "y": 1,
-        "n": 4,
-        "aandeel": 0.788955,
+        "n": null,
+        "aandeel": null,
         "zichtbaar": false
       },
       {
@@ -775,8 +775,8 @@
         "afk": "FR",
         "x": 3,
         "y": 1,
-        "n": 2,
-        "aandeel": 0.394477,
+        "n": null,
+        "aandeel": null,
         "zichtbaar": false
       },
       {
@@ -802,8 +802,8 @@
         "afk": "DR",
         "x": 4,
         "y": 2,
-        "n": 1,
-        "aandeel": 0.197239,
+        "n": null,
+        "aandeel": null,
         "zichtbaar": false
       },
       {
@@ -829,8 +829,8 @@
         "afk": "OV",
         "x": 4,
         "y": 3,
-        "n": 5,
-        "aandeel": 0.986193,
+        "n": null,
+        "aandeel": null,
         "zichtbaar": false
       },
       {
@@ -838,8 +838,8 @@
         "afk": "ZE",
         "x": 1,
         "y": 4,
-        "n": 2,
-        "aandeel": 0.394477,
+        "n": null,
+        "aandeel": null,
         "zichtbaar": false
       },
       {
@@ -847,8 +847,8 @@
         "afk": "NB",
         "x": 2,
         "y": 4,
-        "n": 6,
-        "aandeel": 1.183432,
+        "n": null,
+        "aandeel": null,
         "zichtbaar": false
       },
       {
@@ -856,8 +856,8 @@
         "afk": "GE",
         "x": 3,
         "y": 4,
-        "n": 7,
-        "aandeel": 1.380671,
+        "n": null,
+        "aandeel": null,
         "zichtbaar": false
       },
       {
@@ -865,8 +865,8 @@
         "afk": "LI",
         "x": 3,
         "y": 5,
-        "n": 1,
-        "aandeel": 0.197239,
+        "n": null,
+        "aandeel": null,
         "zichtbaar": false
       }
     ],
@@ -1345,18 +1345,18 @@
       },
       {
         "jr": 2,
-        "n": 13,
+        "n": null,
         "label": "2",
         "nominaal": false,
-        "aandeel": 2.908277,
+        "aandeel": null,
         "toon": false
       },
       {
         "jr": 3,
-        "n": 2,
+        "n": null,
         "label": "3+",
         "nominaal": false,
-        "aandeel": 0.447427,
+        "aandeel": null,
         "toon": false
       }
     ],

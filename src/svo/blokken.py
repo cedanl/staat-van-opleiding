@@ -99,6 +99,11 @@ def als_rijen(delen: list[tuple]) -> list[dict]:
     return [{"groep": g, "n": n} for g, n in delen]
 
 
+def n_tekst(n: int) -> str:
+    """"n = 12" in lopende tekst, maar nooit een aantal onder MIN_N."""
+    return f"n = {nl(n)}" if n >= MIN_N else f"n < {MIN_N}"
+
+
 def eerste_max(waarden: list) -> int | None:
     """Index van de eerste grootste waarde die niet ontbreekt (R: `which.max`)."""
     geldig = [(i, w) for i, w in enumerate(waarden) if not is_na(w)]
@@ -451,7 +456,7 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
         ),
         "noot_herkomst": (
             f"Woonplaats van eerstejaars {min(P_NU)}–{L} met een Nederlandse postcode"
-            + ("" if n_verborgen == 1 else f" (n = {nl(n_nl)})")
+            + ("" if n_verborgen == 1 else f" ({n_tekst(n_nl)})")
             + ". Provincie benaderd uit de postcode."
         ),
     }
@@ -561,7 +566,7 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
                 f"Doorgaan = nog in deze opleiding of al diploma. Cellen onder {MIN_N} vallen onder overig; is precies één vooropleiding te klein, dan verbergen we ook de kleinste andere."
             ),
             "noot_feb": (
-                f"Uitvallers uit cohorten {uit_venster} (n = {uitv.height}). "
+                f"Uitvallers uit cohorten {uit_venster} ({n_tekst(uitv.height)}). "
                 "Uitschrijven per 31 augustus betekent: niet opnieuw ingeschreven. "
                 "Alleen een uitschrijving vóór 1 februari zegt iets over vroeg stoppen."
             ),
@@ -678,7 +683,7 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
             f"Diploma van de instelling op hetzelfde niveau binnen k jaar, alle eerstejaars; een cohort telt als instroomjaar + k niet na {L} ligt."
         ),
         "noot_duur": (
-            f"Van de afgestudeerden in de eigen opleiding uit cohorten {min(duur_c)}–{max(duur_c)} (n = {duur_df.height}): "
+            f"Van de afgestudeerden in de eigen opleiding uit cohorten {min(duur_c)}–{max(duur_c)} ({n_tekst(duur_df.height)}): "
             f"studiejaren tot het diploma. {opl.nom_noot}"
         ),
     }
@@ -803,7 +808,7 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
         "wat": f"gestopt zonder diploma binnen {horizon} jaar" if is_master else "uitval na 1 jaar",
         "noot": (
             (
-                f"Cohorten {min(POOL_G5)}–{max(POOL_G5)} samen (n = {nl(gx.height)}). "
+                f"Cohorten {min(POOL_G5)}–{max(POOL_G5)} samen ({n_tekst(gx.height)}). "
                 if POOL_G5
                 else "Nog geen waarneembaar cohort. "
             )

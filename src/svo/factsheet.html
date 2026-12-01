@@ -293,7 +293,7 @@ const trendGrafiek = (host, t, extra={}) => lijnen(host, {xs:t.opl.map(p=>p.jaar
     if (k.id === "instroom") { const d = 100*(parseInt(k.waarde.replace(/\./g,""))-k.gem3)/k.gem3;
       vgl = `<b>${d>=0?"+":"−"}${pct(Math.abs(d))}</b> t.o.v. gemiddeld ${nl(k.gem3)}<br>in de drie jaar ervoor`; }
     else if (k.leeg) vgl = "nog niet waarneembaar";
-    else vgl = `Cohorten ${k.venster} samen: <b>${pct(k.o3)}</b> (n = ${nl(k.n3)})<br>${VGL}: <b>${pct(k.v3)}</b> (n = ${nl(k.nv3)})`;
+    else vgl = `Cohorten ${k.venster} samen: <b>${pct(k.o3)}</b> (n = ${nl(k.n3)})<br>${VGL}: <b>${pct(k.v3)}</b> (n ${k.nv3 == null ? "&lt; " + M.min_n : "= " + nl(k.nv3)})`;
     const d = h("div","kc c"+i, `<div class="label">${k.label}</div><div class="sub">${k.sub}</div>
       <div class="getal">${k.leeg ? "–" : k.waarde}</div><div class="mini" style="height:${k.id==="instroom"?10:7}mm;margin:2.6mm 0 1.4mm"></div><div class="vgl">${vgl}</div>`);
     kc.appendChild(d);

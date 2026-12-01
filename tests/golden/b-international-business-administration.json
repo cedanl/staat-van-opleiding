@@ -277,32 +277,32 @@
         {
           "jaar": 2012,
           "v": null,
-          "n": 8
+          "n": null
         },
         {
           "jaar": 2013,
           "v": null,
-          "n": 6
+          "n": null
         },
         {
           "jaar": 2014,
           "v": null,
-          "n": 9
+          "n": null
         },
         {
           "jaar": 2015,
           "v": null,
-          "n": 5
+          "n": null
         },
         {
           "jaar": 2016,
           "v": null,
-          "n": 7
+          "n": null
         },
         {
           "jaar": 2017,
           "v": null,
-          "n": 6
+          "n": null
         },
         {
           "jaar": 2018,
@@ -574,8 +574,8 @@
         "afk": "GR",
         "x": 4,
         "y": 1,
-        "n": 0,
-        "aandeel": 0,
+        "n": null,
+        "aandeel": null,
         "zichtbaar": false
       },
       {
@@ -583,8 +583,8 @@
         "afk": "FR",
         "x": 3,
         "y": 1,
-        "n": 0,
-        "aandeel": 0,
+        "n": null,
+        "aandeel": null,
         "zichtbaar": false
       },
       {
@@ -610,8 +610,8 @@
         "afk": "DR",
         "x": 4,
         "y": 2,
-        "n": 0,
-        "aandeel": 0,
+        "n": null,
+        "aandeel": null,
         "zichtbaar": false
       },
       {
@@ -646,8 +646,8 @@
         "afk": "ZE",
         "x": 1,
         "y": 4,
-        "n": 0,
-        "aandeel": 0,
+        "n": null,
+        "aandeel": null,
         "zichtbaar": false
       },
       {
@@ -664,8 +664,8 @@
         "afk": "GE",
         "x": 3,
         "y": 4,
-        "n": 9,
-        "aandeel": 1.973684,
+        "n": null,
+        "aandeel": null,
         "zichtbaar": false
       },
       {
@@ -673,8 +673,8 @@
         "afk": "LI",
         "x": 3,
         "y": 5,
-        "n": 2,
-        "aandeel": 0.438596,
+        "n": null,
+        "aandeel": null,
         "zichtbaar": false
       }
     ],
@@ -968,14 +968,14 @@
       },
       {
         "groep": "mbo",
-        "n": 2,
+        "n": null,
         "toon": false,
         "klein": true,
         "delen": []
       },
       {
         "groep": "overig",
-        "n": 7,
+        "n": null,
         "toon": false,
         "klein": true,
         "delen": []
@@ -1555,18 +1555,18 @@
     "duur": [
       {
         "jr": 1,
-        "n": 0,
+        "n": null,
         "label": "1",
         "nominaal": true,
-        "aandeel": 0,
+        "aandeel": null,
         "toon": false
       },
       {
         "jr": 2,
-        "n": 0,
+        "n": null,
         "label": "2",
         "nominaal": true,
-        "aandeel": 0,
+        "aandeel": null,
         "toon": false
       },
       {
@@ -1579,18 +1579,18 @@
       },
       {
         "jr": 4,
-        "n": 12,
+        "n": null,
         "label": "4",
         "nominaal": false,
-        "aandeel": 46.153846,
+        "aandeel": null,
         "toon": false
       },
       {
         "jr": 5,
-        "n": 1,
+        "n": null,
         "label": "5+",
         "nominaal": false,
-        "aandeel": 3.846154,
+        "aandeel": null,
         "toon": false
       }
     ],
@@ -1639,7 +1639,7 @@
           },
           {
             "groep": "mbo",
-            "n": 4,
+            "n": null,
             "uitval": null,
             "lo": null,
             "hi": null,
@@ -1659,7 +1659,7 @@
           },
           {
             "groep": "overig",
-            "n": 3,
+            "n": null,
             "uitval": null,
             "lo": null,
             "hi": null,
@@ -1674,7 +1674,7 @@
           "lo": null,
           "hi": null,
           "zeker": false,
-          "na": 4,
+          "na": null,
           "nb": 458
         }
       },

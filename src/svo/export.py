@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import math
 import re
@@ -34,8 +35,67 @@ def _schoon(x):
     return x
 
 
+def _klein(n, min_n: int) -> bool:
+    return n is not None and not isinstance(n, bool) and n < min_n
+
+
+def verberg_kleine_n(D: dict) -> dict:
+    """Kopie van `D` zonder aantallen onder `min_n` op plekken die het template verbergt.
+
+    Het template toont daar "minder dan 10" of niets. Een aantal onder `min_n` wordt null; waar
+    het template de reden nodig heeft (route, groepen) staat al een vlag `klein` in het model.
+    Het aandeel van een verborgen tegel of staaf gaat ook weg: n is er anders uit terug te rekenen.
+    Cohortgroottes van de eigen opleiding in de cover (`spark`, `waarde`) blijven staan, die
+    toont het template zelf.
+    """
+    if "min_n" not in D.get("meta", {}):  # geen factsheet-model (bijv. een testdictionary)
+        return D
+    D = copy.deepcopy(D)
+    m = D["meta"]["min_n"]
+
+    def nul(rij: dict, *sleutels: str) -> None:
+        for k in sleutels:
+            if _klein(rij.get(k), m):
+                rij[k] = None
+
+    for k in D["kerncijfers"]:
+        nul(k, "n3", "nv3")
+    for t in D["trend"].values():
+        if isinstance(t, dict):
+            for r in t["opl"] + t["vgl"]:
+                nul(r, "n")
+    for r in D["instroom"]["volume"]:
+        nul(r, "n")
+    for t in D["instroom"]["tegels"]:
+        if not t["zichtbaar"]:
+            t.update(n=None, aandeel=None)
+    if D["eerste"]:
+        e = D["eerste"]
+        for sleutel in ("uitval", "switch"):
+            for r in e[sleutel]["opl"] + e[sleutel]["vgl"]:
+                nul(r, "n")
+        for r in e["route"]:
+            nul(r, "n")
+        nul(e, "n_uitv")
+    s = D["succes"]
+    for r in s["status"]:
+        nul(r, "n")
+    for t in s["rend"]:
+        for r in t["opl"] + t["vgl"]:
+            nul(r, "n")
+    for q in s["duur"]:
+        if not q["toon"]:
+            q.update(n=None, aandeel=None)
+    for g in D["groepen"]["groepen"]:
+        for q in g["groepen"]:
+            if not q["toon"]:
+                q.update(n=None, aandeel=None)
+        nul(g["contrast"], "na", "nb")
+    return D
+
+
 def naar_json(D: dict) -> str:
-    return json.dumps(_schoon(D), ensure_ascii=False, indent=2)
+    return json.dumps(_schoon(verberg_kleine_n(D)), ensure_ascii=False, indent=2)
 
 
 def schrijf_json(D: dict, pad: str | Path) -> Path:
