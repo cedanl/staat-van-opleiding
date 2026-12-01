@@ -1,5 +1,5 @@
 # =============================================================================
-# Ververs de studielasttabel voor de factsheet (factsheet/data/studielast_croho.csv).
+# Ververs de studielasttabel voor de factsheet (data/studielast_croho.csv).
 #
 # Bron: DUO Open Onderwijsdata, dataset "Overzicht Erkenningen ho"
 # (overzicht-erkenningen-ho), licentie CC-BY 4.0. We halen de actuele
@@ -9,13 +9,13 @@
 #
 # Draait NIET automatisch bij het renderen: de factsheet moet offline werken.
 # Gebruik (vanuit de repo-root):
-#   Rscript factsheet/ververs_studielast.R            # downloaden via de API
-#   Rscript factsheet/ververs_studielast.R pad.csv    # een al gedownload bestand gebruiken
+#   Rscript ververs_studielast.R            # downloaden via de API
+#   Rscript ververs_studielast.R pad.csv    # een al gedownload bestand gebruiken
 # =============================================================================
 suppressPackageStartupMessages(library(dplyr))
 API <- "https://onderwijsdata.duo.nl/api/3/action/package_show?id=overzicht-erkenningen-ho"
 args <- commandArgs(trailingOnly = TRUE)
-hier <- function() { a <- grep("^--file=", commandArgs(FALSE), value = TRUE); if (length(a)) dirname(normalizePath(sub("^--file=", "", a[1]))) else "factsheet" }
+hier <- function() { a <- grep("^--file=", commandArgs(FALSE), value = TRUE); if (length(a)) dirname(normalizePath(sub("^--file=", "", a[1]))) else getwd() }
 UIT <- file.path(hier(), "data", "studielast_croho.csv")
 
 bron <- if (length(args) && file.exists(args[1])) args[1] else {

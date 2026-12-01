@@ -1,5 +1,5 @@
 # PNG per pagina van een factsheet-PDF, plus een controle op paginatelling en lettertypen.
-# Gebruik: Rscript factsheet/preview.R <factsheet.pdf> <uitmap> [dpi]
+# Gebruik: Rscript preview.R <factsheet.pdf> <uitmap> [dpi]
 args <- commandArgs(trailingOnly = TRUE)
 f <- args[1]; uit <- args[2]; dpi <- if (length(args) >= 3) as.numeric(args[3]) else 110
 dir.create(uit, showWarnings = FALSE, recursive = TRUE)

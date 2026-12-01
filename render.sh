@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Factsheet renderen: R -> uit/data.js -> factsheet.html -> PDF (headless Chrome).
 # Eén template voor elke opleiding.
-#   bash factsheet/render.sh "B International Business Administration" ["M Marketing" ...]
-# Uitvoer: factsheet/uit/factsheet_<slug>.pdf. Met VOORBEELD=1 ook een kopie in factsheet/voorbeelden/.
+#   bash render.sh "B International Business Administration" ["M Marketing" ...]
+# Uitvoer: uit/factsheet_<slug>.pdf. Met VOORBEELD=1 ook een kopie in voorbeelden/.
 # Chrome: zet CHROME als Chrome of Edge ergens anders staat.
 set -e
-D="$(cd "$(dirname "$0")" && pwd)"; R_ROOT="$(dirname "$D")"; cd "$R_ROOT"
+D="$(cd "$(dirname "$0")" && pwd)"; cd "$D"
 CHROME="${CHROME:-/c/Program Files/Google/Chrome/Application/chrome.exe}"
 [ -x "$CHROME" ] || CHROME="/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
 mkdir -p "$D/uit"

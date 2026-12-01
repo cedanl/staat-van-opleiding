@@ -5,10 +5,10 @@
 # een data.js; factsheet.html tekent alleen. Het template bevat geen
 # opleidingsspecifieke tekst. Geen AI: vaste regels bepalen wat opvalt.
 #
-# Gebruik (vanuit de repo-root):
-#   Rscript factsheet/bereken.R "<opleidingsnaam>" [uit.js] [1cho.csv] [vorm] [Dec_instellingscode.csv]
+# Gebruik (vanuit de repo-root; zie README.md voor staat1cho en STAAT1CHO_DIR):
+#   Rscript bereken.R "<opleidingsnaam>" [uit.js] [1cho.csv] [vorm] [Dec_instellingscode.csv]
 #
-# Bewuste afwijkingen van de package-definities (zie factsheet/README.md):
+# Bewuste afwijkingen van de package-definities (zie README.md):
 #   - cohort = eerstejaars-OPLEIDING (hoofdinschrijving, verblijfsjaar opleiding = 1)
 #   - uitval = vaste horizon (niet ingeschreven op 1 oktober van jaar 2 en geen diploma)
 #   - rendement waarneembaar als instroomjaar + k <= laatste jaar in de data
@@ -23,13 +23,27 @@ hier <- function() {
   a <- grep("^--file=", commandArgs(FALSE), value = TRUE)
   if (length(a)) dirname(normalizePath(sub("^--file=", "", a[1]))) else getwd()
 }
-FS_DIR <- hier(); REPO <- dirname(FS_DIR)
-suppressMessages(devtools::load_all(REPO, quiet = TRUE))   # alleen voor categoriseer_vooropleiding() en ONBEKENDE_POSTCODES
+FS_DIR <- hier()   # repo-root: de map van dit script
+# Het package staat1cho levert categoriseer_vooropleiding() en ONBEKENDE_POSTCODES.
+# Beide zijn niet geexporteerd (NAMESPACE), dus gebruiken we staat1cho::: .
+STAAT1CHO_DIR <- Sys.getenv("STAAT1CHO_DIR")
+if (nzchar(STAAT1CHO_DIR)) {
+  suppressMessages(devtools::load_all(STAAT1CHO_DIR, quiet = TRUE))   # lokale clone van cedanl/staat-van-onderwijsinstelling
+} else {
+  if (!requireNamespace("staat1cho", quietly = TRUE))
+    stop("Package staat1cho niet gevonden. Installeer met remotes::install_github(\"cedanl/staat-van-onderwijsinstelling\") ",
+         "of zet STAAT1CHO_DIR op een lokale clone.", call. = FALSE)
+  suppressMessages(library(staat1cho))
+}
+categoriseer_vooropleiding <- staat1cho:::categoriseer_vooropleiding
+ONBEKENDE_POSTCODES        <- staat1cho:::ONBEKENDE_POSTCODES
 
 args <- commandArgs(trailingOnly = TRUE)
 OPLEIDING <- if (length(args) >= 1) args[1] else "B International Business Administration"
 UIT       <- if (length(args) >= 2) args[2] else file.path(FS_DIR, "uit", "data.js")
-F_1CHO    <- if (length(args) >= 3 && nzchar(args[3])) args[3] else file.path(REPO, "data", "EV299XX24_DEMO_enriched.csv")
+F_1CHO    <- if (length(args) >= 3 && nzchar(args[3])) args[3] else if (nzchar(STAAT1CHO_DIR)) file.path(STAAT1CHO_DIR, "data", "EV299XX24_DEMO_enriched.csv") else
+  stop("Geen 1CHO-bestand opgegeven. Geef het pad als derde argument: Rscript bereken.R \"<opleiding>\" uit/data.js pad/naar/1cho.csv ",
+       "(of zet STAAT1CHO_DIR op een lokale clone van staat-van-onderwijsinstelling voor het demobestand).", call. = FALSE)
 VORM_ARG  <- if (length(args) >= 4 && nzchar(args[4])) args[4] else NA_character_
 F_DEC     <- if (length(args) >= 5) args[5] else NA_character_
 
@@ -122,7 +136,7 @@ bepaal_type <- function(niv, soort, naam) case_when(
   grepl("^master", niv) & grepl("beroeps", soort) ~ "hbo_ma",
   grepl("^master", niv) ~ "wo_ma",
   TRUE ~ "uitsluiten")
-# Studielast uit DUO "Overzicht Erkenningen ho" (factsheet/data/studielast_croho.csv, zie ververs_studielast.R).
+# Studielast uit DUO "Overzicht Erkenningen ho" (data/studielast_croho.csv, zie ververs_studielast.R).
 # Per code en vorm het record dat geldig is op 1 september van het cohortjaar
 # (begindatum <= datum < einddatum); is er geen geldig record, dan het meest recente.
 SL <- read.csv(file.path(FS_DIR, "data", "studielast_croho.csv"), colClasses = "character") |>
