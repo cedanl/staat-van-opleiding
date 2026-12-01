@@ -773,7 +773,12 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
             zijden = (orde[2:], orde[:2])
         else:
             zijden = ([cg[0]], [cg[1]])
-        contrast_verborgen = extra_groep is not None and extra_groep in zijden[0] + zijden[1]
+        # ook een kleine groep aan een kant met meer groepen lekt: n van de kant min de zichtbare groepen
+        zicht = {q["groep"]: q["toon"] for q in t_rijen}
+        meerdere = any(len(z) > 1 for z in zijden)
+        contrast_verborgen = (extra_groep is not None and extra_groep in zijden[0] + zijden[1]) or (
+            meerdere and any(zicht.get(g) is False for g in zijden[0] + zijden[1])
+        )
         if contrast_verborgen:
             v = None
         groepen.append(
@@ -1159,6 +1164,8 @@ def bouw_doorstroom(inst: Instelling, opl: Opleiding, coh: pl.DataFrame, vgl: pl
     if 0 < rest < MIN_N and top:
         top = top[:-1]
         rest = o["direct"] - sum(n for _, n in top)
+    if 0 < rest < MIN_N:  # geen zichtbare master meer om erbij te voegen: de rest zelf is een kleine cel
+        rest = None
     return {
         "kop": f"{pct(100 * o['direct'] / o['n'])} van de gediplomeerden begint binnen 1 jaar aan een master bij de instelling",
         "direct": 100 * o["direct"] / o["n"],

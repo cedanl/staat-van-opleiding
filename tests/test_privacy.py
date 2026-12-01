@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import polars as pl
 import pytest
 
 from svo.blokken import bouw_factsheet
@@ -64,3 +65,66 @@ def test_route_verbergt_ook_de_kleinste_zichtbare_groep(D):
     assert len(verborgen) == 1 and zichtbaar  # n >= 10 maar toch verborgen: complement
     assert route[verborgen[0]]["n"] is None  # ook de n, anders is de verborgen groep af te leiden
     assert route[verborgen[0]]["delen"] == []
+
+
+# ---- complement in gecombineerde contrasten en de doorstroom naar een master ----------------------
+def _doorstroom(naar: dict[str, int], zonder_master: int = 5) -> dict:
+    """Doorstroom van bachelor A (gediplomeerden uit 2015) naar masters; `naar` = master-code -> aantal."""
+    from svo.blokken import bouw_doorstroom
+    from svo.cohort import verrijk
+    from tests.test_definities import DIPL_BA, MASTER, ins, maak_inst
+
+    rijen, i = [], 0
+    for code, n in naar.items():
+        for _ in range(n):
+            i += 1
+            rijen += [
+                ins(f"s{i}", 2015, "A"),
+                ins(f"s{i}", 2018, "A", vj=4, dj=2018, soort_dipl=DIPL_BA),
+                ins(f"s{i}", 2019, code, vj=1, **MASTER),
+            ]
+    for _ in range(zonder_master):
+        i += 1
+        rijen += [ins(f"s{i}", 2015, "A"), ins(f"s{i}", 2018, "A", vj=4, dj=2018, soort_dipl=DIPL_BA)]
+    inst = maak_inst(rijen, L=2022)
+    coh = verrijk(inst, inst.coh_alle.filter(pl.col("code") == "A"), horizon=5)
+    opl = kies_opleiding(inst, "B Opleiding A")
+    return bouw_doorstroom(inst, opl, coh, coh)
+
+
+def test_doorstroom_verborgen_master_is_niet_af_te_leiden_uit_totaal_en_lijst():
+    # M1 en M2 zichtbaar (12 en 11), M3 verborgen (5)
+    d = _doorstroom({"M1": 12, "M2": 11, "M3": 5})
+    gezien = sum(x["n"] for x in d["lijst"])
+    assert all(x["n"] >= MIN_N for x in d["lijst"])
+    verborgen = round(d["direct"] * d["n"] / 100) - gezien
+    assert verborgen == d["rest"]
+    assert d["rest"] == 0 or d["rest"] >= MIN_N  # een rest onder 10 is gelijk aan de verborgen master
+
+
+def test_doorstroom_zonder_zichtbare_master_toont_geen_kleine_rest_in_model():
+    d = _doorstroom({"M1": 4, "M2": 3}, zonder_master=20)
+    assert d["rest"] is None
+
+
+def test_contrast_toont_geen_n_als_een_kleine_groep_aan_een_kant_af_te_leiden_is(tmp_path):
+    # per cohort van 60: 1 vwo, 1 buitenlands (elk 5 in de pool: twee verborgen, dus geen extra
+    # verborgen groep), 20 mbo, de rest havo. Contrast mbo tegen havo+vwo: n(havo+vwo) min n(havo) = vwo.
+    def vo(i):
+        if i == 0:
+            return "vwo algemeen"
+        if i == 1:
+            return "overig buitenlands diploma / Europees baccalaureaat"
+        return "mbo economie niveau 4" if i < 22 else "havo profiel economie & maatschappij"
+
+    o = Opl(**{**HBO_BA.__dict__, "naam": "B Contrast", "code": "99011",
+               "cohorten": dict.fromkeys(range(2019, 2025), 60), "vooropleiding": vo})  # fmt: skip
+    pad = tmp_path / "c.csv"
+    schrijf_1cho(pad, standaard_opleidingen() + [o])
+    inst = lees_instelling(pad)
+    D = bouw_factsheet(inst, kies_opleiding(inst, "B Contrast"))
+    g = next(g for g in D["groepen"]["groepen"] if g["naam"] == "Vooropleiding")
+    rijen = {q["groep"]: q for q in g["groepen"]}
+    assert not rijen["vwo"]["toon"] and rijen["havo"]["toon"]  # opzet: vwo verborgen, havo zichtbaar
+    c = g["contrast"]
+    assert c["na"] is None and c["nb"] is None and c["d"] is None
