@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import time
 from pathlib import Path
 
 import pytest
@@ -30,12 +31,33 @@ def test_assets_url_en_override(monkeypatch):
     assert blokken.standaard_assets().endswith("/assets/")
 
 
-def test_pdf_van_een_minimaal_datamodel_geeft_duidelijke_fout(tmp_path):
+def _renderer(timeout_ms):
     pytest.importorskip("playwright")
+    r = render.Renderer(timeout_ms=timeout_ms)
     try:
-        with render.Renderer(timeout_ms=3000) as r, pytest.raises(render.RenderFout, match="klaar"):
-            r.pdf({}, tmp_path / "x.pdf")
+        r.__enter__()
     except render.RenderFout as e:
         if "Chromium" in str(e):
             pytest.skip("Chromium niet geinstalleerd")
         raise
+    return r
+
+
+def test_tekenfout_in_het_template_wordt_direct_een_renderfout(tmp_path):
+    r = _renderer(60_000)  # ruim: de fout moet er direct uit komen, niet na de timeout
+    try:
+        t0 = time.perf_counter()
+        with pytest.raises(render.RenderFout, match="Fout bij het tekenen"):
+            r.pdf({}, tmp_path / "x.pdf")
+        assert time.perf_counter() - t0 < 20
+    finally:
+        r.__exit__(None, None, None)
+
+
+def test_timeout_bij_laden_wordt_een_renderfout(tmp_path):
+    r = _renderer(1)  # 1 ms: goto loopt altijd op een Playwright-TimeoutError
+    try:
+        with pytest.raises(render.RenderFout, match="niet klaar"):
+            r.pdf({}, tmp_path / "x.pdf")
+    finally:
+        r.__exit__(None, None, None)

@@ -47,22 +47,27 @@ class Renderer:
 
     def pdf(self, D: dict, pad: str | Path) -> Path:
         """Render `D` naar een A4-PDF op `pad`."""
+        from playwright.sync_api import Error as PlaywrightError
+
         pad = Path(pad)
         pad.parent.mkdir(parents=True, exist_ok=True)
         page = self._browser.new_page()
         fouten: list[str] = []
         page.on("pageerror", lambda e: fouten.append(str(e)))
         try:
-            page.add_init_script("window.D = " + naar_json(D) + ";")
-            page.goto(TEMPLATE.as_uri())
             try:
+                page.add_init_script("window.D = " + naar_json(D) + ";")
+                page.goto(TEMPLATE.as_uri(), wait_until="domcontentloaded", timeout=self.timeout_ms)
                 page.wait_for_function("window.klaar === true", timeout=self.timeout_ms)
-            except Exception as e:
+            except PlaywrightError as e:  # ook TimeoutError (afgeleide klasse)
                 detail = f" Fout in de pagina: {fouten[0]}" if fouten else ""
                 raise RenderFout(
                     f"De factsheet werd niet klaar binnen {self.timeout_ms / 1000:.0f} s "
-                    f"(window.klaar bleef uit).{detail}"
+                    f"(window.klaar bleef uit of de pagina laadde niet).{detail}"
                 ) from e
+            fout = page.evaluate("window.renderfout || null")
+            if fout:
+                raise RenderFout(f"Fout bij het tekenen van de factsheet: {fout}")
             if not page.evaluate("window.fontOk") and not self._font_gemeld:
                 self._font_gemeld = True
                 self.waarschuwingen.append(

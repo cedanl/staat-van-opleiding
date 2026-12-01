@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <title>Factsheet opleiding</title>
 <!-- window.D (de data) wordt door svo/render.py vooraf in de pagina gezet; de Npuls-assets staan in assets/ -->
-<script>document.write('<link rel="stylesheet" href="' + D.meta.assets + 'web/npuls.css">');</script>
+<script>// Een fout bij opbouwen of tekenen: render.py meldt hem direct (window.renderfout) i.p.v. te wachten.
+window.addEventListener("error", e => { window.renderfout = window.renderfout || e.message; window.klaar = true; });
+document.write('<link rel="stylesheet" href="' + D.meta.assets + 'web/npuls.css">');</script>
 <style>
 @page { size: A4; margin: 0; }
 :root {
@@ -495,7 +497,9 @@ function pas(el) { const regels = +el.dataset.fit, min = +(el.dataset.min || 14)
 // Signaal voor render.py: klaar na fonts + pas() + tekenen. Laden de fonts niet (offline), dan na 10 s toch verder.
 Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 10000))]).then(() => {
   window.fontOk = [...document.fonts].some(f => /General Sans/.test(f.family) && f.status === "loaded");
-  document.querySelectorAll("[data-fit]").forEach(pas); tekenaars.forEach(f => f()); document.body.dataset.klaar = "1"; window.klaar = true; });
+  try { document.querySelectorAll("[data-fit]").forEach(pas); tekenaars.forEach(f => f()); document.body.dataset.klaar = "1"; }
+  catch (e) { window.renderfout = String(e && e.message || e); }
+  window.klaar = true; });
 </script>
 </body>
 </html>
