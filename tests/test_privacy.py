@@ -141,3 +141,74 @@ def test_doorstroom_kop_verbergt_het_percentage_bij_minder_dan_min_n_doorstromer
 def test_doorstroom_kop_toont_het_percentage_bij_genoeg_aan_beide_kanten():
     d = _doorstroom({"M1": 12}, zonder_master=18)
     assert d["direct"] == pytest.approx(40) and "40%" in d["kop"]
+
+
+# ---- sommen die elders staan (rendement, gestopt, bachelor bij de instelling) ---------------------
+D_BLOK = {"Diploma eigen opleiding", "Diploma elders (zelfde niveau)"}
+
+
+def _lekvrij(cellen: list[tuple], getoond: list[tuple], blokken: list[set]) -> bool:
+    """Per blok (en de rest) is blok min getoonde cellen 0 of minstens MIN_N, overig ook."""
+    n_van = {g: n for g, n in cellen if n}
+    zicht = {g for g, _ in getoond if g != "overig"}
+    delen = [b & set(n_van) for b in blokken] + [set(n_van) - set().union(*blokken)]
+    for b in delen:
+        verborgen = sum(n_van[g] for g in b if g not in zicht)
+        if b & zicht and 0 < verborgen < MIN_N:
+            return False
+    rest = dict(getoond).get("overig", 0)
+    return rest == 0 or rest >= MIN_N
+
+
+def test_status_lekt_geen_verborgen_cel_via_het_rendement_op_de_horizon():
+    from svo.regels import onderdruk, onderdruk_blokken
+
+    # zoals B Tandheelkunde cohort 2019: rendement (eigen + elders = 13) staat op de tegel
+    cellen = [("Diploma eigen opleiding", 12), ("Diploma elders (zelfde niveau)", 1), ("Nog bezig", 1),
+              ("Ander niveau", 14), ("Uitval", 57)]  # fmt: skip
+    oud = onderdruk(cellen)
+    assert not _lekvrij(cellen, oud, [D_BLOK])  # 14 overig - (13 - 0 getoond) = 1 nog bezig
+    nieuw = onderdruk_blokken(cellen, [D_BLOK])
+    assert _lekvrij(cellen, nieuw, [D_BLOK])
+    assert nieuw == [("Uitval", 57), ("overig", 28)]
+
+
+def test_status_houdt_het_diploma_zichtbaar_als_de_rest_klein_is():
+    from svo.regels import onderdruk, onderdruk_blokken
+
+    # zoals B International Business Administration cohort 2019: onderdruk verstopte het diploma (14)
+    # en toonde uitval; overig (22) min rendement (14) = 8 = nog bezig + ander niveau
+    cellen = [("Diploma eigen opleiding", 14), ("Nog bezig", 4), ("Ander niveau", 4), ("Uitval", 89)]
+    assert not _lekvrij(cellen, onderdruk(cellen), [D_BLOK])
+    nieuw = onderdruk_blokken(cellen, [D_BLOK])
+    assert _lekvrij(cellen, nieuw, [D_BLOK])
+    assert nieuw == [("Diploma eigen opleiding", 14), ("overig", 97)]
+
+
+def test_herkomst_master_lekt_eigen_bachelor_niet_via_bachelor_bij_deze_instelling():
+    from svo.regels import onderdruk, onderdruk_blokken
+
+    # zoals M Marketing 2023: samenstelling toont "bachelor bij deze instelling" (32 van 99)
+    blok = {"eigen bachelor (X)", "andere bachelor van de instelling"}
+    cellen = [("eigen bachelor (X)", 3), ("andere bachelor van de instelling", 29),
+              ("andere wo-instelling", 17), ("hbo", 31), ("buitenland", 5), ("overig of onbekend", 14)]  # fmt: skip
+    assert not _lekvrij(cellen, onderdruk(cellen), [blok])  # 32 - 29 = 3
+    nieuw = onderdruk_blokken(cellen, [blok])
+    assert _lekvrij(cellen, nieuw, [blok])
+    assert "andere bachelor van de instelling" not in dict(nieuw)
+
+
+@pytest.mark.parametrize(
+    "cellen",
+    [
+        [("a", 50), ("b", 14), ("c", 5)],
+        [("a", 50), ("b", 20), ("c", 3), ("d", 4)],
+        [("a", 5), ("b", 3)],
+        [("a", 50), ("b", 0), ("c", 12)],
+        [("a", 30), ("b", 9), ("c", 9), ("d", 2)],
+    ],
+)
+def test_onderdruk_blokken_zonder_blokken_is_onderdruk(cellen):
+    from svo.regels import onderdruk, onderdruk_blokken
+
+    assert onderdruk_blokken(cellen, []) == onderdruk(cellen)

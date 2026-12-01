@@ -246,11 +246,6 @@
       ],
       "herkomst": [
         {
-          "groep": "andere bachelor van de instelling",
-          "n": 29,
-          "aandeel": 29.292929
-        },
-        {
           "groep": "andere wo-instelling",
           "n": 17,
           "aandeel": 17.171717
@@ -262,8 +257,8 @@
         },
         {
           "groep": "overig",
-          "n": 22,
-          "aandeel": 22.222222
+          "n": 51,
+          "aandeel": 51.515152
         }
       ]
     },
@@ -273,8 +268,8 @@
         "n": 144,
         "delen": [
           {
-            "groep": "andere bachelor van de instelling",
-            "n": 36
+            "groep": "andere wo-instelling",
+            "n": 32
           },
           {
             "groep": "hbo",
@@ -286,7 +281,7 @@
           },
           {
             "groep": "overig",
-            "n": 37
+            "n": 41
           }
         ]
       },
@@ -294,10 +289,6 @@
         "jaar": 2013,
         "n": 114,
         "delen": [
-          {
-            "groep": "andere bachelor van de instelling",
-            "n": 30
-          },
           {
             "groep": "hbo",
             "n": 26
@@ -308,7 +299,7 @@
           },
           {
             "groep": "overig",
-            "n": 33
+            "n": 63
           }
         ]
       },
@@ -316,10 +307,6 @@
         "jaar": 2014,
         "n": 81,
         "delen": [
-          {
-            "groep": "andere bachelor van de instelling",
-            "n": 18
-          },
           {
             "groep": "andere wo-instelling",
             "n": 17
@@ -330,7 +317,7 @@
           },
           {
             "groep": "overig",
-            "n": 22
+            "n": 40
           }
         ]
       },
@@ -338,10 +325,6 @@
         "jaar": 2015,
         "n": 93,
         "delen": [
-          {
-            "groep": "andere bachelor van de instelling",
-            "n": 23
-          },
           {
             "groep": "andere wo-instelling",
             "n": 15
@@ -352,7 +335,7 @@
           },
           {
             "groep": "overig",
-            "n": 14
+            "n": 37
           }
         ]
       },
@@ -360,14 +343,6 @@
         "jaar": 2016,
         "n": 113,
         "delen": [
-          {
-            "groep": "andere bachelor van de instelling",
-            "n": 31
-          },
-          {
-            "groep": "andere wo-instelling",
-            "n": 17
-          },
           {
             "groep": "hbo",
             "n": 29
@@ -378,7 +353,7 @@
           },
           {
             "groep": "overig",
-            "n": 13
+            "n": 61
           }
         ]
       },
@@ -386,10 +361,6 @@
         "jaar": 2017,
         "n": 103,
         "delen": [
-          {
-            "groep": "andere bachelor van de instelling",
-            "n": 21
-          },
           {
             "groep": "andere wo-instelling",
             "n": 23
@@ -400,7 +371,7 @@
           },
           {
             "groep": "overig",
-            "n": 27
+            "n": 48
           }
         ]
       },
@@ -408,10 +379,6 @@
         "jaar": 2018,
         "n": 143,
         "delen": [
-          {
-            "groep": "andere bachelor van de instelling",
-            "n": 35
-          },
           {
             "groep": "hbo",
             "n": 38
@@ -422,7 +389,7 @@
           },
           {
             "groep": "overig",
-            "n": 37
+            "n": 72
           }
         ]
       },
@@ -430,10 +397,6 @@
         "jaar": 2019,
         "n": 144,
         "delen": [
-          {
-            "groep": "andere bachelor van de instelling",
-            "n": 44
-          },
           {
             "groep": "andere wo-instelling",
             "n": 32
@@ -443,12 +406,8 @@
             "n": 41
           },
           {
-            "groep": "overig of onbekend",
-            "n": 17
-          },
-          {
             "groep": "overig",
-            "n": 10
+            "n": 71
           }
         ]
       },
@@ -456,10 +415,6 @@
         "jaar": 2020,
         "n": 105,
         "delen": [
-          {
-            "groep": "andere bachelor van de instelling",
-            "n": 25
-          },
           {
             "groep": "hbo",
             "n": 30
@@ -470,7 +425,7 @@
           },
           {
             "groep": "overig",
-            "n": 27
+            "n": 52
           }
         ]
       },
@@ -478,10 +433,6 @@
         "jaar": 2021,
         "n": 132,
         "delen": [
-          {
-            "groep": "andere bachelor van de instelling",
-            "n": 37
-          },
           {
             "groep": "hbo",
             "n": 32
@@ -492,7 +443,7 @@
           },
           {
             "groep": "overig",
-            "n": 30
+            "n": 67
           }
         ]
       },
@@ -523,10 +474,6 @@
         "n": 99,
         "delen": [
           {
-            "groep": "andere bachelor van de instelling",
-            "n": 29
-          },
-          {
             "groep": "andere wo-instelling",
             "n": 17
           },
@@ -536,7 +483,7 @@
           },
           {
             "groep": "overig",
-            "n": 22
+            "n": 51
           }
         ]
       }
@@ -746,7 +693,7 @@
   },
   "eerste": null,
   "succes": {
-    "kop": "Cohort 2021, 2 jaar na instroom: 70% heeft een diploma van deze opleiding; 50% bij alle wo-masters",
+    "kop": "Cohort 2021, 2 jaar na instroom: 70% heeft een diploma van deze opleiding",
     "horizon": 2,
     "statussen": [
       "Diploma eigen opleiding",
@@ -774,11 +721,6 @@
       "nv": 422,
       "vdelen": [
         {
-          "groep": "Diploma eigen opleiding",
-          "n": 211,
-          "aandeel": 50
-        },
-        {
           "groep": "Ander niveau",
           "n": 11,
           "aandeel": 2.606635
@@ -790,8 +732,8 @@
         },
         {
           "groep": "overig",
-          "n": 13,
-          "aandeel": 3.080569
+          "n": 224,
+          "aandeel": 53.080569
         }
       ]
     },
@@ -799,7 +741,7 @@
       {
         "s": "Diploma eigen opleiding",
         "o": 71.91601,
-        "v": 47.194112
+        "v": null
       },
       {
         "s": "Nog bezig",
@@ -814,7 +756,7 @@
       {
         "s": "overig",
         "o": 2.887139,
-        "v": 2.575897
+        "v": 49.770009
       }
     ],
     "pool_venster": "2019–2021",

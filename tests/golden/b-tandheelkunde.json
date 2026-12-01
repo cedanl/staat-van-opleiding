@@ -649,7 +649,7 @@
     "noot_feb": "Uitvallers uit cohorten 2020–2022 (n = 173). Uitschrijven per 31 augustus betekent: niet opnieuw ingeschreven. Alleen een uitschrijving vóór 1 februari zegt iets over vroeg stoppen."
   },
   "succes": {
-    "kop": "Cohort 2019, 4 jaar na instroom: de verdeling over diploma, nog bezig, switch en uitval; 9% bij alle wo-bachelors",
+    "kop": "Cohort 2019, 4 jaar na instroom: de verdeling over diploma, nog bezig, switch en uitval",
     "horizon": 4,
     "statussen": [
       "Diploma eigen opleiding",
@@ -664,28 +664,18 @@
       "n": 85,
       "delen": [
         {
-          "groep": "Ander niveau",
-          "n": 14,
-          "aandeel": 16.470588
-        },
-        {
           "groep": "Uitval",
           "n": 57,
           "aandeel": 67.058824
         },
         {
           "groep": "overig",
-          "n": 14,
-          "aandeel": 16.470588
+          "n": 28,
+          "aandeel": 32.941176
         }
       ],
       "nv": 572,
       "vdelen": [
-        {
-          "groep": "Diploma eigen opleiding",
-          "n": 53,
-          "aandeel": 9.265734
-        },
         {
           "groep": "Ander niveau",
           "n": 19,
@@ -698,21 +688,21 @@
         },
         {
           "groep": "overig",
-          "n": 22,
-          "aandeel": 3.846154
+          "n": 75,
+          "aandeel": 13.111888
         }
       ]
     },
     "pool": [
       {
-        "s": "Diploma eigen opleiding",
-        "o": 15.416667,
-        "v": 9.388646
-      },
-      {
         "s": "Nog bezig",
         "o": null,
         "v": 2.474527
+      },
+      {
+        "s": "Switch",
+        "o": null,
+        "v": 0.800582
       },
       {
         "s": "Ander niveau",
@@ -726,8 +716,8 @@
       },
       {
         "s": "overig",
-        "o": 15.416667,
-        "v": 1.018923
+        "o": 30.833333,
+        "v": 9.606987
       }
     ],
     "pool_venster": "2017–2019",

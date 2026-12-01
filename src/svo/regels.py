@@ -82,6 +82,40 @@ def onderdruk(groepen: list[tuple], overig: str = "overig") -> list[tuple]:
     return d
 
 
+def onderdruk_blokken(
+    groepen: list[tuple], blokken: list[set], overig: str = "overig"
+) -> list[tuple]:
+    """Als `onderdruk`, maar ook veilig als de som van een blok groepen elders in het factsheet staat.
+
+    Voorbeeld: het rendement op de horizon is diploma eigen opleiding + diploma elders; staat dat
+    percentage (met n) op een tegel, dan is binnen dat blok "blok min getoonde cellen" terug te
+    rekenen, en daarbuiten "totaal min blok min getoonde cellen". `blokken` zijn disjuncte sets
+    groepen; de groepen buiten alle blokken vormen samen nog een blok. Wordt in een blok iets
+    getoond en is het verborgen deel van dat blok 1..MIN_N-1, dan gaat ook de kleinste getoonde
+    cel van dat blok naar overig.
+    """
+    n_van = {g: int(n) for g, n in groepen if n is not None and n > 0}
+    zicht = {g: n for g, n in n_van.items() if n >= MIN_N}
+    in_blok = set().union(*blokken) if blokken else set()
+    delen = [set(b) & set(n_van) for b in blokken] + [set(n_van) - in_blok]
+
+    def verborgen(b) -> int:
+        return sum(n_van[g] for g in b if g not in zicht)
+
+    while zicht:
+        # binnen een blok, en daarna voor overig als geheel (zoals `onderdruk`)
+        lek = next((b for b in delen if any(g in zicht for g in b) and 0 < verborgen(b) < MIN_N), None)
+        if lek is None and 0 < verborgen(n_van) < MIN_N:
+            lek = set(zicht)
+        if lek is None:
+            break
+        del zicht[min((g for g in zicht if g in lek), key=lambda g: zicht[g])]  # eerste kleinste
+    rest = verborgen(n_van)
+    if not zicht or sum(n_van.values()) < MIN_N:
+        return []
+    return list(zicht.items()) + ([(overig, rest)] if rest > 0 else [])
+
+
 def complement_index(ns: list[int]) -> int | None:
     """Welke groep moet extra verborgen worden omdat precies een groep verborgen is?
 

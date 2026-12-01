@@ -39,6 +39,7 @@ from .regels import (
     nieuw_regel,
     nieuwste,
     onderdruk,
+    onderdruk_blokken,
     p100,
     pool_trend,
     regel,
@@ -209,11 +210,13 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
         else []
     )
     lv = eigen_bachelor + HERKOMST_VASTE_ORDE
+    # som van deze groepen staat als "bachelor bij deze instelling" in de samenstelling (en de kop)
+    BLOK_BACHELOR = set(eigen_bachelor) | {"andere bachelor van de instelling"}
     if is_master:
         volume = []
         for j in JAREN:
             x = vol.filter(pl.col("jaar") == j)
-            o = onderdruk(tel(x, pl.col("herkomst")))
+            o = onderdruk_blokken(tel(x, pl.col("herkomst")), [BLOK_BACHELOR])
             niveau = lv + ["overig"]
             o = sorted(o, key=lambda t_: niveau.index(t_[0]) if t_[0] in niveau else len(niveau))
             volume.append({"jaar": j, "n": x.height, "delen": als_rijen(o)})
@@ -402,7 +405,7 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
     andere_vormen = [f"{v} {n}" for v, n in opl.vormen if v != opl.vorm]
     herkomst_nieuw = []
     if is_master and n_nieuw >= MIN_N:
-        o_h = onderdruk(tel(coh.filter(pl.col("jaar") == L), pl.col("herkomst")))
+        o_h = onderdruk_blokken(tel(coh.filter(pl.col("jaar") == L), pl.col("herkomst")), [BLOK_BACHELOR])
         o_h = sorted(o_h, key=lambda t_: (lv + ["overig"]).index(t_[0]) if t_[0] in lv + ["overig"] else 99)
         herkomst_nieuw = aandelen(o_h) if o_h else []
     pag_instroom = {
@@ -576,11 +579,14 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
 
     # ---- studiesucces -----------------------------------------------------------------------------------------------
     st_c = sorted(set(coh.filter(pl.col("obsh"))["jaar"].to_list()))[-10:]
+    # sommen die elders staan: diploma eigen + elders = rendement op de horizon (tegel, bijlage);
+    # bij een master is uitval op de horizon de tegel "gestopt zonder diploma"
+    BLOK_STATUS = [{STATUSSEN[0], STATUSSEN[1]}] + ([{STATUSSEN[5]}] if is_master else [])
 
     def status_van(d: pl.DataFrame, j: int) -> tuple[int, list[dict]]:
         """Totaal n en de verdeling (onderdrukt) van de status op nominaal + 1 voor een cohort."""
         cnt = tel(d.filter(pl.col("jaar") == j, pl.col("obsh")), pl.col("sth"), STATUSSEN)
-        o = onderdruk(cnt)
+        o = onderdruk_blokken(cnt, BLOK_STATUS)
         return sum(n for _, n in cnt), aandelen(o) if o else []
 
     # nieuwste cohort met minstens MIN_N waarneembare studenten, opleiding en vergelijking naast elkaar
@@ -649,7 +655,7 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
         door = bouw_doorstroom(inst, opl, coh, vgl)
 
     def pool_verdeling(d: pl.DataFrame) -> list[tuple]:
-        return onderdruk(tel(d, pl.col("sth"), STATUSSEN))
+        return onderdruk_blokken(tel(d, pl.col("sth"), STATUSSEN), BLOK_STATUS)
 
     po, pv_ = pool_verdeling(st_pool), pool_verdeling(st_vgl)
     po_d, pv_d = dict(po), dict(pv_)
