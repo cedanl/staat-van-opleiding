@@ -128,3 +128,16 @@ def test_contrast_toont_geen_n_als_een_kleine_groep_aan_een_kant_af_te_leiden_is
     assert not rijen["vwo"]["toon"] and rijen["havo"]["toon"]  # opzet: vwo verborgen, havo zichtbaar
     c = g["contrast"]
     assert c["na"] is None and c["nb"] is None and c["d"] is None
+
+
+def test_doorstroom_kop_verbergt_het_percentage_bij_minder_dan_min_n_doorstromers():
+    # 4 van de 24 gediplomeerden gaan direct door: een percentage (17%) laat k = 4 terugrekenen
+    d = _doorstroom({"M1": 4}, zonder_master=20)
+    assert d["direct"] is None and d["ooit"] is None
+    assert "%" not in d["kop"] and "Minder dan 10" in d["kop"]
+    assert "ooit" not in d["noot"]
+
+
+def test_doorstroom_kop_toont_het_percentage_bij_genoeg_aan_beide_kanten():
+    d = _doorstroom({"M1": 12}, zonder_master=18)
+    assert d["direct"] == pytest.approx(40) and "40%" in d["kop"]

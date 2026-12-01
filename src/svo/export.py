@@ -59,30 +59,29 @@ def verberg_kleine_n(D: dict) -> dict:
                 rij[k] = None
 
     for k in D["kerncijfers"]:
-        nul(k, "n3", "nv3")
-    for t in D["trend"].values():
-        if isinstance(t, dict):
-            for r in t["opl"] + t["vgl"]:
-                nul(r, "n")
-    for r in D["instroom"]["volume"]:
+        nul(k, "n3", "nv3", "nv")
+    ib = D["instroom"]
+    for r in ib["volume"]:
         nul(r, "n")
-    for t in D["instroom"]["tegels"]:
+    nul(ib["nieuw"], "n")
+    for r in ib["nieuw"]["spark"]:
+        nul(r, "n")
+    nul(ib["samenstelling"], "n")
+    for t in ib["tegels"]:
         if not t["zichtbaar"]:
             t.update(n=None, aandeel=None)
     if D["eerste"]:
         e = D["eerste"]
         for sleutel in ("uitval", "switch"):
-            for r in e[sleutel]["opl"] + e[sleutel]["vgl"]:
-                nul(r, "n")
+            nul(e[sleutel], "nv", "nv3")
         for r in e["route"]:
             nul(r, "n")
         nul(e, "n_uitv")
     s = D["succes"]
-    for r in s["status"]:
-        nul(r, "n")
+    if s["status_nieuw"]:
+        nul(s["status_nieuw"], "nv")
     for t in s["rend"]:
-        for r in t["opl"] + t["vgl"]:
-            nul(r, "n")
+        nul(t, "nv", "nv3")
     for q in s["duur"]:
         if not q["toon"]:
             q.update(n=None, aandeel=None)
@@ -91,6 +90,7 @@ def verberg_kleine_n(D: dict) -> dict:
             if not q["toon"]:
                 q.update(n=None, aandeel=None)
         nul(g["contrast"], "na", "nb")
+    nul(D["bijlage"]["vgl_gem"], "n")
     return D
 
 

@@ -26,19 +26,24 @@ from .cohort import (
 from .inlezen import meest_voorkomend
 from .opmaak import is_na, nl, pct, pp, zonder_prefix
 from .regels import (
+    GEWICHT,
+    INDICATOR,
     MIN_N_REGEL,
     POOL,
+    SPARK,
     complement_index,
     context_regel,
     groepkloof_regel,
     instroom_regel,
+    nieuw_export,
+    nieuw_regel,
+    nieuwste,
     onderdruk,
     p100,
     pool_trend,
     regel,
+    som,
     trend_regel,
-    venster,
-    venster_tekst,
     vergelijk_regel,
     verschil,
     wilson,
@@ -150,13 +155,10 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
     u_k, u_n = ("k_h", "n_h") if is_master else ("k_u", "n_u")
     r_k, r_n = ("k_rh", "n_rh") if herinschr else (f"k_r{rend_kpi}", f"n_r{rend_kpi}")
 
-    W_UIT = venster(pc_o, pc_v, u_k, u_n)
-    W_SW = None if is_master else venster(pc_o, pc_v, "k_s", "n_u")
-    W_REND = venster(pc_o, pc_v, r_k, r_n)
-    W_REND_NOM = venster(pc_o, pc_v, f"k_r{nom}", f"n_r{nom}") if is_master else None
-
-    def reeks(kkol: str, nkol: str, pc: dict = pc_o) -> list[dict]:
-        return [{"jaar": j, "v": p100(pc[j][kkol], pc[j][nkol]), "n": pc[j][nkol]} for j in JAREN]
+    W_UIT = nieuwste(pc_o, pc_v, u_k, u_n)
+    W_SW = None if is_master else nieuwste(pc_o, pc_v, "k_s", "n_u")
+    W_REND = nieuwste(pc_o, pc_v, r_k, r_n)
+    W_REND_NOM = nieuwste(pc_o, pc_v, f"k_r{nom}", f"n_r{nom}") if is_master else None
 
     # ---- cover: kerncijfers -----------------------------------------------------------------------------------
     def kc(id_: str, label: str, w: dict | None) -> dict:
@@ -165,14 +167,9 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
         return {
             "id": id_,
             "label": label,
-            "sub": f"cohort {w['jaar']} · n = {w['n']}",
+            "sub": f"cohort {w['jaar']} · n = {w['n']}",
             "waarde": pct(w["o"]),
-            "o": w["o"],
-            "o3": w["o3"],
-            "v3": w["v3"],
-            "n3": w["n3"],
-            "nv3": w["nv3"],
-            "venster": f"{w['van']}–{w['tot']}",
+            **nieuw_export(w),
         }
 
     inst_n = [n_coh(j) for j in JAREN]
@@ -181,8 +178,9 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
         "label": "Instroom",
         "sub": f"eerstejaars opleiding {L}",
         "waarde": nl(n_coh(L)),
+        "jaar": L,
         "gem3": sum(n_coh(j) for j in range(L - 3, L)) / 3,
-        "spark": [{"jaar": j, "n": n} for j, n in zip(JAREN, inst_n, strict=True)],
+        "spark": [{"jaar": j, "n": n} for j, n in zip(JAREN[-SPARK:], inst_n[-SPARK:], strict=True)],
     }
     if is_master:
         kerncijfers = [
@@ -198,37 +196,6 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
             kc("rend", rend_label, W_REND),
             kc("switch", "Switch binnen 1 jaar", W_SW),
         ]
-
-    trend = {
-        "uitval": {"label": uitval_label, "opl": reeks(u_k, u_n), "vgl": reeks(u_k, u_n, pc_v)},
-        "rend": {"label": rend_label, "opl": reeks(r_k, r_n), "vgl": reeks(r_k, r_n, pc_v)},
-        "noot": (
-            f"Per instroomcohort; punten met minder dan {MIN_N} studenten tonen we niet. "
-            + (
-                f"Gestopt = niet meer ingeschreven bij de instelling {horizon} jaar na instroom en geen diploma. "
-                if is_master
-                else "Uitval = niet ingeschreven bij de instelling op 1 oktober van jaar 2 en geen diploma (vaste horizon). "
-            )
-            + (
-                f"Rendement: herinschrijvers (in jaar 2 nog in deze opleiding), diploma van de instelling op hetzelfde niveau binnen {rend_kpi} jaar. "
-                if herinschr
-                else f"Rendement: diploma van de instelling op hetzelfde niveau binnen {rend_kpi} jaar. "
-            )
-        ),
-    }
-    t = pool_trend(pc_o, u_k, u_n)
-    if t is None or t["n0"] < MIN_N or t["n1"] < MIN_N:
-        trend_kop = f"{uitval_label} en rendement per cohort"
-    else:
-        v = verschil(t["k1"], t["n1"], t["k0"], t["n0"])
-        if not v["zeker"] or abs(v["d"]) < 3:
-            lager = uitval_label.lower()
-            trend_kop = f"{lager[0].upper()}{lager[1:]} is stabiel over de cohorten"
-        else:
-            trend_kop = (
-                f"{uitval_label} {'stijgt' if v['d'] > 0 else 'daalt'}: "
-                f"{pct(100 * t['k0'] / t['n0'])} → {pct(100 * t['k1'] / t['n1'])}"
-            )
 
     # ---- instroom ---------------------------------------------------------------------------------------------------
     if is_master:
@@ -315,43 +282,53 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
             ["bachelor bij deze instelling", "elders of onbekend"],
         ))  # fmt: skip
 
-    P_NU = list(range(L - 4, L + 1))
-    P_VOOR = list(range(L - 9, L - 4))
-    samenstelling = []
+    P_NU = list(range(L - 4, L + 1))  # woonplaats: 5 cohorten samen, anders is elke provincie te klein
+
+    # samenstelling: nieuwste cohort tegen de vergelijkingsgroep in een beeld; is het nieuwste cohort
+    # kleiner dan MIN_N_REGEL, dan de laatste POOL cohorten samen (het label zegt welke)
+    n_nieuw = n_coh(L)
+    S_JAREN = [L] if n_nieuw >= MIN_N_REGEL else list(range(L - POOL + 1, L + 1))
+    S_LABEL = f"cohort {L}" if len(S_JAREN) == 1 else f"cohorten {min(S_JAREN)}–{L} samen"
+    vgl_s = herkomst_master(inst, opl, vgl) if is_master else vgl
+    xo = coh.filter(pl.col("jaar").is_in(S_JAREN))
+    xv = vgl_s.filter(pl.col("jaar").is_in(S_JAREN))
+    sam_dims = []
     for dnaam, f, orde in dims:
-        x = coh.filter(pl.col("jaar").is_in(P_NU + P_VOOR)).with_columns(
-            f.alias("_groep"),
-            pl.col("jaar").is_in(P_NU).alias("_nu"),
-        )
-        nu = onderdruk(tel(x.filter(pl.col("_nu")), pl.col("_groep")))
-        vo = onderdruk(tel(x.filter(~pl.col("_nu")), pl.col("_groep")))
-        nu_d, vo_d = dict(nu), dict(vo)
-        gs = [g for g in dict.fromkeys(orde + ["overig"]) if g in nu_d or g in vo_d]
-        samenstelling.append(
+        if dnaam == "Ervaring in het ho":  # alleen op de groepenpagina
+            continue
+        od, vd = dict(onderdruk(tel(xo, f))), dict(onderdruk(tel(xv, f)))
+        to, tv = sum(od.values()), sum(vd.values())
+        gs = [g for g in dict.fromkeys(orde + ["overig"]) if g in od or g in vd]
+        sam_dims.append(
             {
                 "naam": dnaam,
-                "groepen": [{"groep": g, "nu": nu_d.get(g), "voor": vo_d.get(g)} for g in gs],
+                "groepen": [
+                    {
+                        "groep": g,
+                        "o": 100 * od[g] / to if g in od and to else None,
+                        "v": 100 * vd[g] / tv if g in vd and tv else None,
+                    }
+                    for g in gs
+                ],
             }
         )
+    verschillen = [
+        (g["o"] - g["v"], d["naam"], g)
+        for d in sam_dims
+        for g in d["groepen"]
+        if g["o"] is not None and g["v"] is not None and g["groep"] != "overig"
+    ]
+    verschillen.sort(key=lambda t_: -abs(t_[0]))
 
-    # verschuiving: grootste verandering in aandeel tussen de twee periodes
-    sv = []
-    for s in samenstelling:
-        rijen = [
-            g
-            for g in s["groepen"]
-            if g["nu"] is not None and g["voor"] is not None and g["groep"] != "overig"
-        ]
-        tot_nu, tot_voor = sum(g["nu"] for g in rijen), sum(g["voor"] for g in rijen)
-        for g in rijen:
-            a1, a0 = 100 * g["nu"] / tot_nu, 100 * g["voor"] / tot_voor
-            sv.append({"dim": s["naam"], "groep": g["groep"], "a1": a1, "a0": a0, "d": a1 - a0})
-    sv.sort(key=lambda q: -abs(q["d"]))
+    def groei(n1: int, ns: list[int]) -> float | None:
+        """Verandering van n1 tegen het gemiddelde van ns, in procenten."""
+        return 100 * (n1 / (sum(ns) / len(ns)) - 1) if sum(ns) else None
 
-    def groei(pc: dict) -> float:
-        nu = sum(pc[j]["n"] for j in P_NU if j in pc)
-        voor = sum(pc[j]["n"] for j in P_VOOR if j in pc)
-        return nu / max(1, voor) * 100 - 100
+    voor_o = [n_coh(j) for j in range(L - 3, L)]
+    voor_v = [pc_v[j]["n"] for j in range(L - 3, L)]
+    gem3 = sum(voor_o) / 3 if sum(voor_o) >= MIN_N else None
+    d_o = groei(n_nieuw, voor_o) if gem3 is not None else None
+    d_v = groei(pc_v[L]["n"], voor_v) if sum(voor_v) >= MIN_N else None
 
     pcx = [
         None if (p is None or p in ONBEKENDE_POSTCODES or p < 1000) else p
@@ -399,19 +376,21 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
         )
         volume_kop = f"{pct(None if e is None else 100 * e)} van de masterstudenten deed de bachelor bij deze instelling"
     else:
-        volume_kop = f"Instroom per cohort: {n_coh(L)} in {L}"
+        volume_kop = f"Instroom in {L}"
 
     def teken(x: float) -> str:
         return "+" if x >= 0 else "−"
 
-    if sv and abs(sv[0]["d"]) >= 5:
-        s0 = sv[0]
+    if n_nieuw < MIN_N_REGEL:
+        samenstelling_kop = "Te weinig eerstejaars om de samenstelling betrouwbaar te vergelijken"
+    elif verschillen and abs(verschillen[0][0]) >= 10:
+        _, dim, g0 = verschillen[0]
         samenstelling_kop = (
-            f"Aandeel {s0['groep']} ({s0['dim'].lower()}) {'steeg' if s0['d'] > 0 else 'daalde'} "
-            f"van {pct(s0['a0'])} naar {pct(s0['a1'])}"
+            f"Aandeel {g0['groep']} ({dim.lower()}) is {pct(g0['o'])} in {S_LABEL}, "
+            f"tegen {pct(g0['v'])} bij {vgl_kort}"
         )
     else:
-        samenstelling_kop = "De samenstelling van de instroom is stabiel"
+        samenstelling_kop = f"De samenstelling van {S_LABEL} lijkt op die van {vgl_kort}"
 
     if top_p and top_p[0]["aandeel"] >= 50:
         herkomst_kop = f"{pct(top_p[0]['aandeel'])} woont in {top_p[0]['prov']}"
@@ -421,19 +400,43 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
         herkomst_kop = "Te weinig studenten per provincie"
 
     andere_vormen = [f"{v} {n}" for v, n in opl.vormen if v != opl.vorm]
+    herkomst_nieuw = []
+    if is_master and n_nieuw >= MIN_N:
+        o_h = onderdruk(tel(coh.filter(pl.col("jaar") == L), pl.col("herkomst")))
+        o_h = sorted(o_h, key=lambda t_: (lv + ["overig"]).index(t_[0]) if t_[0] in lv + ["overig"] else 99)
+        herkomst_nieuw = aandelen(o_h) if o_h else []
     pag_instroom = {
         "kop": (
-            f"{coh.filter(pl.col('jaar').is_in(P_NU)).height} eerstejaars in {min(P_NU)}–{L}: "
-            f"{teken(groei(pc_o))}{pct(abs(groei(pc_o)))} tegen de vijf jaar ervoor; bij {vgl_kort} "
-            f"{teken(groei(pc_v))}{pct(abs(groei(pc_v)))}"
+            f"Minder dan {MIN_N} eerstejaars in {L}"
+            if n_nieuw < MIN_N
+            else f"{nl(n_nieuw)} eerstejaars in {L}"
+            + (
+                f": {teken(d_o)}{pct(abs(d_o))} t.o.v. gemiddeld {nl(gem3)} in de drie jaar ervoor"
+                if d_o is not None
+                else ""
+            )
+            + (f"; bij {vgl_kort} {teken(d_v)}{pct(abs(d_v))}" if d_v is not None else "")
         ),
+        "nieuw": {
+            "jaar": L,
+            "n": n_nieuw if n_nieuw >= MIN_N else None,
+            "gem3": gem3,
+            "d": d_o,
+            "d_vgl": d_v,
+            "spark": [
+                {"jaar": j, "n": n_coh(j) if n_coh(j) >= MIN_N else None} for j in JAREN[-SPARK:]
+            ],
+            "herkomst": herkomst_nieuw,
+        },
         "volume": volume,
         "herkomst_lv": herk_lv,
         "master": is_master,
         "volume_kop": volume_kop,
-        "samenstelling": samenstelling,
-        "p_nu": f"{min(P_NU)}–{L}",
-        "p_voor": f"{min(P_VOOR)}–{max(P_VOOR)}",
+        "samenstelling": {
+            "label": S_LABEL,
+            "n": n_nieuw if n_nieuw >= MIN_N else None,
+            "dims": sam_dims,
+        },
         "samenstelling_kop": samenstelling_kop,
         "tegels": herk,
         "herkomst_kop": herkomst_kop,
@@ -451,7 +454,7 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
             )
         ),
         "noot_samenstelling": (
-            f"Aantal eerstejaars per groep in {min(P_NU)}–{L} tegen {min(P_VOOR)}–{max(P_VOOR)}. "
+            f"{S_LABEL[0].upper()}{S_LABEL[1:]} tegen {vgl_kort}; aandeel van de eerstejaars per groep. "
             f"Groepen onder {MIN_N} vallen onder overig."
         ),
         "noot_herkomst": (
@@ -527,21 +530,18 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
             "kop": (
                 "Uitval na 1 jaar nog niet waarneembaar"
                 if W_UIT is None
-                else f"{pct(W_UIT['o3'])} stopt in het eerste jaar; {pct(W_UIT['v3'])} bij {vgl_kort}"
+                else f"Cohort {W_UIT['jaar']}: {pct(W_UIT['o'])} stopt in het eerste jaar"
+                + (f"; {pct(W_UIT['v'])} bij {vgl_kort}" if W_UIT["v"] is not None else "")
             ),
-            "uitval": {
-                "opl": reeks("k_u", "n_u"),
-                "vgl": reeks("k_u", "n_u", pc_v),
-                "venster": venster_tekst(W_UIT),
-            },
+            "uitval": {**(nieuw_export(W_UIT) or {}), "leeg": W_UIT is None},
             "switch": {
-                "opl": reeks("k_s", "n_u"),
-                "vgl": reeks("k_s", "n_u", pc_v),
-                "venster": venster_tekst(W_SW),
+                **(nieuw_export(W_SW) or {}),
+                "leeg": W_SW is None,
                 "kop": (
                     "Switch nog niet waarneembaar"
                     if W_SW is None
-                    else f"{pct(W_SW['o3'])} switcht binnen 1 jaar naar een andere {laag}; {pct(W_SW['v3'])} bij {vgl_kort}"
+                    else f"{pct(W_SW['o'])} switcht binnen 1 jaar naar een andere {laag} (cohort {W_SW['jaar']})"
+                    + (f"; {pct(W_SW['v'])} bij {vgl_kort}" if W_SW["v"] is not None else "")
                 ),
             },
             "route": route,
@@ -555,7 +555,7 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
             ),
             "noot_uitval": (
                 "Uitval = niet ingeschreven bij de instelling op 1 oktober van jaar 2 en geen diploma (vaste horizon). "
-                f"Stippellijn: {vgl_lang}."
+                f"Vergelijking: {vgl_lang}. Sparkline: laatste {SPARK} waarneembare cohorten, zonder as."
             ),
             "noot_switch": (
                 "Switch = op 1 oktober van jaar 2 ingeschreven bij een andere opleiding van hetzelfde niveau, niet meer bij deze. "
@@ -576,12 +576,27 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
 
     # ---- studiesucces -----------------------------------------------------------------------------------------------
     st_c = sorted(set(coh.filter(pl.col("obsh"))["jaar"].to_list()))[-10:]
-    status = []
-    for j in st_c:
-        x = coh.filter(pl.col("jaar") == j, pl.col("obsh"))
-        cnt = tel(x, pl.col("sth"), STATUSSEN)
+
+    def status_van(d: pl.DataFrame, j: int) -> tuple[int, list[dict]]:
+        """Totaal n en de verdeling (onderdrukt) van de status op nominaal + 1 voor een cohort."""
+        cnt = tel(d.filter(pl.col("jaar") == j, pl.col("obsh")), pl.col("sth"), STATUSSEN)
         o = onderdruk(cnt)
-        status.append({"jaar": j, "n": sum(n for _, n in cnt), "delen": aandelen(o) if o else []})
+        return sum(n for _, n in cnt), aandelen(o) if o else []
+
+    # nieuwste cohort met minstens MIN_N waarneembare studenten, opleiding en vergelijking naast elkaar
+    st_ok = [j for j in st_c if status_van(coh, j)[0] >= MIN_N]
+    status_nieuw = None
+    if st_ok:
+        jn = st_ok[-1]
+        n_so, d_so = status_van(coh, jn)
+        n_sv, d_sv = status_van(vgl, jn)
+        status_nieuw = {
+            "jaar": jn,
+            "n": n_so,
+            "delen": d_so,
+            "nv": n_sv if n_sv >= MIN_N else None,
+            "vdelen": d_sv if n_sv >= MIN_N else [],
+        }
     pool_j = st_c[-POOL:]
     st_pool = coh.filter(pl.col("obsh"), pl.col("jaar").is_in(pool_j))
     st_vgl = vgl.filter(pl.col("obsh"), pl.col("jaar").is_in(pool_j))
@@ -589,10 +604,11 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
     def aand(d: pl.DataFrame, s: str):
         return 100 * (d["sth"] == s).mean() if d.height else None
 
-    rend_trend = [
-        {"k": k, "opl": reeks(f"k_r{k}", f"n_r{k}"), "vgl": reeks(f"k_r{k}", f"n_r{k}", pc_v)}
-        for k in rend_k
-    ]
+    # rendement per venster (k jaar): nieuwste waarneembare cohort per k, met sparkline
+    rend_nieuw = []
+    for k in rend_k:
+        w = nieuwste(pc_o, pc_v, f"k_r{k}", f"n_r{k}")
+        rend_nieuw.append({"k": k, **(nieuw_export(w) or {}), "leeg": w is None})
     duur_c = list(range(L - nom - 2 - 4, L - nom - 2 + 1))
     duur_df = (
         coh.filter(pl.col("jaar").is_in(duur_c), pl.col("dj_eigen").is_not_null())
@@ -647,23 +663,31 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
         }
         for s in rows
     ]
+    dip_o = next((q["aandeel"] for q in (status_nieuw or {}).get("delen", []) if q["groep"] == "Diploma eigen opleiding"), None)
+    dip_v = next((q["aandeel"] for q in (status_nieuw or {}).get("vdelen", []) if q["groep"] == "Diploma eigen opleiding"), None)
     pag_succes = {
         "kop": (
             "Studiesucces nog niet waarneembaar"
-            if not st_pool.height
-            else f"{horizon} jaar na instroom heeft {pct(aand(st_pool, 'Diploma eigen opleiding'))} een diploma van deze opleiding; "
-            f"{pct(aand(st_vgl, 'Diploma eigen opleiding'))} bij {vgl_kort}"
+            if status_nieuw is None
+            else f"Cohort {status_nieuw['jaar']}, {horizon} jaar na instroom: "
+            + (
+                f"{pct(dip_o)} heeft een diploma van deze opleiding"
+                if dip_o is not None
+                else "waar staan de studenten?"
+            )
+            + (f"; {pct(dip_v)} bij {vgl_kort}" if dip_v is not None else "")
         ),
         "horizon": horizon,
         "statussen": list(STATUSSEN),
-        "status": status,
+        "status_nieuw": status_nieuw,
         "pool": pool,
         "pool_venster": f"{min(pool_j)}–{max(st_c)}" if st_c else "",
-        "rend": rend_trend,
+        "rend": rend_nieuw,
         "rend_kop": (
             "Rendement nog niet waarneembaar"
             if W_REND is None
-            else f"{rend_label}: {pct(W_REND['o3'])} in cohorten {W_REND['van']}–{W_REND['tot']}; {pct(W_REND['v3'])} bij {vgl_kort}"
+            else f"{rend_label}: {pct(W_REND['o'])} in cohort {W_REND['jaar']}"
+            + (f"; {pct(W_REND['v'])} bij {vgl_kort}" if W_REND["v"] is not None else "")
         ),
         "duur": duur_t,
         "duur_kop": (
@@ -675,12 +699,12 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
         "nominaal": nom,
         "door": door,
         "noot_status": (
-            f"Situatie {horizon} jaar na instroom (nominaal + 1), per cohort. Elke student telt één keer, in deze volgorde: "
+            f"Situatie {horizon} jaar na instroom (nominaal + 1) voor het nieuwste cohort met minstens {MIN_N} waarneembare studenten. Elke student telt één keer, in deze volgorde: "
             "diploma eigen opleiding, diploma elders op hetzelfde niveau, nog bezig, switch (zelfde niveau), ander niveau, uitval. "
             f"Cellen onder {MIN_N} vallen onder overig."
         ),
         "noot_rend": (
-            f"Diploma van de instelling op hetzelfde niveau binnen k jaar, alle eerstejaars; een cohort telt als instroomjaar + k niet na {L} ligt."
+            f"Diploma van de instelling op hetzelfde niveau binnen k jaar, alle eerstejaars; een cohort telt als instroomjaar + k niet na {L} ligt. Per k het nieuwste waarneembare cohort; sparkline: laatste {SPARK} cohorten."
         ),
         "noot_duur": (
             f"Van de afgestudeerden in de eigen opleiding uit cohorten {min(duur_c)}–{max(duur_c)} ({n_tekst(duur_df.height)}): "
@@ -793,6 +817,8 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
                     "zeker": v["zeker"] if v else False,
                     "na": None if contrast_verborgen else a.height,
                     "nb": None if contrast_verborgen else b.height,
+                    "pa": 100 * a["uit"].sum() / a.height if v else None,
+                    "pb": 100 * b["uit"].sum() / b.height if v else None,
                 },
             }
         )
@@ -831,54 +857,59 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
         if is_master
         else "De uitval na 1 jaar"
     )
+    rend_zin = f"Het aandeel met een diploma binnen {rend_kpi} jaar"
+    G = GEWICHT
     regels = [
-        regel("uitval_vgl", 1.0, lambda: vergelijk_regel(W_UIT, 5, "Uitval", uitval_zin, vgl_kort)),
+        regel("uitval_nieuw", G["uitval_nieuw"], lambda: nieuw_regel(W_UIT, 5, "Uitval", uitval_zin, vgl_kort)),
+        regel("uitval_vgl", G["uitval_vgl"], lambda: vergelijk_regel(W_UIT, 5, "Uitval", uitval_zin, vgl_kort)),
         regel(
             "uitval_trend",
-            1.2,
+            G["uitval_trend"],
             lambda: trend_regel(pool_trend(pc_o, u_k, u_n), 5, "Uitval", uitval_zin),
         ),
-        regel(
-            "rend_vgl",
-            1.0,
-            lambda: vergelijk_regel(
-                W_REND,
-                5,
-                "Rendement",
-                f"Het aandeel met een diploma binnen {rend_kpi} jaar",
-                vgl_kort,
-            ),
-        ),
+        regel("rend_nieuw", G["rend_nieuw"], lambda: nieuw_regel(W_REND, 5, "Rendement", rend_zin, vgl_kort)),
+        regel("rend_vgl", G["rend_vgl"], lambda: vergelijk_regel(W_REND, 5, "Rendement", rend_zin, vgl_kort)),
         regel(
             "rend_trend",
-            0.9,
-            lambda: trend_regel(
-                pool_trend(pc_o, r_k, r_n),
-                5,
-                "Rendement",
-                f"Het aandeel met een diploma binnen {rend_kpi} jaar",
-            ),
+            G["rend_trend"],
+            lambda: trend_regel(pool_trend(pc_o, r_k, r_n), 5, "Rendement", rend_zin),
+        ),
+        regel(
+            "switch_nieuw",
+            G["switch_nieuw"],
+            lambda: None
+            if is_master
+            else nieuw_regel(W_SW, 3, "Switch", "De switch binnen 1 jaar", vgl_kort),
         ),
         regel(
             "switch_vgl",
-            0.7,
-            lambda: (
-                None
-                if is_master
-                else vergelijk_regel(W_SW, 3, "Switch", "De switch binnen 1 jaar", vgl_kort)
-            ),
+            G["switch_vgl"],
+            lambda: None
+            if is_master
+            else vergelijk_regel(W_SW, 3, "Switch", "De switch binnen 1 jaar", vgl_kort),
         ),
-        regel("instroom", 0.8, lambda: instroom_regel(n_coh, L)),
-        regel("groep_kloof", 1.0, lambda: groepkloof_regel(groot, POOL_G5)),
+        regel("instroom", G["instroom"], lambda: instroom_regel(n_coh, L)),
+        regel("groep_kloof", G["groep_kloof"], lambda: groepkloof_regel(groot, POOL_G5)),
     ]
     uitkomsten = [x for x in regels if x is not None]
     uitkomsten.sort(key=lambda x: -x["score"])  # stabiel: gelijke scores houden hun volgorde
     gevuurd = [x["id"] for x in uitkomsten]
+    # per indicator een afwijkingsregel (nieuwste of gepoold): de hoogste scoort, de rest valt weg
+    gezien: set[str] = set()
+    uniek = []
+    for x in uitkomsten:
+        ind = INDICATOR.get(x["id"])
+        if ind is not None:
+            if ind in gezien:
+                continue
+            gezien.add(ind)
+        uniek.append(x)
+    uitkomsten = uniek
     context = [
         c
         for c in (
-            context_regel(W_UIT, uitval_label, vgl_kort) if "uitval_vgl" not in gevuurd else None,
-            context_regel(W_REND, rend_label, vgl_kort) if "rend_vgl" not in gevuurd else None,
+            context_regel(W_UIT, uitval_label, vgl_kort) if "uitval" not in gezien else None,
+            context_regel(W_REND, rend_label, vgl_kort) if "rend" not in gezien else None,
         )
         if c is not None
     ]
@@ -891,28 +922,32 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
     print("regels: " + ", ".join(f"{x['id']} ({x['score']:.2f})" for x in uitkomsten))
 
     # ---- bijlage: kengetallen per cohort -----------------------------------------------------------------------
-    tab_j = JAREN[-10:]
+    tab_j = JAREN[-6:]
+    spec = {"uitval": (u_k, u_n), "switch": None if is_master else ("k_s", "n_u")}
+    for i_, k_ in enumerate(rend_k[:3]):
+        spec[f"r{i_ + 1}"] = (f"k_r{k_}", f"n_r{k_}")
+    spec["rh"] = ("k_rh", "n_rh") if herinschr else None
 
     def tab(pc: dict) -> list[dict]:
-        uit = []
-        for j in tab_j:
-            x = pc[j]
-            n = x["n"]
-            uit.append(
-                {
-                    "jaar": j,
-                    "n": None if n < MIN_N else n,
-                    "uitval": p100(x[u_k], x[u_n]),
-                    "switch": None if is_master else p100(x["k_s"], x["n_u"]),
-                    "r1": p100(x[f"k_r{rend_k[0]}"], x[f"n_r{rend_k[0]}"]),
-                    "r2": p100(x[f"k_r{rend_k[1]}"], x[f"n_r{rend_k[1]}"]),
-                    "r3": p100(x[f"k_r{rend_k[2]}"], x[f"n_r{rend_k[2]}"])
-                    if len(rend_k) > 2
-                    else None,
-                    "rh": p100(x["k_rh"], x["n_rh"]) if herinschr else None,
-                }
-            )
-        return uit
+        return [
+            {
+                "jaar": j,
+                "n": None if pc[j]["n"] < MIN_N else pc[j]["n"],
+                **{c: p100(pc[j][kn[0]], pc[j][kn[1]]) if kn else None for c, kn in spec.items()},
+            }
+            for j in tab_j
+        ]
+
+    def gemiddeld(pc: dict) -> dict:
+        """De vergelijkingsgroep als een regel: alle tabel-cohorten samen (n: gemiddeld per cohort)."""
+        n_gem = sum(pc[j]["n"] for j in tab_j) / len(tab_j)
+        return {
+            "n": round(n_gem) if n_gem >= MIN_N else None,
+            **{
+                c: p100(som(pc, tab_j, kn[0]), som(pc, tab_j, kn[1])) if kn else None
+                for c, kn in spec.items()
+            },
+        }
 
     kolommen = [
         {"k": "n", "t": "Eerstejaars", "e": "n"},
@@ -931,61 +966,38 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
 
     pag_bijlage = {
         "opl": tab(pc_o),
-        "vgl": tab(pc_v),
+        "vgl_gem": gemiddeld(pc_v),
         "kolommen": kolommen,
         "regels": [
-            {
-                "id": "uitval_vgl",
-                "r": "Uitval wijkt af",
-                "d": f"{uitval_label}, laatste 3 cohorten samen, tegen {vgl_kort}",
-                "drempel": "5 pp",
-                "gewicht": "1,0",
-            },
-            {
-                "id": "uitval_trend",
-                "r": "Uitval verandert",
-                "d": "laatste 3 cohorten samen tegen de 3 daarvoor",
-                "drempel": "5 pp",
-                "gewicht": "1,2",
-            },
-            {
-                "id": "rend_vgl",
-                "r": "Rendement wijkt af",
-                "d": f"{rend_label}, laatste 3 cohorten, tegen {vgl_kort}",
-                "drempel": "5 pp",
-                "gewicht": "1,0",
-            },
-            {
-                "id": "rend_trend",
-                "r": "Rendement verandert",
-                "d": "laatste 3 cohorten tegen de 3 daarvoor",
-                "drempel": "5 pp",
-                "gewicht": "0,9",
-            },
-            {
-                "id": "switch_vgl",
-                "r": "Switch wijkt af",
-                "d": f"switch binnen 1 jaar (zelfde niveau) tegen {vgl_kort}",
-                "drempel": "3 pp",
-                "gewicht": "0,7",
-            },
-            {
-                "id": "instroom",
-                "r": "Instroom verandert",
-                "d": "laatste cohort tegen het gemiddelde van de 3 daarvoor",
-                "drempel": "20%",
-                "gewicht": "0,8",
-            },
-            {
-                "id": "groep_kloof",
-                "r": "Verschil tussen groepen",
-                "d": "grootste vaste vergelijking op de groepenpagina",
-                "drempel": "10 pp",
-                "gewicht": "1,0",
-            },
+            {"id": "uitval_nieuw", "r": "Uitval nieuwste cohort wijkt af",
+             "d": f"{uitval_label}, nieuwste waarneembare cohort (minstens {MIN_N_REGEL} studenten), tegen {vgl_kort}",
+             "drempel": "5 pp"},
+            {"id": "uitval_vgl", "r": "Uitval wijkt af",
+             "d": f"{uitval_label}, laatste 3 cohorten samen, tegen {vgl_kort}", "drempel": "5 pp"},
+            {"id": "rend_nieuw", "r": "Rendement nieuwste cohort wijkt af",
+             "d": f"{rend_label}, nieuwste waarneembare cohort (minstens {MIN_N_REGEL} studenten), tegen {vgl_kort}",
+             "drempel": "5 pp"},
+            {"id": "rend_vgl", "r": "Rendement wijkt af",
+             "d": f"{rend_label}, laatste 3 cohorten, tegen {vgl_kort}", "drempel": "5 pp"},
+            {"id": "switch_nieuw", "r": "Switch nieuwste cohort wijkt af",
+             "d": f"switch binnen 1 jaar, nieuwste waarneembare cohort (minstens {MIN_N_REGEL} studenten), tegen {vgl_kort}",
+             "drempel": "3 pp"},
+            {"id": "switch_vgl", "r": "Switch wijkt af",
+             "d": f"switch binnen 1 jaar (zelfde niveau), laatste 3 cohorten, tegen {vgl_kort}", "drempel": "3 pp"},
+            {"id": "instroom", "r": "Instroom verandert",
+             "d": "laatste cohort tegen het gemiddelde van de 3 daarvoor", "drempel": "20%"},
+            {"id": "groep_kloof", "r": "Verschil tussen groepen",
+             "d": "grootste vaste vergelijking op de groepenpagina", "drempel": "10 pp"},
+            {"id": "uitval_trend", "r": "Uitval verandert",
+             "d": "laatste 3 cohorten samen tegen de 3 daarvoor", "drempel": "5 pp"},
+            {"id": "rend_trend", "r": "Rendement verandert",
+             "d": "laatste 3 cohorten tegen de 3 daarvoor", "drempel": "5 pp"},
         ],
         "gevuurd": gevuurd,
     }
+
+    for r_ in pag_bijlage["regels"]:
+        r_["gewicht"] = f"{GEWICHT[r_['id']]:.1f}".replace(".", ",")
 
     # ---- export ---------------------------------------------------------------------------------------------------
     definities = [
@@ -1064,8 +1076,6 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
         "lead": lead,
         "opvallend": opvallend,
         "kerncijfers": kerncijfers,
-        "trend": trend,
-        "trend_kop": trend_kop,
         "instroom": pag_instroom,
         "eerste": pag_eerste,
         "succes": pag_succes,
@@ -1166,17 +1176,28 @@ def bouw_doorstroom(inst: Instelling, opl: Opleiding, coh: pl.DataFrame, vgl: pl
         rest = o["direct"] - sum(n for _, n in top)
     if 0 < rest < MIN_N:  # geen zichtbare master meer om erbij te voegen: de rest zelf is een kleine cel
         rest = None
+    # een percentage met een kleine teller laat het aantal k terugrekenen: dan tonen we het
+    # percentage niet, alleen dat het er minder dan MIN_N zijn
+    direct_ok = o["direct"] >= MIN_N
+    ooit_ok = o["ooit"] >= MIN_N
+    vgl_ok = v["n"] >= MIN_N and v["direct"] >= MIN_N
+    kop = (
+        f"{pct(100 * o['direct'] / o['n'])} van de gediplomeerden begint binnen 1 jaar aan een master bij de instelling"
+        if direct_ok
+        else f"Minder dan {MIN_N} van de gediplomeerden begint binnen 1 jaar aan een master bij de instelling"
+    )
     return {
-        "kop": f"{pct(100 * o['direct'] / o['n'])} van de gediplomeerden begint binnen 1 jaar aan een master bij de instelling",
-        "direct": 100 * o["direct"] / o["n"],
-        "ooit": 100 * o["ooit"] / o["n"],
+        "kop": kop,
+        "direct": 100 * o["direct"] / o["n"] if direct_ok else None,
+        "ooit": 100 * o["ooit"] / o["n"] if ooit_ok else None,
         "n": o["n"],
-        "vgl": 100 * v["direct"] / v["n"] if v["n"] >= MIN_N else None,
+        "vgl": 100 * v["direct"] / v["n"] if vgl_ok else None,
         "lijst": [{"naam": zonder_prefix(nm), "n": n} for nm, n in top],
         "rest": rest,
         "noot": (
             f"Eerstejaars van deze opleiding met het bachelordiploma (alle cohorten, n = {nl(o['n'])}). "
             "Direct = masterinschrijving bij de instelling uiterlijk het studiejaar na het diploma; "
-            f"ooit: {pct(100 * o['ooit'] / o['n'])}. Masters onder {MIN_N} vallen onder andere."
+            + (f"ooit: {pct(100 * o['ooit'] / o['n'])}. " if ooit_ok else "")
+            + f"Masters onder {MIN_N} vallen onder andere."
         ),
     }

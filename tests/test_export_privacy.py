@@ -11,7 +11,7 @@ from svo.cohort import MIN_N, kies_opleiding, lees_instelling
 from svo.export import naar_json
 from tests.synthetisch import AD, HBO_BA, WO_MA, Opl, schrijf_1cho, standaard_opleidingen
 
-N_SLEUTELS = {"n", "n3", "nv3", "na", "nb", "n_uitv"}
+N_SLEUTELS = {"n", "n3", "nv", "nv3", "na", "nb", "n_uitv"}
 # bewust zichtbaar in het template: cohortgrootte (instroom, staafjes) en totalen in noten
 TOEGESTAAN = ("kerncijfers[0].spark", "kerncijfers[0].waarde")
 

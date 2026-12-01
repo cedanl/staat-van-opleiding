@@ -15,6 +15,26 @@ from .opmaak import is_na, nl, pct, pp
 
 MIN_N_REGEL = 30  # een regel kijkt alleen naar groepen met minstens zoveel studenten
 POOL = 3  # gepoold venster: de laatste 3 waarneembare cohorten
+SPARK = 6  # aantal cohorten in een sparkline (zonder n per punt)
+# Gewichten van de regels. Afwijking nu (nieuwste cohort, dan gepoold) tegen de vergelijkingsgroep
+# weegt zwaarder dan een trend.
+GEWICHT = {
+    "uitval_nieuw": 1.5,
+    "uitval_vgl": 1.2,
+    "rend_nieuw": 1.4,
+    "rend_vgl": 1.1,
+    "switch_nieuw": 0.9,
+    "switch_vgl": 0.7,
+    "groep_kloof": 1.0,
+    "instroom": 0.9,
+    "uitval_trend": 0.6,
+    "rend_trend": 0.5,
+}
+# van elke indicator komt maar een afwijkingsregel (nieuwste of gepoold) in "wat valt op"
+INDICATOR = {
+    "uitval_nieuw": "uitval", "uitval_vgl": "uitval", "rend_nieuw": "rend", "rend_vgl": "rend",
+    "switch_nieuw": "switch", "switch_vgl": "switch",
+}  # fmt: skip
 
 
 # ---- statistiek -------------------------------------------------------------------------------------------------
@@ -117,6 +137,60 @@ def venster(pc_o: dict, pc_v: dict, kkol: str, nkol: str) -> dict | None:
     }
 
 
+def nieuwste(pc_o: dict, pc_v: dict, kkol: str, nkol: str) -> dict | None:
+    """Het nieuwste waarneembare cohort tegen de vergelijkingsgroep, plus sparkline en context.
+
+    Bouwt op `venster` (gepoold) en voegt toe: het cohortpercentage van de vergelijkingsgroep (`v`, `nv`),
+    het gepoolde gemiddelde van de POOL cohorten ervoor (`voor`) en een sparkline van de laatste
+    SPARK cohorten (alleen percentages; punten onder MIN_N zijn None en dragen geen n).
+    `k` en `kv` (tellers) zijn voor de regels; ze horen niet in de export.
+    """
+    w = venster(pc_o, pc_v, kkol, nkol)
+    if w is None:
+        return None
+    j = w["jaar"]
+    pv = pc_v.get(j, {})
+    nv = pv.get(nkol)
+    kv = pv.get(kkol)
+    ervoor = list(range(j - POOL, j))
+    w.update(
+        k=pc_o[j][kkol],
+        kv=kv,
+        v=p100(kv, nv) if not is_na(nv) else None,
+        nv=nv,
+        voor=p100(som(pc_o, ervoor, kkol), som(pc_o, ervoor, nkol)),
+        spark=[
+            {"jaar": y, "v": p100(pc_o[y][kkol], pc_o[y][nkol]) if y in pc_o else None}
+            for y in range(j - SPARK + 1, j + 1)
+        ],
+    )
+    return w
+
+
+def nieuw_export(w: dict | None) -> dict | None:
+    """De velden van `nieuwste` die in het model en de export mogen: geen tellers, geen n onder MIN_N."""
+    if w is None:
+        return None
+
+    def n_of_none(n):
+        return None if is_na(n) or n < MIN_N else n
+
+    return {
+        "jaar": w["jaar"],
+        "n": w["n"],
+        "o": w["o"],
+        "v": w["v"],
+        "nv": n_of_none(w["nv"]),
+        "voor": w["voor"],
+        "spark": w["spark"],
+        "o3": w["o3"],
+        "n3": w["n3"],
+        "v3": w["v3"],
+        "nv3": n_of_none(w["nv3"]),
+        "venster": f"{w['van']}–{w['tot']}",
+    }
+
+
 def venster_tekst(w: dict | None) -> str:
     if w is None:
         return ""
@@ -161,6 +235,25 @@ def vergelijk_regel(w, drempel: float, wat_kort: str, wat: str, vgl_kort: str) -
             f"Cohorten {w['van']}–{w['tot']}: {pct(w['o3'])} (n = {nl(w['n3'])}) tegen "
             f"{pct(w['v3'])} bij {vgl_kort} (n = {nl(w['nv3'])}). Verschil {nl(abs(v['d']))} "
             f"procentpunt, 95%-BI {nl(v['lo'])} tot {nl(v['hi'])}."
+        ),
+    }
+
+
+def nieuw_regel(w, drempel: float, wat_kort: str, wat: str, vgl_kort: str) -> dict | None:
+    """Wijkt het nieuwste cohort af van de vergelijkingsgroep? Alleen bij n >= MIN_N_REGEL aan beide kanten."""
+    if w is None or is_na(w["nv"]) or w["n"] < MIN_N_REGEL or w["nv"] < MIN_N_REGEL:
+        return None
+    v = verschil(w["k"], w["n"], w["kv"], w["nv"])
+    if abs(v["d"]) < drempel or not v["zeker"]:
+        return None
+    hoger = v["d"] > 0
+    return {
+        "ratio": abs(v["d"]) / drempel,
+        "kort": f"{wat_kort} {w['jaar']} {'hoger' if hoger else 'lager'} dan {vgl_kort}",
+        "kop": f"{wat} ligt in cohort {w['jaar']} {pp(v['d'])} {'hoger' if hoger else 'lager'} dan bij {vgl_kort}.",
+        "tekst": (
+            f"Cohort {w['jaar']}: {pct(w['o'])} (n = {nl(w['n'])}) tegen {pct(w['v'])} bij {vgl_kort} "
+            f"(n = {nl(w['nv'])}). Verschil {nl(abs(v['d']))} procentpunt, 95%-BI {nl(v['lo'])} tot {nl(v['hi'])}."
         ),
     }
 

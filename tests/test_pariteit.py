@@ -1,4 +1,4 @@
-"""Pariteit met bereken.R: de Python-uitvoer moet gelijk zijn aan de vastgelegde R-uitvoer.
+"""Pariteit met de goldens: de Python-uitvoer moet gelijk zijn aan de vastgelegde uitvoer (tests/golden).
 
 Vergeleken wordt de geparste JSON: zelfde sleutels, zelfde volgorde in lijsten, teksten exact gelijk,
 getallen gelijk tot 1e-6. Alleen `meta.assets` (machineafhankelijk pad) wordt genegeerd.
