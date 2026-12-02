@@ -85,6 +85,8 @@ class Renderer:
                 prefer_css_page_size=True,
                 print_background=True,
                 display_header_footer=False,
+                tagged=True,  # getagde PDF (leesvolgorde en structuur voor schermlezers)
+                outline=True,  # bladwijzers uit de koppen
             )
         finally:
             page.close()
