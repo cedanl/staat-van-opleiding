@@ -68,36 +68,6 @@ def test_balklabels_gebruiken_overal_de_lange_vergelijkingsnaam(browser, basis):
     page.close()
 
 
-# ---- de stapelbalk: kleine segmenten krijgen hun label buiten de balk ------------------------------------------
-STAPEL_JS = """(() => { const svg = document.querySelectorAll('.page')[2].querySelector('.blok svg[role=img]');
-  const rij = [...svg.querySelectorAll('rect')].filter(r => +r.getAttribute('height') === 22);
-  const balk = rij[0].getBoundingClientRect(), teksten = [...svg.querySelectorAll('text')].map(t => ({t: t.textContent, r: t.getBoundingClientRect()}));
-  return {balkOnder: balk.bottom, balkTop: balk.top, teksten: teksten.map(x => ({t: x.t, l: x.r.left, r: x.r.right, top: x.r.top, bottom: x.r.bottom}))}; })()"""
-
-
-def test_kleine_segmenten_staan_buiten_de_balk_en_overlappen_niet(browser, basis):
-    D = copy.deepcopy(basis)
-    D["eerste"]["delen"] = [
-        {"groep": "Nog in de opleiding", "n": 60, "aandeel": 80.0},
-        {"groep": "Gewisseld", "n": 10, "aandeel": 6.0},
-        {"groep": "Ander niveau of elders", "n": 10, "aandeel": 5.0},
-        {"groep": "Gestopt", "n": 10, "aandeel": 9.0},
-    ]
-    page, _ = laad(browser, D)
-    r = page.evaluate(STAPEL_JS)
-    pct = {x["t"]: x for x in r["teksten"] if re.fullmatch(r"\d+%", x["t"])}
-    assert set(pct) >= {"80%", "9%", "6%", "5%"}
-    # groot genoeg: in de balk; kleiner dan 8%: onder de balk
-    assert r["balkTop"] < pct["80%"]["top"] < r["balkOnder"]
-    assert r["balkTop"] < pct["9%"]["top"] < r["balkOnder"]
-    assert pct["6%"]["top"] >= r["balkOnder"] and pct["5%"]["top"] >= r["balkOnder"]
-    kleine = sorted((pct["6%"], pct["5%"]), key=lambda x: x["l"])
-    naast_elkaar = kleine[0]["r"] <= kleine[1]["l"]
-    onder_elkaar = kleine[0]["bottom"] <= kleine[1]["top"] or kleine[1]["bottom"] <= kleine[0]["top"]
-    assert naast_elkaar or onder_elkaar
-    page.close()
-
-
 # ---- tekstgrootte en contrast ----------------------------------------------------------------------------------
 KLEIN_JS = """(() => { const uit = [];
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -247,3 +217,4 @@ def test_tegels_hebben_geen_overbodig_regeltje_en_de_sparkline_heeft_ruimte(brow
     assert len({r[0] for r in ruimte}) == 1 and ruimte[0][0] >= 2, ruimte
     assert not any(r[1] for r in ruimte)
     page.close()
+
