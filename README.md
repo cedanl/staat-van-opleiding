@@ -54,15 +54,26 @@ uv run svo maak --invoer 1cho.csv --opleiding "M Marketing" --logo logo.svg   # 
 uv run svo maak --invoer 1cho.csv --opleiding "M Marketing" --voorbeeld   # ook een kopie in voorbeelden/ (of --voorbeeld MAP)
 ```
 
-Het 1CHO-bestand wordt een keer gelezen en een browser maakt alle PDF's. Een demobestand staat in
-[staat-van-onderwijsinstelling](https://github.com/cedanl/staat-van-onderwijsinstelling)
-(`data/EV299XX24_DEMO_enriched.csv`).
+Het 1CHO-bestand wordt een keer gelezen en een browser maakt alle PDF's.
+
+### Demodata
+
+```bash
+uv run svo demodata --uit data/demo/   # DEMO_wo_99DU_1cho.csv en DEMO_hbo_99DH_1cho.csv
+```
+
+Maakt twee verzonnen 1CHO-bestanden: een universiteit (wo-bachelors en -masters) en een hogeschool
+(hbo-bachelors, ook deeltijd, Ad's en hbo-masters). Deterministisch (vaste seed), gekalibreerd op landelijke
+cijfers; bronnen en doelwaarden in [`docs/demodata.md`](docs/demodata.md). De bestanden zijn ~50 MB elk en staan
+daarom niet in git: maak ze wanneer je ze nodig hebt. De goldens in `tests/` gebruiken nog het oude demobestand
+uit [staat-van-onderwijsinstelling](https://github.com/cedanl/staat-van-onderwijsinstelling)
+(`data/EV299XX24_DEMO_enriched.csv`, via `SVO_DEMO`).
 
 Overige commando's:
 
 ```bash
 uv run svo bereken --invoer 1cho.csv --opleiding "M Marketing"   # alleen het datamodel: uit/<slug>.json en uit/data.js
-uv run svo preview uit/factsheet_m-marketing.pdf <map-voor-png>  # PNG per pagina, voor een visuele controle
+uv run svo preview uit/factsheet_m-economie.pdf <map-voor-png>  # PNG per pagina, voor een visuele controle
 uv run svo ververs-studielast                                    # DUO-studielasttabel opnieuw ophalen (zie Studielast)
 uv run pytest                                                    # SVO_DEMO = pad naar het demobestand
 uv run ruff check
@@ -127,7 +138,14 @@ ontbreken in de vergelijking. Zie `tests/test_tussen_factsheets.py`.
 
 ## Voorbeelden
 
-`voorbeelden/` bevat één PDF per testopleiding, gemaakt met **demodata** (de cijfers zijn niet echt).
+`voorbeelden/` bevat vier factsheets uit de demodata (de cijfers zijn niet echt), één per niveau:
+B Informatica en M Economie (Demo-universiteit), B HBO-ICT en Ad Ondernemen (Hogeschool Demo). Opnieuw maken:
+
+```bash
+uv run svo demodata
+uv run svo maak --invoer data/demo/DEMO_wo_99DU_1cho.csv --opleiding "B Informatica" --opleiding "M Economie" --voorbeeld
+uv run svo maak --invoer data/demo/DEMO_hbo_99DH_1cho.csv --opleiding "B HBO-ICT" --opleiding "Ad Ondernemen" --voorbeeld
+```
 
 ## Licentie
 
