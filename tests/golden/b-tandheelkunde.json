@@ -794,7 +794,7 @@
       "noot": "Eerstejaars van deze opleiding met het bachelordiploma (alle cohorten, n = 201). Direct = masterinschrijving bij de instelling uiterlijk het studiejaar na het diploma; ooit: 50%. Masters onder 10 vallen onder andere."
     },
     "noot_status": "Nominaal + 1 = 4 jaar na instroom, nieuwste cohort met minstens 10 waarneembare studenten. Elke student telt één keer; groepen onder 10 staan samen met een verwante groep.",
-    "noot_rend": "Diploma van de instelling op hetzelfde niveau binnen 3, 4 of 5 jaar, alle eerstejaars. Per venster het nieuwste cohort dat al waarneembaar is, daarom verschilt het cohortjaar.",
+    "noot_rend": "Diploma van de instelling op hetzelfde niveau binnen 3, 4 of 5 jaar, alle eerstejaars. Per venster het nieuwste cohort dat al waarneembaar is, daarom verschilt het cohortjaar. Pagina 1 toont het diploma binnen 4 jaar van herinschrijvers (wie na 1 jaar nog in de opleiding zit): een andere groep.",
     "noot_duur": "Van de afgestudeerden in de eigen opleiding uit cohorten 2014–2018 (n = 64): studiejaren tot het diploma. Nominale duur: 180 EC = 3 jaar (DUO, Overzicht Erkenningen ho)."
   },
   "groepen": {

@@ -218,3 +218,11 @@ def test_tegels_hebben_geen_overbodig_regeltje_en_de_sparkline_heeft_ruimte(brow
     assert not any(r[1] for r in ruimte)
     page.close()
 
+
+def test_herkomstkop_gaat_over_hetzelfde_cohort_als_het_beeld(master):
+    ib = master["instroom"]
+    jaar = ib["nieuw"]["jaar"]
+    assert f"in {jaar}" in ib["volume_kop"]
+    inst = next((q for q in ib["nieuw"]["herkomst"] if q["groep"] == "bachelor van deze instelling"), None)
+    if inst is not None:  # staat de groep in het beeld, dan zegt de kop hetzelfde percentage
+        assert ib["volume_kop"].startswith(f"{round(inst['aandeel'])}%")

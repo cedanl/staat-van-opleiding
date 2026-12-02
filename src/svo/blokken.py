@@ -489,7 +489,7 @@ def bouw_factsheet(
     top_p = sorted((h for h in herk if h["zichtbaar"]), key=lambda h: -h["n"])
 
     if is_master:
-        xnu = coh.filter(pl.col("jaar").is_in(P_NU))["herkomst"].to_list()
+        xnu = coh.filter(pl.col("jaar") == L)["herkomst"].to_list()  # hetzelfde cohort als het beeld
         e = (
             sum(
                 1
@@ -501,7 +501,11 @@ def bouw_factsheet(
             if xnu
             else None
         )
-        volume_kop = f"{pct(None if e is None else 100 * e)} van de masterstudenten deed de bachelor bij deze instelling"
+        volume_kop = (
+            f"{pct(100 * e)} van de eerstejaars in {L} deed de bachelor bij deze instelling"
+            if e is not None and len(xnu) >= MIN_N
+            else f"Instroom in {L}"
+        )
     else:
         volume_kop = f"Instroom in {L}"
 
@@ -723,6 +727,11 @@ def bouw_factsheet(
         "noot_rend": (
             f"Diploma van de instelling op hetzelfde niveau binnen {', '.join(str(k) for k in rend_k[:-1])} of {rend_k[-1]} jaar, alle eerstejaars. "
             "Per venster het nieuwste cohort dat al waarneembaar is, daarom verschilt het cohortjaar."
+            + (
+                f" Pagina 1 toont het diploma binnen {rend_kpi} jaar van herinschrijvers (wie na 1 jaar nog in de opleiding zit): een andere groep."
+                if herinschr
+                else ""
+            )
         ),
         "noot_duur": (
             f"Van de afgestudeerden in de eigen opleiding uit cohorten {min(duur_c)}–{max(duur_c)} ({n_tekst(duur_df.height)}): "
