@@ -69,11 +69,12 @@ def _na1(**aantallen: int):
     return stand_na_1_jaar(pl.DataFrame(rijen), 2022)
 
 
-def test_stand_na_1_jaar_verbergt_ook_de_kleinste_zichtbare_groep():
-    # 5 gewisseld is verborgen: uit totaal en zichtbare groepen terug te rekenen, dus ook gestopt (20) naar overig
+def test_stand_na_1_jaar_voegt_een_kleine_groep_samen_met_een_verwante_groep():
+    # 5 gewisseld is te klein; niet naar "overig" (dat verstopte "nog in de opleiding") maar samen
+    # met de verwante groep: wie na 1 jaar nog studeert, hier of in een andere opleiding
     n, delen = _na1(Nog_bezig=50, Uitval=20, Switch=5)
     assert n == 75
-    assert [(q["groep"], q["n"]) for q in delen] == [("Nog in de opleiding", 50), ("overig", 25)]
+    assert [(q["groep"], q["n"]) for q in delen] == [("Studeert nog", 55), ("Gestopt", 20)]
     assert sum(q["aandeel"] for q in delen) == pytest.approx(100)
 
 
@@ -83,14 +84,25 @@ def test_stand_na_1_jaar_zonder_kleine_cel_blijft_ongemoeid():
     assert [(q["groep"], q["n"]) for q in delen] == verwacht
 
 
-def test_stand_na_1_jaar_met_twee_kleine_cellen_voegt_ze_samen_in_overig():
-    _, delen = _na1(Nog_bezig=50, Uitval=6, Switch=4, Ander_niveau=20)
-    groepen = {q["groep"]: q["n"] for q in delen}
-    assert groepen == {"Nog in de opleiding": 50, "Ander niveau of elders": 20, "overig": 10}
+def test_stand_na_1_jaar_houdt_nog_in_de_opleiding_als_gewisseld_en_ander_niveau_samen_genoeg_zijn():
+    # gewisseld (4) staat als percentage op pagina 1; ander niveau (20) is groot genoeg om
+    # "andere opleiding" (24) te tonen zonder dat er iets kleins uit af te leiden is
+    _, delen = _na1(Nog_bezig=50, Uitval=30, Switch=4, Ander_niveau=20)
+    assert [(q["groep"], q["n"]) for q in delen] == [
+        ("Nog in de opleiding", 50), ("Andere opleiding", 24), ("Gestopt", 30)]  # fmt: skip
 
 
 def test_stand_na_1_jaar_met_alleen_kleine_cellen_toont_niets():
     assert _na1(Nog_bezig=4, Uitval=3)[1] == []
+
+
+def test_stand_na_1_jaar_heeft_nooit_overig():
+    for cellen in [{"Nog_bezig": 70, "Switch": 4, "Uitval": 449}, {"Nog_bezig": 50, "Uitval": 6, "Switch": 4, "Ander_niveau": 20},
+                   {"Nog_bezig": 9, "Uitval": 40, "Switch": 9, "Ander_niveau": 9}]:  # fmt: skip
+        _, delen = _na1(**cellen)
+        assert "overig" not in {q["groep"] for q in delen}
+        assert all(q["n"] >= MIN_N for q in delen)
+
 
 
 def test_stand_na_1_jaar_in_het_model_heeft_alleen_cellen_vanaf_min_n(D):
@@ -180,70 +192,119 @@ def test_doorstroom_kop_toont_het_percentage_bij_genoeg_aan_beide_kanten():
 
 # ---- sommen die elders staan (rendement, gestopt, bachelor bij de instelling) ---------------------
 D_BLOK = {"Diploma eigen opleiding", "Diploma elders (zelfde niveau)"}
+U_BLOK = {"Uitval"}
 
 
-def _lekvrij(cellen: list[tuple], getoond: list[tuple], blokken: list[set]) -> bool:
-    """Per blok (en de rest) is blok min getoonde cellen 0 of minstens MIN_N, overig ook."""
-    n_van = {g: n for g, n in cellen if n}
-    zicht = {g for g, _ in getoond if g != "overig"}
-    delen = [b & set(n_van) for b in blokken] + [set(n_van) - set().union(*blokken)]
-    for b in delen:
-        verborgen = sum(n_van[g] for g in b if g not in zicht)
-        if b & zicht and 0 < verborgen < MIN_N:
-            return False
-    rest = dict(getoond).get("overig", 0)
-    return rest == 0 or rest >= MIN_N
+def _status(cellen: list[tuple], blokken: list[set]) -> list[tuple]:
+    from svo.blokken import STATUS_INDELINGEN
+    from svo.regels import kies_indeling
+
+    return kies_indeling(cellen, STATUS_INDELINGEN, blokken)
+
+
+def _lekvrij(cellen: list[tuple], getoond: list[tuple], indelingen, blokken: list[set]) -> bool:
+    """Geen nieuwe som onder MIN_N af te leiden en elk getoond segment minstens MIN_N."""
+    from svo.regels import afleidbaar_klein
+
+    segs = {naam: s for ind in indelingen for naam, s in ind}
+    return all(n >= MIN_N for _, n in getoond) and not afleidbaar_klein(
+        dict(cellen), [segs[g] for g, _ in getoond], blokken
+    )
+
+
+def test_afleidbaar_klein_vindt_een_verschil_met_een_bekende_som():
+    from svo.regels import afleidbaar_klein
+
+    n = {"a": 14, "b": 4, "c": 89}
+    assert afleidbaar_klein(n, [{"a"}, {"b", "c"}], []) == []  # totaal min a = b + c: groot
+    assert afleidbaar_klein(n, [{"a"}, {"b", "c"}], [{"c"}]) == [{"b"}]  # b + c min c = b
+    assert afleidbaar_klein(n, [{"a"}, {"b", "c"}], [{"b"}]) == []  # b stond er al (als percentage)
+    assert afleidbaar_klein({"a": 14, "b": 0, "c": 20}, [{"a"}, {"c"}], []) == []  # 0 verraadt niemand
 
 
 def test_status_lekt_geen_verborgen_cel_via_het_rendement_op_de_horizon():
-    from svo.regels import onderdruk, onderdruk_blokken
+    from svo.blokken import STATUS_INDELINGEN
 
     # zoals B Tandheelkunde cohort 2019: rendement (eigen + elders = 13) staat op de tegel
     cellen = [("Diploma eigen opleiding", 12), ("Diploma elders (zelfde niveau)", 1), ("Nog bezig", 1),
               ("Ander niveau", 14), ("Uitval", 57)]  # fmt: skip
-    oud = onderdruk(cellen)
-    assert not _lekvrij(cellen, oud, [D_BLOK])  # 14 overig - (13 - 0 getoond) = 1 nog bezig
-    nieuw = onderdruk_blokken(cellen, [D_BLOK])
-    assert _lekvrij(cellen, nieuw, [D_BLOK])
-    assert nieuw == [("Uitval", 57), ("overig", 28)]
+    nieuw = _status(cellen, [D_BLOK])
+    assert _lekvrij(cellen, nieuw, STATUS_INDELINGEN, [D_BLOK])
+    assert nieuw == [("Diploma", 13), ("Studeert nog", 15), ("Uitval", 57)]
 
 
 def test_status_houdt_het_diploma_zichtbaar_als_de_rest_klein_is():
-    from svo.regels import onderdruk, onderdruk_blokken
+    from svo.blokken import STATUS_INDELINGEN
 
-    # zoals B International Business Administration cohort 2019: onderdruk verstopte het diploma (14)
-    # en toonde uitval; overig (22) min rendement (14) = 8 = nog bezig + ander niveau
+    # zoals B International Business Administration cohort 2019: nog bezig + ander niveau = 8
     cellen = [("Diploma eigen opleiding", 14), ("Nog bezig", 4), ("Ander niveau", 4), ("Uitval", 89)]
-    assert not _lekvrij(cellen, onderdruk(cellen), [D_BLOK])
-    nieuw = onderdruk_blokken(cellen, [D_BLOK])
-    assert _lekvrij(cellen, nieuw, [D_BLOK])
-    assert nieuw == [("Diploma eigen opleiding", 14), ("overig", 97)]
+    nieuw = _status(cellen, [D_BLOK])
+    assert _lekvrij(cellen, nieuw, STATUS_INDELINGEN, [D_BLOK])
+    assert nieuw == [("Diploma eigen opleiding", 14), ("Geen diploma van deze opleiding", 97)]
+
+
+def test_status_master_verstopt_gestopt_niet_in_een_groep_die_de_rest_verraadt():
+    from svo.blokken import STATUS_INDELINGEN
+
+    # zoals M Marketing cohort 2021: gestopt (33) staat als tegel; de oude aanpak toonde "overig" = 39,
+    # en 39 - 33 = 6 studenten nog bezig, gewisseld of ander niveau
+    cellen = [("Diploma eigen opleiding", 93), ("Nog bezig", 2), ("Switch", 2), ("Ander niveau", 2), ("Uitval", 33)]
+    nieuw = _status(cellen, [D_BLOK, U_BLOK])
+    assert _lekvrij(cellen, nieuw, STATUS_INDELINGEN, [D_BLOK, U_BLOK])
+    assert "overig" not in dict(nieuw)
 
 
 def test_herkomst_master_lekt_eigen_bachelor_niet_via_bachelor_bij_deze_instelling():
-    from svo.regels import onderdruk, onderdruk_blokken
+    from svo.blokken import herkomst_indelingen
+    from svo.regels import kies_indeling
 
     # zoals M Marketing 2023: samenstelling toont "bachelor bij deze instelling" (32 van 99)
     blok = {"eigen bachelor (X)", "andere bachelor van de instelling"}
+    ind = herkomst_indelingen(["eigen bachelor (X)"])
     cellen = [("eigen bachelor (X)", 3), ("andere bachelor van de instelling", 29),
               ("andere wo-instelling", 17), ("hbo", 31), ("buitenland", 5), ("overig of onbekend", 14)]  # fmt: skip
-    assert not _lekvrij(cellen, onderdruk(cellen), [blok])  # 32 - 29 = 3
-    nieuw = onderdruk_blokken(cellen, [blok])
-    assert _lekvrij(cellen, nieuw, [blok])
-    assert "andere bachelor van de instelling" not in dict(nieuw)
+    nieuw = kies_indeling(cellen, ind, [blok])
+    assert _lekvrij(cellen, nieuw, ind, [blok])
+    assert nieuw == [("bachelor van deze instelling", 32), ("andere wo-instelling", 17), ("hbo", 31),
+                     ("buitenland, overig of onbekend", 19)]  # fmt: skip
 
 
 @pytest.mark.parametrize(
     "cellen",
     [
-        [("a", 50), ("b", 14), ("c", 5)],
-        [("a", 50), ("b", 20), ("c", 3), ("d", 4)],
-        [("a", 5), ("b", 3)],
-        [("a", 50), ("b", 0), ("c", 12)],
-        [("a", 30), ("b", 9), ("c", 9), ("d", 2)],
+        [("Diploma eigen opleiding", 51), ("Diploma elders (zelfde niveau)", 2), ("Nog bezig", 16), ("Switch", 2),
+         ("Ander niveau", 29), ("Uitval", 446)],
+        [("Diploma eigen opleiding", 211), ("Diploma elders (zelfde niveau)", 1), ("Nog bezig", 11), ("Switch", 1),
+         ("Ander niveau", 11), ("Uitval", 187)],
+        [("Diploma eigen opleiding", 9), ("Nog bezig", 9), ("Switch", 9), ("Uitval", 9)],
+        [("Diploma eigen opleiding", 3), ("Uitval", 40)],
     ],
-)
-def test_onderdruk_blokken_zonder_blokken_is_onderdruk(cellen):
-    from svo.regels import onderdruk, onderdruk_blokken
+)  # fmt: skip
+@pytest.mark.parametrize("blokken", [[D_BLOK], [D_BLOK, U_BLOK]])
+def test_status_toont_nooit_overig_en_lekt_niet(cellen, blokken):
+    from svo.blokken import STATUS_INDELINGEN
 
-    assert onderdruk_blokken(cellen, []) == onderdruk(cellen)
+    nieuw = _status(cellen, blokken)
+    assert "overig" not in dict(nieuw)
+    assert _lekvrij(cellen, nieuw, STATUS_INDELINGEN, blokken)
+
+
+# ---- studieduur (master): jaren tot het diploma, kleine jaren samen met het volgende of vorige jaar -------------
+def test_studieduur_voegt_kleine_jaren_samen_in_plaats_van_ze_te_verbergen():
+    from svo.blokken import duur_verdeling
+
+    # zoals M Marketing: 434 binnen 1 jaar, 7 na 2 jaar, 6 na 3 jaar of langer (nominaal 1 jaar)
+    delen = duur_verdeling({1: 434, 2: 7, 3: 6}, nom=1, top=3)
+    assert [(q["groep"], q["n"], q["nominaal"]) for q in delen] == [
+        ("1 jaar", 434, True), ("2 jaar of langer", 13, False)]  # fmt: skip
+
+
+def test_studieduur_toont_alles_los_als_het_kan_en_lekt_niet_via_de_kop():
+    from svo.blokken import duur_verdeling
+
+    assert [q["groep"] for q in duur_verdeling({1: 40, 2: 30, 3: 12, 4: 15}, nom=2, top=4)] == [
+        "1 jaar", "2 jaar", "3 jaar", "4 jaar of langer"]  # fmt: skip
+    # binnen nominaal (1 + 2 = 45) staat in de kop: 2 jaar (5) mag niet uit "1 jaar" (40) af te leiden zijn
+    delen = duur_verdeling({1: 40, 2: 5, 3: 12, 4: 15}, nom=2, top=4)
+    assert [(q["groep"], q["n"]) for q in delen] == [("binnen 2 jaar", 45), ("3 jaar", 12), ("4 jaar of langer", 15)]
+    assert duur_verdeling({1: 4, 2: 3}, nom=1, top=3) == []

@@ -35,11 +35,11 @@ from .regels import (
     context_regel,
     groepkloof_regel,
     instroom_regel,
+    kies_indeling,
     nieuw_export,
     nieuw_regel,
     nieuwste,
     onderdruk,
-    onderdruk_blokken,
     p100,
     pool_trend,
     regel,
@@ -120,7 +120,7 @@ def eerste_max(waarden: list) -> int | None:
 
 # Stand na 1 jaar in vier groepen (pagina 3): welke status (cohort.STATUSSEN) bij welke groep hoort.
 NA1_ORDE = ["Nog in de opleiding", "Gewisseld", "Ander niveau of elders", "Gestopt"]
-NA1_BLOKKEN = [{"Gestopt"}, {"Gewisseld"}]  # staan als eigen percentage op pagina 1: elk apart een blok
+NA1_BLOKKEN = [{"Gestopt"}, {"Gewisseld"}]  # staan als eigen percentage op pagina 1 (uitval, switch)
 NA1_GROEP = {
     "Nog bezig": "Nog in de opleiding",
     "Diploma eigen opleiding": "Nog in de opleiding",
@@ -129,15 +129,77 @@ NA1_GROEP = {
 }
 
 
-def stand_na_1_jaar(d: pl.DataFrame, jaar: int) -> tuple[int, list[dict]]:
-    """Totaal n (waarneembaar) en de onderdrukte verdeling over `NA1_ORDE` voor een cohort.
+def _indeling(*segmenten: tuple[str, list[str]]) -> list[tuple[str, set]]:
+    return [(naam, set(groepen)) for naam, groepen in segmenten]
 
-    Cellen onder MIN_N gaan naar "overig" (met het complement-effect van `onderdruk_blokken`), zodat
-    geen verborgen cel uit het totaal af te leiden is."""
+
+# Kleine groepen gaan niet naar "overig" maar samen met hun inhoudelijke buur (van fijn naar grof);
+# `regels.kies_indeling` neemt de eerste indeling die privacyveilig is.
+_N, _W, _A, _G = NA1_ORDE
+NA1_INDELINGEN = [
+    _indeling((_N, [_N]), (_W, [_W]), (_A, [_A]), (_G, [_G])),
+    _indeling((_N, [_N]), ("Andere opleiding", [_W, _A]), (_G, [_G])),
+    _indeling(("Studeert nog", [_N, _W, _A]), (_G, [_G])),
+    _indeling((_N, [_N]), ("Niet meer in deze opleiding", [_W, _A, _G])),
+]
+_DE, _DEL, _NB, _SW, _AN, _U = STATUSSEN
+STATUS_INDELINGEN = [
+    _indeling(*[(s, [s]) for s in STATUSSEN]),
+    _indeling((_DE, [_DE]), (_DEL, [_DEL]), (_NB, [_NB]), ("Andere opleiding", [_SW, _AN]), (_U, [_U])),
+    _indeling((_DE, [_DE]), (_DEL, [_DEL]), ("Studeert nog", [_NB, _SW, _AN]), (_U, [_U])),
+    _indeling(("Diploma", [_DE, _DEL]), (_NB, [_NB]), (_SW, [_SW]), (_AN, [_AN]), (_U, [_U])),
+    _indeling(("Diploma", [_DE, _DEL]), (_NB, [_NB]), ("Andere opleiding", [_SW, _AN]), (_U, [_U])),
+    _indeling(("Diploma", [_DE, _DEL]), ("Studeert nog", [_NB, _SW, _AN]), (_U, [_U])),
+    _indeling((_DE, [_DE]), ("Geen diploma van deze opleiding", [_DEL, _NB, _SW, _AN, _U])),
+    _indeling(("Diploma", [_DE, _DEL]), ("Nog geen diploma", [_NB, _SW, _AN, _U])),
+    _indeling(("Diploma of studeert nog", [_DE, _DEL, _NB, _SW, _AN]), (_U, [_U])),
+]
+
+
+def herkomst_indelingen(eigen: list[str]) -> list[list[tuple[str, set]]]:
+    """Indelingen voor de herkomst van masterstudenten, van fijn naar grof (zie `NA1_INDELINGEN`)."""
+    ab, wo, hbo, bu, ov = HERKOMST_VASTE_ORDE
+    inst = ("bachelor van deze instelling", [*eigen, ab])
+    los_inst = [(e, [e]) for e in eigen] + [(ab, [ab])]
+    bu_ov = ("buitenland, overig of onbekend", [bu, ov])
+    return [
+        _indeling(*los_inst, (wo, [wo]), (hbo, [hbo]), (bu, [bu]), (ov, [ov])),
+        _indeling(*los_inst, (wo, [wo]), (hbo, [hbo]), bu_ov),
+        _indeling(inst, (wo, [wo]), (hbo, [hbo]), (bu, [bu]), (ov, [ov])),
+        _indeling(inst, (wo, [wo]), (hbo, [hbo]), bu_ov),
+        _indeling(inst, ("andere instelling in Nederland", [wo, hbo]), bu_ov),
+        _indeling(inst, ("elders of onbekend", [wo, hbo, bu, ov])),
+    ]
+
+
+def duur_verdeling(teller: dict[int, int], nom: int, top: int) -> list[dict]:
+    """Studiejaren tot het diploma als verdeling (1..top; `top` = top jaar of langer), privacyveilig.
+
+    Kleine jaren gaan samen met de aangrenzende jaren: vooraan "binnen a jaar", achteraan "c jaar of
+    langer" (van fijn naar grof). Het aandeel binnen de nominale duur staat in de kop: dat is een bekende som.
+    """
+    naam = {j: f"{j} jaar" + (" of langer" if j == top else "") for j in range(1, top + 1)}
+    kandidaten = []
+    for a in range(1, top + 1):  # kop: jaren 1..a samen
+        for c in range(a + 1, top + 2):  # staart: jaren c..top samen (c = top + 1: geen staart)
+            segs = [("1 jaar" if a == 1 else f"binnen {a} jaar", set(range(1, a + 1)))]
+            segs += [(naam[j], {j}) for j in range(a + 1, min(c, top + 1))]
+            if c <= top:
+                segs.append((naam[top] if c == top else f"{c} jaar of langer", set(range(c, top + 1))))
+            kandidaten.append((-len(segs), a, [(nm, {str(j) for j in st}) for nm, st in segs], segs))
+    kandidaten.sort(key=lambda t: (t[0], t[1]))
+    o = kies_indeling([(str(j), n) for j, n in teller.items()], [k[2] for k in kandidaten], [{str(j) for j in range(1, nom + 1)}])
+    if not o:
+        return []
+    hoogste = {nm: max(st) for k in kandidaten for nm, st in k[3]}
+    return [{**q, "nominaal": hoogste[q["groep"]] <= nom} for q in aandelen(o)]
+
+
+def stand_na_1_jaar(d: pl.DataFrame, jaar: int) -> tuple[int, list[dict]]:
+    """Totaal n (waarneembaar) en de privacyveilige verdeling (`NA1_INDELINGEN`) voor een cohort."""
     x = d.filter(pl.col("jaar") == jaar, pl.col("obs1"))
     groep = pl.col("st1").replace_strict(NA1_GROEP, default="Ander niveau of elders")
-    cnt = tel(x, groep, NA1_ORDE)
-    o = onderdruk_blokken(cnt, NA1_BLOKKEN)
+    o = kies_indeling(tel(x, groep, NA1_ORDE), NA1_INDELINGEN, NA1_BLOKKEN)
     return x.height, aandelen(o) if o else []
 
 
@@ -152,9 +214,12 @@ def oordeel_groep(v: dict | None) -> str | None:
 
 def na_1_jaar_kop(jaar: int, delen: list[dict]) -> str:
     aand = {q["groep"]: q["aandeel"] for q in delen}
-    if "Nog in de opleiding" not in aand:
+    if "Nog in de opleiding" in aand:
+        kop = f"Na 1 jaar zit {pct(aand['Nog in de opleiding'])} van cohort {jaar} nog in de opleiding"
+    elif "Studeert nog" in aand:
+        kop = f"Na 1 jaar studeert {pct(aand['Studeert nog'])} van cohort {jaar} nog (hier of in een andere opleiding)"
+    else:
         return f"Waar staat cohort {jaar} na 1 jaar?"
-    kop = f"Na 1 jaar zit {pct(aand['Nog in de opleiding'])} van cohort {jaar} nog in de opleiding"
     if "Gestopt" in aand:
         kop += f" en is {pct(aand['Gestopt'])} gestopt"
     return kop
@@ -178,7 +243,7 @@ def bouw_na_1_jaar(coh: pl.DataFrame, vgl: pl.DataFrame, w_uit: dict | None, vgl
         "noot": (
             f"Stand op 1 oktober van jaar 2, cohort {j}, tegen {vgl_kort} in hetzelfde cohort. "
             "Nog in de opleiding = ingeschreven in deze opleiding of al diploma. Gewisseld = naar een andere "
-            f"opleiding op hetzelfde niveau. Cellen onder {MIN_N} (en zo nodig de kleinste andere) vallen onder overig."
+            f"opleiding op hetzelfde niveau. Groepen onder {MIN_N} staan samen met een verwante groep."
         ),
     }
 
@@ -279,28 +344,17 @@ def bouw_factsheet(
         if is_master
         else []
     )
-    lv = eigen_bachelor + HERKOMST_VASTE_ORDE
     # som van deze groepen staat als "bachelor bij deze instelling" in de samenstelling (en de kop)
     BLOK_BACHELOR = set(eigen_bachelor) | {"andere bachelor van de instelling"}
+    HK_INDELINGEN = herkomst_indelingen(eigen_bachelor)
     if is_master:
         volume = []
         for j in JAREN:
             x = vol.filter(pl.col("jaar") == j)
-            o = onderdruk_blokken(tel(x, pl.col("herkomst")), [BLOK_BACHELOR])
-            niveau = lv + ["overig"]
-            o = sorted(o, key=lambda t_: niveau.index(t_[0]) if t_[0] in niveau else len(niveau))
+            o = kies_indeling(tel(x, pl.col("herkomst")), HK_INDELINGEN, [BLOK_BACHELOR])
             volume.append({"jaar": j, "n": x.height, "delen": als_rijen(o)})
-        herk_lv = r_vector(
-            list(
-                dict.fromkeys(
-                    h
-                    for h in coh["herkomst"].to_list()
-                    if h is not None and h.startswith("eigen bachelor")
-                )
-            )
-            + HERKOMST_VASTE_ORDE
-            + ["overig"]
-        )
+        # alle namen die een segment kan krijgen, in vaste volgorde
+        herk_lv = r_vector(list(dict.fromkeys(naam for ind in HK_INDELINGEN for naam, _ in ind)))
     else:
         volume = [
             {"jaar": j, "n": vol.filter(pl.col("jaar") == j).height, "delen": []} for j in JAREN
@@ -475,8 +529,7 @@ def bouw_factsheet(
     andere_vormen = [f"{v} {n}" for v, n in opl.vormen if v != opl.vorm]
     herkomst_nieuw = []
     if is_master and n_nieuw >= MIN_N:
-        o_h = onderdruk_blokken(tel(coh.filter(pl.col("jaar") == L), pl.col("herkomst")), [BLOK_BACHELOR])
-        o_h = sorted(o_h, key=lambda t_: (lv + ["overig"]).index(t_[0]) if t_[0] in lv + ["overig"] else 99)
+        o_h = kies_indeling(tel(coh.filter(pl.col("jaar") == L), pl.col("herkomst")), HK_INDELINGEN, [BLOK_BACHELOR])
         herkomst_nieuw = aandelen(o_h) if o_h else []
     pag_instroom = {
         "kop": (
@@ -516,7 +569,7 @@ def bouw_factsheet(
         "noot_volume": (
             f"Eerstejaars van de opleiding (hoofdinschrijving, {opl.vorm}, geen schakelprogramma). "
             + (
-                "Herkomst: bachelordiploma van de instelling uit de inschrijvingen; anders de hoogste vooropleiding binnen het ho. Groepen onder 10 vallen onder overig. "
+                f"Herkomst: bachelordiploma van de instelling uit de inschrijvingen; anders de hoogste vooropleiding binnen het ho. Groepen onder {MIN_N} staan samen met een verwante groep. "
                 if is_master
                 else ""
             )
@@ -552,7 +605,7 @@ def bouw_factsheet(
     def status_van(d: pl.DataFrame, j: int) -> tuple[int, list[dict]]:
         """Totaal n en de verdeling (onderdrukt) van de status op nominaal + 1 voor een cohort."""
         cnt = tel(d.filter(pl.col("jaar") == j, pl.col("obsh")), pl.col("sth"), STATUSSEN)
-        o = onderdruk_blokken(cnt, BLOK_STATUS)
+        o = kies_indeling(cnt, STATUS_INDELINGEN, BLOK_STATUS)
         return sum(n for _, n in cnt), aandelen(o) if o else []
 
     # nieuwste cohort met minstens MIN_N waarneembare studenten, opleiding en vergelijking naast elkaar
@@ -591,25 +644,7 @@ def bouw_factsheet(
     teller = {}
     for jr in duur_df["jr"].to_list():
         teller[min(jr, top_jr)] = teller.get(min(jr, top_jr), 0) + 1
-    duur_t = []
-    tot_duur = sum(teller.values())
-    for jr in range(1, top_jr + 1):
-        n = teller.get(jr, 0)
-        duur_t.append(
-            {
-                "jr": jr,
-                "n": n,
-                "label": f"{jr}+" if jr == top_jr else str(jr),
-                "nominaal": jr <= nom,
-                "aandeel": 100 * n / tot_duur if tot_duur else 0,
-                "toon": n >= MIN_N,
-            }
-        )
-    # complement: is precies een staaf verborgen, verberg dan ook de kleinste getoonde
-    if sum(1 for q in duur_t if not q["toon"] and q["n"] > 0) == 1:
-        zichtbaar_q = [q for q in duur_t if q["toon"]]
-        if zichtbaar_q:
-            min(zichtbaar_q, key=lambda q: q["n"])["toon"] = False  # eerste kleinste
+    duur_t = duur_verdeling(teller, nom, top_jr)
     binnen_nom = (
         100 * (duur_df.filter(pl.col("jr") <= nom).height / duur_df.height)
         if duur_df.height
@@ -621,11 +656,11 @@ def bouw_factsheet(
         door = bouw_doorstroom(inst, opl, coh, vgl)
 
     def pool_verdeling(d: pl.DataFrame) -> list[tuple]:
-        return onderdruk_blokken(tel(d, pl.col("sth"), STATUSSEN), BLOK_STATUS)
+        return kies_indeling(tel(d, pl.col("sth"), STATUSSEN), STATUS_INDELINGEN, BLOK_STATUS)
 
     po, pv_ = pool_verdeling(st_pool), pool_verdeling(st_vgl)
     po_d, pv_d = dict(po), dict(pv_)
-    rows = [s for s in dict.fromkeys(STATUSSEN + ["overig"]) if s in po_d or s in pv_d]
+    rows = [s for s in dict.fromkeys(nm for ind in STATUS_INDELINGEN for nm, _ in ind) if s in po_d or s in pv_d]
     som_po, som_pv = sum(po_d.values()), sum(pv_d.values())
     pool = [
         {
@@ -683,7 +718,7 @@ def bouw_factsheet(
         "door": door,
         "noot_status": (
             f"Nominaal + 1 = {horizon} jaar na instroom, nieuwste cohort met minstens {MIN_N} waarneembare studenten. "
-            f"Elke student telt één keer; cellen onder {MIN_N} vallen onder overig."
+            f"Elke student telt één keer; groepen onder {MIN_N} staan samen met een verwante groep."
         ),
         "noot_rend": (
             f"Diploma van de instelling op hetzelfde niveau binnen {', '.join(str(k) for k in rend_k[:-1])} of {rend_k[-1]} jaar, alle eerstejaars. "

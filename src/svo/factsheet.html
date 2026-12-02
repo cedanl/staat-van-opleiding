@@ -377,15 +377,17 @@ const PERIODE = (a, b) => a === b ? a : `${a}–${b}`;
   const {body} = pagina(1), ib = D.instroom, nw = ib.nieuw;
   body.appendChild(h("h2","paginakop", esc(ib.kop)));
   const g = h("div","grid"); g.style.gridTemplate = (ib.master ? "84mm" : "72mm") + " 1fr / 1.55fr 1fr"; body.appendChild(g);
-  const HK = [C.blauw, C.sblauw, C.groen, C.geel, C.oranje, C.roze, C.g200];
-  const hkKleur = gr => HK[Math.max(0, ib.herkomst_lv.indexOf(gr))];
+  // kleur per herkomst (ook voor samengevoegde groepen): instelling blauw, ander ho groen of geel, de rest grijs
+  const HK = {"andere bachelor van de instelling": C.sblauw, "bachelor van deze instelling": C.blauw, "andere wo-instelling": C.groen, "hbo": C.geel,
+    "andere instelling in Nederland": C.groen, "buitenland": C.oranje};
+  const hkKleur = gr => gr.startsWith("eigen bachelor") ? C.blauw : HK[gr] || C.g200;
   const ex = h("div"); ex.style.cssText = "flex:1;min-height:0;display:grid;grid-template-columns:52mm 1fr;gap:6mm;margin-top:2.5mm";
   const vgd = d => d == null ? "" : (d >= 0 ? "+" : "−") + nl(Math.abs(d)) + "%";
   ex.innerHTML = `<div class="vlak" style="background:var(--lblauw);align-self:stretch"><div class="chip">Cohort ${nw.jaar}</div><div class="g" style="font-size:36pt;margin-top:2mm">${nw.n == null ? "&lt; " + M.min_n : nl(nw.n)}</div>
       <div class="l">eerstejaars</div><div class="v">${nw.d == null ? "" : `<b>${vgd(nw.d)}</b> t.o.v. gemiddeld ${nl(nw.gem3)} in de drie jaar ervoor`}${nw.d_vgl == null ? "" : `<br>${VGL}: <b>${vgd(nw.d_vgl)}</b>`}</div></div>
     <div style="display:flex;flex-direction:column;min-height:0"><div class="spark" style="flex:1;min-height:0"></div>
       ${ib.master && nw.herkomst.length ? `<div style="font-size:7pt;font-weight:600;margin:2mm 0 .6mm">Herkomst cohort ${nw.jaar}</div><div class="hk" style="height:17mm"></div>` : ""}</div>`;
-  const legenda = ib.master && nw.herkomst.length ? nw.herkomst.map(d => [hkKleur(d.groep), d.groep === "overig" ? "overig (kleine groepen samen)" : d.groep]) : null;
+  const legenda = ib.master && nw.herkomst.length ? nw.herkomst.map(d => [hkKleur(d.groep), d.groep]) : null;
   blok(g, {pil:"Instroom", kleur:0, kop:ib.volume_kop, illu:"onderwijsaanbod", style:"grid-column:1/3", noot:ib.noot_volume, legenda, extra: ex});
   tekenaars.push(() => spark(ex.querySelector(".spark"), nw.spark.map(p => ({jaar: p.jaar, v: p.n})), {fmt: v => nl(v), titel: "Eerstejaars per cohort"}));
   if (ib.master && nw.herkomst.length) tekenaars.push(() => { const rijen = [{label: "", sub: "", delen: nw.herkomst}]; stapelbalken(ex.querySelector(".hk"), {rijen, kleur: hkKleur, aria: ariaStapel(`Herkomst cohort ${nw.jaar}`, [{...rijen[0], label: "herkomst"}], x => x)}); });
@@ -440,11 +442,16 @@ function balklijst(host, {items, rest, totaal, kleur=C.blauw, leegTekst}) {
 (function(){
   const {body} = pagina(2), sb = D.succes, e1 = D.eerste, sn = sb.status_nieuw;
   const g = h("div","grid"); g.style.gridTemplate = `auto auto 1fr / ${e1 ? 1.7 : 1.45}fr 1fr`; body.appendChild(g);
-  // kleuren en leesbare namen per groep; Gestopt is overal oranje, Gewisseld blauw
+  // kleuren en leesbare namen per groep (de groepen en samenvoegingen komen uit blokken.py); Gestopt is overal
+  // oranje, wie nog studeert blauw, een diploma groen. Een samengevoegde groep heeft een eigen naam, nooit "overig".
+  const LORANJE = "#F2BFA8";
   const KL = {"Nog in de opleiding":C.sblauw, "Gewisseld":C.blauw, "Ander niveau of elders":C.geel, "Gestopt":C.oranje,
-    "Diploma eigen opleiding":C.groen, "Diploma elders (zelfde niveau)":C.mgroen, "Nog bezig":C.sblauw, "Switch":C.blauw, "Ander niveau":C.geel, "Uitval":C.oranje, "overig":C.g200};
-  const NAAM = {"Gewisseld":"Gewisseld van opleiding", "Diploma eigen opleiding":"Diploma van deze opleiding", "Diploma elders (zelfde niveau)":"Diploma van een andere opleiding",
-    "Nog bezig":"Nog bezig in deze opleiding", "Switch":"Gewisseld van opleiding", "Ander niveau":"Ander niveau", "Uitval":"Gestopt", "overig":"overig (kleine groepen samen)"};
+    "Andere opleiding":C.blauw, "Studeert nog":C.sblauw, "Niet meer in deze opleiding":LORANJE,
+    "Diploma eigen opleiding":C.groen, "Diploma elders (zelfde niveau)":C.mgroen, "Diploma":C.groen, "Nog bezig":C.sblauw, "Switch":C.blauw,
+    "Ander niveau":C.geel, "Uitval":C.oranje, "Geen diploma van deze opleiding":LORANJE, "Nog geen diploma":LORANJE, "Diploma of studeert nog":C.mgroen};
+  const NAAM = {"Gewisseld":"Gewisseld van opleiding", "Ander niveau of elders":"Ander niveau", "Andere opleiding":"Andere opleiding",
+    "Studeert nog":"Studeert nog (hier of elders)", "Diploma eigen opleiding":"Diploma deze opleiding", "Diploma elders (zelfde niveau)":"Diploma andere opleiding",
+    "Diploma":"Diploma (deze of andere opleiding)", "Nog bezig":"Nog bezig", "Switch":"Gewisseld van opleiding", "Uitval":"Gestopt"};
   const naam = k => NAAM[k] || k;
   const kleurVan = k => KL[k] || C.g200;
   // stapelbalk-blok: een beeld met twee balken (deze opleiding en de vergelijkingsgroep)
@@ -461,7 +468,7 @@ function balklijst(host, {items, rest, totaal, kleur=C.blauw, leegTekst}) {
     else stapelBlok({pil:"Na 1 jaar", kleur:0, kop:e1.kop, illu:"scan-vergrootglas", noot:e1.noot, jaar:e1.jaar, n:e1.n, delen:e1.delen, nv:e1.nv, vdelen:e1.vdelen});
   } else {   // master: studieduur eerst
     blok(g, {pil:"Studieduur", kleur:0, kop:sb.duur_kop, illu:"kalender", style:"grid-column:1/3", noot:sb.noot_duur, leeg: sb.duur_leeg ? `Minder dan ${M.min_n} afgestudeerden in de waarneembare cohorten.` : null,
-      extra: (() => { const e = h("div", "grafiek"); e.style.cssText = "flex:none;height:34mm"; tekenaars.push(() => studieduur(e, sb)); return e; })()});
+      extra: (() => { const e = h("div", "grafiek"); e.style.cssText = "flex:none;height:60px"; tekenaars.push(() => studieduur(e, sb)); return e; })()});
   }
   // stand op nominaal + 1
   stapelBlok({pil:"Na " + sb.horizon + " jaar", kleur:1, kop:sb.kop, illu:"afstudeerhoed", noot:sb.noot_status, jaar:sn && sn.jaar, n:sn && sn.n, delen:sn ? sn.delen : [], nv:sn && sn.nv, vdelen:sn ? sn.vdelen : [],
@@ -507,17 +514,12 @@ function rendement(host, rend) {
       S("rect", {x, y: hh - B - bh, width: kb, height: bh, rx: 3, fill}, s);
       T(s, x + kb / 2, hh - B - bh - 4, pct(v), {"text-anchor": "middle", "font-size": 9 * PT, "font-weight": 600, fill: C.zwart}); }); });
 }
-// studieduur (master): aandeel afgestudeerden per aantal studiejaren tot het diploma
+// studieduur (master): een stapelbalk zoals de stand na 1 jaar en op nominaal + 1; donkerblauw = binnen de nominale duur
 function studieduur(host, sb) {
-  const it = sb.duur;
-  const [s, w, hh] = svgIn(host, `Studiejaren tot het diploma: ` + it.filter(b => b.toon).map(b => `${b.label} jaar ${pct(b.aandeel)}`).join(", ") + `. Nominaal ${M.nominaal_tekst}.`);
-  const B = 22, bw = w / it.length, mx = Math.max(10, ...it.filter(b => b.toon).map(b => b.aandeel)) * 1.15;
-  it.forEach((b, i) => { const cx = i * bw + bw / 2, bd = Math.min(bw * 0.5, 44), col = b.nominaal ? C.blauw : C.sblauw;
-    if (b.toon) { const hg = Math.max(2, (hh - B - 14) * b.aandeel / mx); S("rect", {x: cx - bd / 2, y: hh - B - hg, width: bd, height: hg, rx: 3, fill: col}, s); T(s, cx, hh - B - hg - 4, pct(b.aandeel), {"text-anchor": "middle", "font-size": 8 * PT, "font-weight": 600, fill: C.zwart}); }
-    else S("circle", {cx, cy: hh - B - 3, r: 1.4, fill: C.g600}, s);
-    T(s, cx, hh - B + 11, b.label + " jr", {"text-anchor": "middle", "font-size": FS, fill: C.zwart}); });
-  const xn = it.filter(b => b.nominaal).length * bw; S("line", {x1: xn, x2: xn, y1: 2, y2: hh - B + 3, stroke: C.zwart, "stroke-width": 1, "stroke-dasharray": "2 3"}, s);
-  T(s, xn + 4, 9, `nominaal ${M.nominaal_tekst}`, {"font-size": FS, "font-weight": 600, fill: C.zwart});
+  const lichter = [C.sblauw, C.lblauw, C.g200]; let k = 0;
+  const kl = Object.fromEntries(sb.duur.map(q => [q.groep, q.nominaal ? C.blauw : lichter[Math.min(k++, 2)]]));
+  const rijen = [{label: "afgestudeerden", sub: `nominaal ${M.nominaal_tekst}`, delen: sb.duur}];
+  stapelbalken(host, {rijen, kleur: g => kl[g], aria: ariaStapel("Studiejaren tot het diploma", rijen, x => x)});
 }
 
 // =====================================================================

@@ -246,6 +246,11 @@
       ],
       "herkomst": [
         {
+          "groep": "bachelor van deze instelling",
+          "n": 32,
+          "aandeel": 32.323232
+        },
+        {
           "groep": "andere wo-instelling",
           "n": 17,
           "aandeel": 17.171717
@@ -256,9 +261,9 @@
           "aandeel": 31.313131
         },
         {
-          "groep": "overig",
-          "n": 51,
-          "aandeel": 51.515152
+          "groep": "buitenland, overig of onbekend",
+          "n": 19,
+          "aandeel": 19.191919
         }
       ]
     },
@@ -268,6 +273,10 @@
         "n": 144,
         "delen": [
           {
+            "groep": "bachelor van deze instelling",
+            "n": 41
+          },
+          {
             "groep": "andere wo-instelling",
             "n": 32
           },
@@ -278,10 +287,6 @@
           {
             "groep": "overig of onbekend",
             "n": 38
-          },
-          {
-            "groep": "overig",
-            "n": 41
           }
         ]
       },
@@ -290,16 +295,20 @@
         "n": 114,
         "delen": [
           {
+            "groep": "bachelor van deze instelling",
+            "n": 37
+          },
+          {
+            "groep": "andere wo-instelling",
+            "n": 25
+          },
+          {
             "groep": "hbo",
             "n": 26
           },
           {
-            "groep": "overig of onbekend",
-            "n": 25
-          },
-          {
-            "groep": "overig",
-            "n": 63
+            "groep": "buitenland, overig of onbekend",
+            "n": 26
           }
         ]
       },
@@ -307,6 +316,10 @@
         "jaar": 2014,
         "n": 81,
         "delen": [
+          {
+            "groep": "bachelor van deze instelling",
+            "n": 22
+          },
           {
             "groep": "andere wo-instelling",
             "n": 17
@@ -316,8 +329,8 @@
             "n": 24
           },
           {
-            "groep": "overig",
-            "n": 40
+            "groep": "buitenland, overig of onbekend",
+            "n": 18
           }
         ]
       },
@@ -325,6 +338,10 @@
         "jaar": 2015,
         "n": 93,
         "delen": [
+          {
+            "groep": "bachelor van deze instelling",
+            "n": 24
+          },
           {
             "groep": "andere wo-instelling",
             "n": 15
@@ -334,8 +351,8 @@
             "n": 41
           },
           {
-            "groep": "overig",
-            "n": 37
+            "groep": "buitenland, overig of onbekend",
+            "n": 13
           }
         ]
       },
@@ -344,16 +361,20 @@
         "n": 113,
         "delen": [
           {
+            "groep": "bachelor van deze instelling",
+            "n": 40
+          },
+          {
+            "groep": "andere wo-instelling",
+            "n": 17
+          },
+          {
             "groep": "hbo",
             "n": 29
           },
           {
-            "groep": "overig of onbekend",
-            "n": 23
-          },
-          {
-            "groep": "overig",
-            "n": 61
+            "groep": "buitenland, overig of onbekend",
+            "n": 27
           }
         ]
       },
@@ -361,6 +382,10 @@
         "jaar": 2017,
         "n": 103,
         "delen": [
+          {
+            "groep": "bachelor van deze instelling",
+            "n": 23
+          },
           {
             "groep": "andere wo-instelling",
             "n": 23
@@ -370,8 +395,8 @@
             "n": 32
           },
           {
-            "groep": "overig",
-            "n": 48
+            "groep": "buitenland, overig of onbekend",
+            "n": 25
           }
         ]
       },
@@ -380,16 +405,20 @@
         "n": 143,
         "delen": [
           {
+            "groep": "bachelor van deze instelling",
+            "n": 36
+          },
+          {
+            "groep": "andere wo-instelling",
+            "n": 33
+          },
+          {
             "groep": "hbo",
             "n": 38
           },
           {
-            "groep": "overig of onbekend",
-            "n": 33
-          },
-          {
-            "groep": "overig",
-            "n": 72
+            "groep": "buitenland, overig of onbekend",
+            "n": 36
           }
         ]
       },
@@ -397,6 +426,10 @@
         "jaar": 2019,
         "n": 144,
         "delen": [
+          {
+            "groep": "bachelor van deze instelling",
+            "n": 47
+          },
           {
             "groep": "andere wo-instelling",
             "n": 32
@@ -406,8 +439,8 @@
             "n": 41
           },
           {
-            "groep": "overig",
-            "n": 71
+            "groep": "buitenland, overig of onbekend",
+            "n": 24
           }
         ]
       },
@@ -416,16 +449,20 @@
         "n": 105,
         "delen": [
           {
+            "groep": "bachelor van deze instelling",
+            "n": 28
+          },
+          {
+            "groep": "andere wo-instelling",
+            "n": 22
+          },
+          {
             "groep": "hbo",
             "n": 30
           },
           {
-            "groep": "overig of onbekend",
-            "n": 23
-          },
-          {
-            "groep": "overig",
-            "n": 52
+            "groep": "buitenland, overig of onbekend",
+            "n": 25
           }
         ]
       },
@@ -434,16 +471,20 @@
         "n": 132,
         "delen": [
           {
+            "groep": "bachelor van deze instelling",
+            "n": 40
+          },
+          {
+            "groep": "andere wo-instelling",
+            "n": 24
+          },
+          {
             "groep": "hbo",
             "n": 32
           },
           {
-            "groep": "overig of onbekend",
-            "n": 33
-          },
-          {
-            "groep": "overig",
-            "n": 67
+            "groep": "buitenland, overig of onbekend",
+            "n": 36
           }
         ]
       },
@@ -474,6 +515,10 @@
         "n": 99,
         "delen": [
           {
+            "groep": "bachelor van deze instelling",
+            "n": 32
+          },
+          {
             "groep": "andere wo-instelling",
             "n": 17
           },
@@ -482,8 +527,8 @@
             "n": 31
           },
           {
-            "groep": "overig",
-            "n": 51
+            "groep": "buitenland, overig of onbekend",
+            "n": 19
           }
         ]
       }
@@ -495,7 +540,10 @@
       "hbo",
       "buitenland",
       "overig of onbekend",
-      "overig"
+      "buitenland, overig of onbekend",
+      "bachelor van deze instelling",
+      "andere instelling in Nederland",
+      "elders of onbekend"
     ],
     "master": true,
     "volume_kop": "30% van de masterstudenten deed de bachelor bij deze instelling",
@@ -687,7 +735,7 @@
       }
     ],
     "herkomst_kop": "68% woont in Noord-Holland",
-    "noot_volume": "Eerstejaars van de opleiding (hoofdinschrijving, voltijd, geen schakelprogramma). Herkomst: bachelordiploma van de instelling uit de inschrijvingen; anders de hoogste vooropleiding binnen het ho. Groepen onder 10 vallen onder overig. Andere vormen (alle cohorten): deeltijd 18; die tellen hier niet mee.",
+    "noot_volume": "Eerstejaars van de opleiding (hoofdinschrijving, voltijd, geen schakelprogramma). Herkomst: bachelordiploma van de instelling uit de inschrijvingen; anders de hoogste vooropleiding binnen het ho. Groepen onder 10 staan samen met een verwante groep. Andere vormen (alle cohorten): deeltijd 18; die tellen hier niet mee.",
     "noot_samenstelling": "Cohort 2023 tegen alle wo-masters van Demo-instelling (21PL); aandeel van de eerstejaars per groep. Groepen onder 10 vallen onder overig.",
     "noot_herkomst": "Woonplaats van eerstejaars 2019–2023 met een Nederlandse postcode (n = 507). Provincie benaderd uit de postcode."
   },
@@ -713,7 +761,7 @@
           "aandeel": 70.454545
         },
         {
-          "groep": "overig",
+          "groep": "Geen diploma van deze opleiding",
           "n": 39,
           "aandeel": 29.545455
         }
@@ -721,19 +769,24 @@
       "nv": 422,
       "vdelen": [
         {
-          "groep": "Ander niveau",
+          "groep": "Diploma",
+          "n": 212,
+          "aandeel": 50.236967
+        },
+        {
+          "groep": "Nog bezig",
           "n": 11,
           "aandeel": 2.606635
+        },
+        {
+          "groep": "Andere opleiding",
+          "n": 12,
+          "aandeel": 2.843602
         },
         {
           "groep": "Uitval",
           "n": 187,
           "aandeel": 44.312796
-        },
-        {
-          "groep": "overig",
-          "n": 224,
-          "aandeel": 53.080569
         }
       ]
     },
@@ -754,9 +807,19 @@
         "v": 47.562098
       },
       {
-        "s": "overig",
+        "s": "Andere opleiding",
+        "o": null,
+        "v": 2.483901
+      },
+      {
+        "s": "Studeert nog",
         "o": 2.887139,
-        "v": 49.770009
+        "v": null
+      },
+      {
+        "s": "Diploma",
+        "o": null,
+        "v": 47.286109
       }
     ],
     "pool_venster": "2019–2021",
@@ -848,35 +911,23 @@
     "uitval_kop": "25% van cohort 2021 stopt zonder diploma binnen 2 jaar",
     "duur": [
       {
-        "jr": 1,
+        "groep": "1 jaar",
         "n": 432,
-        "label": "1",
-        "nominaal": true,
         "aandeel": 96.644295,
-        "toon": true
+        "nominaal": true
       },
       {
-        "jr": 2,
-        "n": null,
-        "label": "2",
-        "nominaal": false,
-        "aandeel": null,
-        "toon": false
-      },
-      {
-        "jr": 3,
-        "n": null,
-        "label": "3+",
-        "nominaal": false,
-        "aandeel": null,
-        "toon": false
+        "groep": "2 jaar of langer",
+        "n": 15,
+        "aandeel": 3.355705,
+        "nominaal": false
       }
     ],
     "duur_kop": "97% van de afgestudeerden haalt het diploma binnen 1 jaar",
     "duur_leeg": false,
     "nominaal": 1,
     "door": null,
-    "noot_status": "Nominaal + 1 = 2 jaar na instroom, nieuwste cohort met minstens 10 waarneembare studenten. Elke student telt één keer; cellen onder 10 vallen onder overig.",
+    "noot_status": "Nominaal + 1 = 2 jaar na instroom, nieuwste cohort met minstens 10 waarneembare studenten. Elke student telt één keer; groepen onder 10 staan samen met een verwante groep.",
     "noot_rend": "Diploma van de instelling op hetzelfde niveau binnen 1 of 2 jaar, alle eerstejaars. Per venster het nieuwste cohort dat al waarneembaar is, daarom verschilt het cohortjaar.",
     "noot_duur": "Van de afgestudeerden in de eigen opleiding uit cohorten 2016–2020 (n = 447): studiejaren tot het diploma. Nominale duur: 60 EC = 1 jaar (DUO, Overzicht Erkenningen ho)."
   },

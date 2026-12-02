@@ -82,38 +82,77 @@ def onderdruk(groepen: list[tuple], overig: str = "overig") -> list[tuple]:
     return d
 
 
-def onderdruk_blokken(
-    groepen: list[tuple], blokken: list[set], overig: str = "overig"
-) -> list[tuple]:
-    """Als `onderdruk`, maar ook veilig als de som van een blok groepen elders in het factsheet staat.
+def _rang(rijen: list[list[int]]) -> int:
+    """Rang van een kleine 0/1-matrix (exact, met breuken)."""
+    from fractions import Fraction
 
-    Voorbeeld: het rendement op de horizon is diploma eigen opleiding + diploma elders; staat dat
-    percentage (met n) op een tegel, dan is binnen dat blok "blok min getoonde cellen" terug te
-    rekenen, en daarbuiten "totaal min blok min getoonde cellen". `blokken` zijn disjuncte sets
-    groepen; de groepen buiten alle blokken vormen samen nog een blok. Wordt in een blok iets
-    getoond en is het verborgen deel van dat blok 1..MIN_N-1, dan gaat ook de kleinste getoonde
-    cel van dat blok naar overig.
+    m = [[Fraction(x) for x in r] for r in rijen]
+    rang, kol = 0, len(m[0]) if m else 0
+    for c in range(kol):
+        p = next((i for i in range(rang, len(m)) if m[i][c] != 0), None)
+        if p is None:
+            continue
+        m[rang], m[p] = m[p], m[rang]
+        for i in range(len(m)):
+            if i != rang and m[i][c] != 0:
+                f = m[i][c] / m[rang][c]
+                m[i] = [a - f * b for a, b in zip(m[i], m[rang], strict=True)]
+        rang += 1
+    return rang
+
+
+def afleidbaar_klein(n_van: dict[str, int], getoond: list[set], bekend: list[set]) -> list[set]:
+    """Sommen van cellen tussen 1 en MIN_N - 1 die de getoonde segmenten erbij af te leiden maken.
+
+    `bekend`: sommen die elders in het factsheet (als percentage met n) staan, zoals rendement of uitval;
+    het totaal is altijd bekend. Wat al uit `bekend` en het totaal volgt, telt niet als nieuw lek (dat
+    staat er al). Lege cellen tellen als bekend (0 verraadt niemand), dat is strenger, niet ruimer.
+    Exact: elke deelverzameling van cellen wordt getoetst (een factsheet heeft hooguit een handvol cellen).
+    """
+    from itertools import combinations
+
+    cellen = [g for g, n in n_van.items() if n > 0]
+    vec = lambda s: [1 if g in s else 0 for g in cellen]
+    oud = [vec(set(cellen))] + [vec(b) for b in bekend if set(b) & set(cellen)]
+    nieuw = oud + [vec(s) for s in getoond if set(s) & set(cellen)]
+    r_oud, r_nieuw = _rang(oud), _rang(nieuw)
+    lek = []
+    for k in range(1, len(cellen) + 1):
+        for t in combinations(cellen, k):
+            som_t = sum(n_van[g] for g in t)
+            if not 0 < som_t < MIN_N:
+                continue
+            v = vec(set(t))
+            if _rang(nieuw + [v]) == r_nieuw and _rang(oud + [v]) > r_oud:
+                lek.append(set(t))
+    return lek
+
+
+def kies_indeling(
+    groepen: list[tuple], indelingen: list[list[tuple[str, set]]], bekend: list[set] = ()
+) -> list[tuple]:
+    """Privacy voor een verdeling met inhoudelijk logische samenvoegingen in plaats van "overig".
+
+    `indelingen` gaat van fijn naar grof; elke indeling is een lijst (naam, groepen) die samen alle
+    groepen dekken. De eerste indeling waarin elk getoond segment minstens MIN_N telt en geen nieuwe
+    som onder MIN_N af te leiden is (`afleidbaar_klein`), wint. Lege segmenten vallen weg. Geen
+    passende indeling of een totaal onder MIN_N: een lege lijst (het template toont dan niets).
     """
     n_van = {g: int(n) for g, n in groepen if n is not None and n > 0}
-    zicht = {g: n for g, n in n_van.items() if n >= MIN_N}
-    in_blok = set().union(*blokken) if blokken else set()
-    delen = [set(b) & set(n_van) for b in blokken] + [set(n_van) - in_blok]
-
-    def verborgen(b) -> int:
-        return sum(n_van[g] for g in b if g not in zicht)
-
-    while zicht:
-        # binnen een blok, en daarna voor overig als geheel (zoals `onderdruk`)
-        lek = next((b for b in delen if any(g in zicht for g in b) and 0 < verborgen(b) < MIN_N), None)
-        if lek is None and 0 < verborgen(n_van) < MIN_N:
-            lek = set(zicht)
-        if lek is None:
-            break
-        del zicht[min((g for g in zicht if g in lek), key=lambda g: zicht[g])]  # eerste kleinste
-    rest = verborgen(n_van)
-    if not zicht or sum(n_van.values()) < MIN_N:
+    if sum(n_van.values()) < MIN_N:
         return []
-    return list(zicht.items()) + ([(overig, rest)] if rest > 0 else [])
+    for indeling in indelingen:
+        gedekt = set().union(*(s for _, s in indeling))
+        if set(n_van) - gedekt:
+            raise ValueError(f"indeling dekt {sorted(set(n_van) - gedekt)} niet")
+        segs = [(naam, s, sum(n_van.get(g, 0) for g in s)) for naam, s in indeling]
+        segs = [x for x in segs if x[2] > 0]
+        if any(n < MIN_N for _, _, n in segs):
+            continue
+        if afleidbaar_klein(n_van, [s for _, s, _ in segs], list(bekend)):
+            continue
+        return [(naam, n) for naam, _, n in segs]
+    return []
 
 
 def complement_index(ns: list[int]) -> int | None:

@@ -77,9 +77,6 @@ def verberg_kleine_n(D: dict) -> dict:
         nul(s["status_nieuw"], "nv")
     for t in s["rend"]:
         nul(t, "nv", "nv3")
-    for q in s["duur"]:
-        if not q["toon"]:
-            q.update(n=None, aandeel=None)
     for g in D["groepen"]["groepen"]:
         for q in g["groepen"]:
             if not q["toon"]:

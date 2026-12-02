@@ -60,7 +60,7 @@ def test_verborgen_tegels_en_staven_hebben_geen_aandeel(inst):
         for t in D["instroom"]["tegels"]
         if not t["zichtbaar"]
     )
-    assert all(q["aandeel"] is None for q in D["succes"]["duur"] if not q["toon"])
+    assert all(q["n"] >= MIN_N for q in D["succes"]["duur"])  # studieduur: kleine jaren samengevoegd
     # het vergelijkingsaantal wordt "n < 10" in plaats van een los getal (zie het template)
     for k in D["kerncijfers"]:
         if k["id"] != "instroom" and not k.get("leeg"):
