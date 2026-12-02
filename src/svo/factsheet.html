@@ -262,13 +262,13 @@ function spark(host, pts, {fmt = pct, kleur = C.blauw, titel = "Verloop per coho
 // (de naam van de vergelijkingsgroep mag over twee regels), het getal rechts. `groei`: balken vanaf een nullijn (min en plus).
 // `kop`: null = geen kopregel; "" = lege ruimte (zodat alle tegels op dezelfde hoogte uitkomen); tekst = kleine kop boven de balken.
 const LBL_OPL = "deze opleiding", LBL_VGL = VGL, BH = 7, LH = 10.4, KOPH = 11;
-function regels(s, txt, size, maxW, max = 2, w = 400) {
+function regels(s, txt, size, maxW, max = 2, w = 400) {   // max: ongebruikt, behouden voor de aanroepen
   const woorden = txt.split(" "), uit = []; let cur = "";
   woorden.forEach(wd => { const t = cur ? cur + " " + wd : wd;
     if (!cur || tw(s, t, size, w) <= maxW) cur = t; else { uit.push(cur); cur = wd; } });
   if (cur) uit.push(cur);
-  if (uit.length > max) { const rest = uit.slice(max - 1).join(" "); uit.length = max - 1; uit.push(rest); }
-  return uit.map(r => past(s, r, size, maxW, w));
+  uit.forEach((r, i) => { if (!r.includes(" ")) uit[i] = past(s, r, size, maxW, w); });
+  return uit;   // nooit afkappen: een lang label loopt door op een volgende regel (past() alleen voor één woord dat zelf te breed is)
 }
 // hoogte (px) die de balken nodig hebben; hetzelfde in alle tegels, zodat alles op één lijn staat
 function balkHoogte(host, kop, max, vgl = LBL_VGL) {
@@ -359,7 +359,9 @@ function stapelbalken(host, {rijen, kleur, naam = x => x, aria, sbh = SBH}) {
       const bn = tw(s, nm, FS), bp = tw(s, p, FS, 600), ink = {fill: inkt(fill), "text-anchor": "middle"};
       if (bn + 4 + bp <= ruim) lbl(x + ww / 2, mid + 3.2, [[nm + " ", false], [p, true]], ink);
       else if (Math.max(bn, bp) <= ruim && sbh >= 26) { lbl(x + ww / 2, mid - 2, [[nm, false]], ink); lbl(x + ww / 2, mid + 9.5, [[p, true]], ink); }
-      else buiten.push({mid: x + ww / 2, nm, p, fill, tb: tw(s, nm + " ", FS) + bp});
+      else { const wd = nm.split(" "), k = sbh >= 26 ? [...Array(wd.length - 1).keys()].map(i => i + 1).find(i => tw(s, wd.slice(0, i).join(" "), FS) <= ruim && tw(s, wd.slice(i).join(" ") + " " + p, FS) <= ruim) : null;
+        if (k) { lbl(x + ww / 2, mid - 2, [[wd.slice(0, k).join(" "), false]], ink); lbl(x + ww / 2, mid + 9.5, [[wd.slice(k).join(" ") + " ", false], [p, true]], ink); }
+        else buiten.push({mid: x + ww / 2, nm, p, fill, tb: tw(s, nm + " ", FS) + bp}); }
       x += ww; });
     // labels onder de balk: op één regel met een kort streepje naar het segment (het streepje eindigt boven de tekst);
     // raken de labels elkaar, dan een rij met een kleurblokje per segment (in de volgorde van de balk)
@@ -367,7 +369,7 @@ function stapelbalken(host, {rijen, kleur, naam = x => x, aria, sbh = SBH}) {
     const opEen = buiten.map(c => { const cx = Math.min(w - c.tb / 2, Math.max(c.tb / 2, c.mid)); const ok = cx - c.tb / 2 >= rand + 8; rand = cx + c.tb / 2; return ok ? cx : null; });
     let regels = 0;
     if (buiten.length && opEen.every(cx => cx != null)) {
-      buiten.forEach((c, i) => { S("line", {x1: c.mid, x2: c.mid, y1: by + sbh, y2: by + sbh + 4, stroke: C.zwart, "stroke-width": 0.8}, s);
+      buiten.forEach((c, i) => { S("line", {x1: c.mid, x2: c.mid, y1: by + sbh, y2: by + sbh + 3, stroke: C.zwart, "stroke-width": 0.8}, s);
         lbl(opEen[i], by + sbh + 15, [[c.nm + " ", false], [c.p, true]], {fill: C.zwart, "text-anchor": "middle"}).classList.add("onder"); });
       regels = 1;
     } else if (buiten.length) {
@@ -569,10 +571,10 @@ function studieduur(host, sb, sbh = SBH) {
   const RGH = 34;   // px per vergelijking
   const fh = h("div", "grafiek"); fh.style.cssText = `flex:none;height:${rijen.length * RGH}px;margin-top:1.5mm`;
   const fb = h("article", "blok"); fb.style.flex = "none";
-  fb.innerHTML = `<div class="bkop"><div><span class="pil klein blauw">Groepen</span><h2 class="bloktitel" style="font-size:9.6pt">Uitval ${M.master ? "(gestopt zonder diploma)" : "na 1 jaar"} per groep: waar zit een verschil?</h2></div></div>`;
+  fb.innerHTML = `<div class="bkop"><div><span class="pil klein blauw">Groepen</span><h2 class="bloktitel" style="font-size:9.6pt">${M.master ? "Gestopt zonder diploma" : "Uitval na 1 jaar"} per groep: waar zit een verschil?</h2></div></div>`;
   fb.appendChild(fh); body.appendChild(fb);
   const deel = c => c.label.split(" tegen ");
-  const aria = "Uitval per groep. " + rijen.map(r => { const c = r.c, [a, b] = deel(c); return c.d == null ? `${c.label}: te weinig studenten om te vergelijken.` :
+  const aria = (M.master ? "Gestopt per groep. " : "Uitval per groep. ") + rijen.map(r => { const c = r.c, [a, b] = deel(c); return c.d == null ? `${c.label}: te weinig studenten om te vergelijken.` :
     `${c.label}: ${a} ${pct(c.pa)} (n = ${nl(c.na)}), ${b} ${pct(c.pb)} (n = ${nl(c.nb)}): ${c.oordeel}.`; }).join(" ");
   tekenaars.push(() => { const [s, w] = svgIn(fh, aria), lw = 178, nw = 78, ow = 150, bx = lw + nw, tx = 74;
     const bmax = 100, bwmax = w - bx - ow - tx - 6;   // spoor = 0 tot 100%, zoals de tegels

@@ -40,7 +40,7 @@
       "id": "uitval_nieuw",
       "soort": "regel",
       "ratio": 3.862559,
-      "kort": "Uitval 2021 lager dan alle wo-masters",
+      "kort": "Gestopt 2021 lager dan alle wo-masters",
       "kop": "Het aandeel dat zonder diploma stopt binnen 2 jaar ligt in cohort 2021 19 procentpunt lager dan bij alle wo-masters van Demo-instelling (21PL).",
       "tekst": "Cohort 2021: 25% (n = 132) tegen 44% bij alle wo-masters van Demo-instelling (21PL) (n = 422). Verschil 19 procentpunt.",
       "score": 5.793839
@@ -904,7 +904,7 @@
     "noot_duur": "Van de afgestudeerden in de eigen opleiding uit cohorten 2016–2020 (n = 447): studiejaren tot het diploma. Nominale duur: 60 EC = 1 jaar (DUO, Overzicht Erkenningen ho)."
   },
   "groepen": {
-    "kop": "Geen duidelijke verschillen in uitval tussen groepen",
+    "kop": "Geen duidelijke verschillen tussen groepen in gestopt zonder diploma",
     "groepen": [
       {
         "naam": "Geslacht",
@@ -1150,14 +1150,14 @@
     "regels": [
       {
         "id": "uitval_nieuw",
-        "r": "Uitval: nieuwste cohort",
+        "r": "Gestopt: nieuwste cohort",
         "d": "nieuwste cohort (minstens 30) tegen alle wo-masters",
         "drempel": "5 pp",
         "gewicht": "1,5"
       },
       {
         "id": "uitval_vgl",
-        "r": "Uitval: 3 cohorten",
+        "r": "Gestopt: 3 cohorten",
         "d": "laatste 3 cohorten samen tegen alle wo-masters",
         "drempel": "5 pp",
         "gewicht": "1,2"
@@ -1192,7 +1192,7 @@
       },
       {
         "id": "uitval_trend",
-        "r": "Uitval verandert",
+        "r": "Gestopt verandert",
         "d": "laatste 3 cohorten tegen de 3 daarvoor",
         "drempel": "5 pp",
         "gewicht": "0,6"

@@ -370,13 +370,13 @@ def _vgl_stapel(leden: list[list[tuple]], indelingen, bekend) -> tuple[int, list
     return n, aandelen(o) if o else []
 
 
-def oordeel_groep(v: dict | None) -> str | None:
+def oordeel_groep(v: dict | None, master: bool = False) -> str | None:
     """Het oordeel in woorden bij een vast contrast van twee groepen (pagina 4)."""
     if v is None or v["d"] is None:
         return None
     if not v["zeker"]:
         return "geen duidelijk verschil"
-    return f"{pp(v['d'])} {'meer' if v['d'] > 0 else 'minder'} uitval"
+    return f"{pp(v['d'])} {'meer' if v['d'] > 0 else 'minder'} {'gestopt' if master else 'uitval'}"
 
 
 # Namen van de segmenten in de stapelbalken (pagina 3) en wat ze betekenen; het template neemt de namen over
@@ -996,7 +996,7 @@ def bouw_factsheet(
                     "lo": v["lo"] if v else None,
                     "hi": v["hi"] if v else None,
                     "zeker": v["zeker"] if v else False,
-                    "oordeel": oordeel_groep(v),
+                    "oordeel": oordeel_groep(v, is_master),
                     "na": na,
                     "nb": nb,
                     "pa": 100 * ka / na if v else None,
@@ -1009,10 +1009,14 @@ def bouw_factsheet(
     if groot is None:
         groepen_kop = "Te weinig studenten om groepen te vergelijken"
     elif not groot["contrast"]["zeker"] or abs(groot["contrast"]["d"]) < 5:
-        groepen_kop = "Geen duidelijke verschillen in uitval tussen groepen"
+        groepen_kop = (
+            "Geen duidelijke verschillen tussen groepen in gestopt zonder diploma"
+            if is_master
+            else "Geen duidelijke verschillen in uitval tussen groepen"
+        )
     else:
         d_ = groot["contrast"]["d"]
-        groepen_kop = f"Grootste verschil: {groot['contrast']['label']}, {pp(d_)} {'meer' if d_ > 0 else 'minder'} uitval"
+        groepen_kop = f"Grootste verschil: {groot['contrast']['label']}, {pp(d_)} {'meer' if d_ > 0 else 'minder'} {'gestopt' if is_master else 'uitval'}"
     pag_groepen = {
         "kop": groepen_kop,
         "groepen": groepen,
@@ -1045,6 +1049,7 @@ def bouw_factsheet(
     }
 
     # ---- regels (onzekerheidsbewust) ---------------------------------------------------------------------------
+    uit_kort = "Gestopt" if is_master else "Uitval"   # zelfde woord als de tegel
     uitval_zin = (
         f"Het aandeel dat zonder diploma stopt binnen {horizon} jaar"
         if is_master
@@ -1053,12 +1058,12 @@ def bouw_factsheet(
     rend_zin = f"Het aandeel met een diploma binnen {rend_kpi} jaar" + (" (herinschrijvers)" if herinschr else "")
     G = GEWICHT
     regels = [
-        regel("uitval_nieuw", G["uitval_nieuw"], lambda: nieuw_regel(W_UIT, 5, "Uitval", uitval_zin, vgl_kort)),
-        regel("uitval_vgl", G["uitval_vgl"], lambda: vergelijk_regel(W_UIT, 5, "Uitval", uitval_zin, vgl_kort)),
+        regel("uitval_nieuw", G["uitval_nieuw"], lambda: nieuw_regel(W_UIT, 5, uit_kort, uitval_zin, vgl_kort)),
+        regel("uitval_vgl", G["uitval_vgl"], lambda: vergelijk_regel(W_UIT, 5, uit_kort, uitval_zin, vgl_kort)),
         regel(
             "uitval_trend",
             G["uitval_trend"],
-            lambda: trend_regel(pool_trend(pc_o, u_k, u_n), 5, "Uitval", uitval_zin),
+            lambda: trend_regel(pool_trend(pc_o, u_k, u_n), 5, uit_kort, uitval_zin),
         ),
         regel("rend_nieuw", G["rend_nieuw"], lambda: nieuw_regel(W_REND, 5, "Rendement", rend_zin, vgl_kort)),
         regel("rend_vgl", G["rend_vgl"], lambda: vergelijk_regel(W_REND, 5, "Rendement", rend_zin, vgl_kort)),
@@ -1082,7 +1087,7 @@ def bouw_factsheet(
             else vergelijk_regel(W_SW, 3, "Switch", "De switch binnen 1 jaar", vgl_kort),
         ),
         regel("instroom", G["instroom"], lambda: instroom_regel(n_coh, L)),
-        regel("groep_kloof", G["groep_kloof"], lambda: groepkloof_regel(groot, POOL_G5)),
+        regel("groep_kloof", G["groep_kloof"], lambda: groepkloof_regel(groot, POOL_G5, is_master)),
     ]
     uitkomsten = [x for x in regels if x is not None]
     for x in uitkomsten:  # de korte kop in "wat valt op" noemt de groep kort; de tekst eronder noemt de instelling
@@ -1164,9 +1169,9 @@ def bouw_factsheet(
         "vgl_gem": gemiddeld(pc_v),
         "kolommen": kolommen,
         "regels": [
-            {"id": "uitval_nieuw", "r": "Uitval: nieuwste cohort",
+            {"id": "uitval_nieuw", "r": f"{uit_kort}: nieuwste cohort",
              "d": f"nieuwste cohort (minstens {MIN_N_REGEL}) tegen {opl.vgl_type}", "drempel": "5 pp"},
-            {"id": "uitval_vgl", "r": "Uitval: 3 cohorten",
+            {"id": "uitval_vgl", "r": f"{uit_kort}: 3 cohorten",
              "d": f"laatste 3 cohorten samen tegen {opl.vgl_type}", "drempel": "5 pp"},
             {"id": "rend_nieuw", "r": "Rendement: nieuwste cohort",
              "d": f"nieuwste cohort (minstens {MIN_N_REGEL}) tegen {opl.vgl_type}", "drempel": "5 pp"},
@@ -1180,7 +1185,7 @@ def bouw_factsheet(
              "d": "laatste cohort tegen het gemiddelde van de 3 daarvoor", "drempel": "20%"},
             {"id": "groep_kloof", "r": "Verschil tussen groepen",
              "d": "grootste vaste vergelijking (deze pagina)", "drempel": "10 pp"},
-            {"id": "uitval_trend", "r": "Uitval verandert",
+            {"id": "uitval_trend", "r": f"{uit_kort} verandert",
              "d": "laatste 3 cohorten tegen de 3 daarvoor", "drempel": "5 pp"},
             {"id": "rend_trend", "r": "Rendement verandert",
              "d": "laatste 3 cohorten tegen de 3 daarvoor", "drempel": "5 pp"},

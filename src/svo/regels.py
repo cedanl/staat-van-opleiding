@@ -446,7 +446,7 @@ def instroom_regel(n_coh: Callable[[int], int], L: int) -> dict | None:
     }
 
 
-def groepkloof_regel(groot: dict | None, pool_g5: list[int]) -> dict | None:
+def groepkloof_regel(groot: dict | None, pool_g5: list[int], master: bool = False) -> dict | None:
     """Het grootste verschil tussen groepen op de groepenpagina (drempel 10 procentpunt)."""
     if groot is None:
         return None
@@ -457,9 +457,9 @@ def groepkloof_regel(groot: dict | None, pool_g5: list[int]) -> dict | None:
     return {
         "ratio": abs(g["d"]) / 10,
         "kort": f"Verschil bij {groot['naam'].lower()}",
-        "kop": f"Verschil in uitval: {g['label']} {pp(g['d'])}.",
+        "kop": f"Verschil in {'aandeel gestopt' if master else 'uitval'}: {g['label']} {pp(g['d'])}.",
         "tekst": (
-            f"{g['label']}: {pp(g['d'])} {'meer' if meer else 'minder'} uitval "
+            f"{g['label']}: {pp(g['d'])} {'meer' if meer else 'minder'} {'gestopt' if master else 'uitval'} "
             f"(n = {g['na']} en {g['nb']}, cohorten {periode(pool_g5)})."
         ),
     }
