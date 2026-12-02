@@ -335,3 +335,15 @@ def test_verrijk_telt_student_met_twee_eerstejaarsinschrijvingen_in_een_jaar_nie
     v = verrijk(inst, c0, horizon=2)
     assert v.height == c0.height
     assert v.select("pnr", "code").is_unique().all()
+
+
+def test_hbo_bachelor_toont_studieduur_in_plaats_van_doorstroom(instelling):
+    # een hogeschool heeft weinig masters; de stap naar een wo-master ligt buiten de instelling (en haar 1CHO)
+    from svo.blokken import bouw_factsheet
+    from svo.cohort import kies_opleiding
+
+    D = bouw_factsheet(instelling, kies_opleiding(instelling, "B Fixture Bedrijf"))
+    assert D["meta"]["type"] == "hbo_ba"
+    assert D["succes"]["door"] is None
+    assert "Doorstroom" not in [x["t"] for x in D["definities"]]
+    assert D["succes"]["duur_kop"]  # de studieduur staat er (of de reden dat hij te klein is)

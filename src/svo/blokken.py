@@ -462,6 +462,9 @@ def bouw_na_1_jaar(coh: pl.DataFrame, leden: list[pl.DataFrame], pcs: list[dict]
     }
 
 
+DOORSTROOM_TYPES = ("wo_ba", "ad")
+
+
 # ---- hoofdfunctie ---------------------------------------------------------------------------------------------------
 def bouw_factsheet(
     inst: Instelling, opl: Opleiding, assets: str | None = None, logo: str | None = None
@@ -896,9 +899,10 @@ def bouw_factsheet(
         else None
     )
 
-    door = None
-    if not is_master:
-        door = bouw_doorstroom(inst, opl, coh, vgl)
+    # doorstroom na het diploma bij de instelling: wo-bachelor naar een master, Ad naar een hbo-bachelor. Niet bij
+    # een hbo-bachelor: een hogeschool heeft weinig masters en de stap naar een wo-master valt buiten de instelling
+    # (en buiten haar 1CHO); daar staat de studieduur van de afgestudeerden.
+    door = bouw_doorstroom(inst, opl, coh, vgl) if opl.type in DOORSTROOM_TYPES else None
 
     rk = next((r for r in rend_nieuw if r["k"] == rend_kpi and not r["leeg"] and r["o"] is not None), None)
     rk = rk or next((r for r in rend_nieuw if not r["leeg"] and r["o"] is not None), None)
@@ -1265,7 +1269,7 @@ def bouw_factsheet(
                 "d": "in jaar 2 nog ingeschreven bij deze opleiding (of al diploma).",
             }
         )
-    if not is_master:
+    if door is not None:
         definities.append(
             {
                 "t": "Doorstroom",

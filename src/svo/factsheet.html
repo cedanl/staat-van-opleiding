@@ -531,7 +531,11 @@ function balklijst(host, {items, rest, totaal, kleur=C.blauw, leegTekst}) {
   blok(g, {pil:"Rendement", kleur:2, kop:sb.rend_kop, extra: rk, noot: sb.noot_rend});
   // doorstroom (bachelor en Ad) of gestopt (master): een tegel in dezelfde opbouw als op pagina 1
   const ex = h("div"); ex.style.cssText = "flex:none;display:flex;flex-direction:column;margin-top:2.5mm";
-  if (e1) {
+  if (e1 && !sb.door) {   // hbo-bachelor: studieduur van de afgestudeerden (de doorstroom naar een master ligt buiten de instelling)
+    blok(g, {pil:"Studieduur", kleur:3, kop:sb.duur_kop, illu:"kalender", noot:sb.noot_duur, leeg: sb.duur_leeg,
+      extra: (() => { const e = h("div", "grafiek"); e.style.cssText = "flex:none;height:60px;margin-top:2.5mm";
+        const teken = () => { e.innerHTML = ""; studieduur(e, sb, P3.sbh); }; P3.teken.push(teken); tekenaars.push(teken); return e; })()});
+  } else if (e1) {
     const ob = sb.door;
     const vervolg = ob.vervolg || (M.type === "ad" ? "bachelor" : "master");
     if (ob.leeg) blok(g, {pil:"Doorstroom", kleur:3, kop:`Doorstroom naar een ${vervolg}`, leeg:ob.leeg});

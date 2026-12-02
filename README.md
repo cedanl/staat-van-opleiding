@@ -16,8 +16,10 @@ Gepoolde cijfers van 3 cohorten staan als kleine context eronder. Maximaal 4 bee
 2. **Instroom**: nieuwste cohort groot, met staafjes per cohort vanaf 0 (master: ook herkomst), samenstelling tegen de vergelijkingsgroep, woonplaats
 3. **Studiesucces**: vier blokken, elk met precies één beeld en een kop die het antwoord geeft. Ad en bachelor: waar
    staat het nieuwste cohort na 1 jaar (stapelbalk, opleiding tegen vergelijking), waar na nominaal + 1 (zelfde vorm),
-   rendement per venster (3/4/5 jaar: per venster twee horizontale balken zoals op de tegels) en doorstroom naar een
-   master (tegel in de opbouw van pagina 1). Master: studieduur (stapelbalk), stand na nominaal + 1, rendement per
+   rendement per venster (3/4/5 jaar: per venster twee horizontale balken zoals op de tegels) en doorstroom bij de
+   instelling (wo-bachelor naar een master, Ad naar een hbo-bachelor; tegel in de opbouw van pagina 1). Een hbo-bachelor
+   krijgt daar de studieduur van de afgestudeerden: een hogeschool heeft weinig masters en de stap naar een wo-master
+   valt buiten de instelling (en haar 1CHO), dus doorstroom zou bijna altijd 0% zijn. Master: studieduur (stapelbalk), stand na nominaal + 1, rendement per
    venster en gestopt zonder diploma. Stapelbalken hebben directe labels (naam en percentage), geen legenda
 4. **Groepen en bijlage**: per vaste vergelijking (bijv. mannen tegen vrouwen) twee balken met percentage en n en het
    oordeel in woorden ("18 procentpunt meer uitval" of "geen duidelijk verschil"; het 95%-interval staat alleen in de

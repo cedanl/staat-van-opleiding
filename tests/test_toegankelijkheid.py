@@ -30,7 +30,9 @@ def test_pagina_3_heeft_vier_blokken_met_elk_een_beeld(browser, basis):
     page, _ = laad(browser, basis)
     blokken = page.evaluate(BLOKKEN_JS)
     assert len(blokken) == 4
-    assert [b["beelden"] for b in blokken if not b["leeg"]] == [1] * len(blokken)
+    gevuld = [b["beelden"] for b in blokken if not b["leeg"]]
+    assert gevuld == [1] * len(gevuld) and len(gevuld) >= 3  # hbo-bachelor: studieduur kan te klein zijn
+    assert blokken[3]["kop"].lower().startswith("studieduur") or "afgestudeerden" in blokken[3]["kop"]
     tekst = page.evaluate("document.querySelectorAll('.page')[2].innerText")
     assert "vooropleiding" not in tekst.lower()  # uitkomst per vooropleiding is van pagina 3 af
     assert "vóór 1 februari" not in tekst
