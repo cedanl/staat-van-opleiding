@@ -11,7 +11,7 @@ import pytest
 
 from svo import cli, render
 from svo.blokken import bouw_factsheet
-from svo.cohort import kies_opleiding, lees_instelling
+from svo.cohort import kies_opleiding
 from svo.export import naar_json
 from svo.logo import logo_data_uri
 
@@ -19,19 +19,6 @@ FIXTURE = Path(__file__).parent / "fixtures" / "synthetisch_1cho.csv"
 DEMO_LOGO = Path(__file__).parent / "fixtures" / "demo-logo.svg"
 LANG = "Hogeschool van Arnhem en Nijmegen"
 NETWERK = re.compile(r"^(https?|wss?)://")
-
-
-@pytest.fixture(scope="module")
-def instelling():
-    return lees_instelling(FIXTURE)
-
-
-@pytest.fixture(scope="module")
-def basis(instelling):
-    """Datamodel van een bachelor met een instroomgroei voor opleiding en vergelijking (zelf ingevuld)."""
-    D = bouw_factsheet(instelling, kies_opleiding(instelling, "B Fixture Bedrijf"))
-    D["instroom"]["nieuw"]["d"], D["instroom"]["nieuw"]["d_vgl"] = 30.0, -10.0
-    return D
 
 
 # ---- vergelijkingsgroep krijgt de instellingsnaam ---------------------------------------------------------------
@@ -111,20 +98,6 @@ def test_cli_logo_via_omgeving_en_optie(monkeypatch):
 
 
 # ---- het template in een echte browser, zonder netwerk -----------------------------------------------------------
-@pytest.fixture
-def browser():
-    pw = pytest.importorskip("playwright.sync_api")
-    ctx = pw.sync_playwright().start()
-    try:
-        b = ctx.chromium.launch()
-    except pw.Error:
-        ctx.stop()
-        pytest.skip("Chromium niet geinstalleerd")
-    yield b
-    b.close()
-    ctx.stop()
-
-
 def laad(browser, D):
     """Open het template met `D`; blokkeer alle netwerkverzoeken en geef (pagina, geblokkeerde urls) terug."""
     geblokkeerd: list[str] = []
