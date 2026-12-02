@@ -845,6 +845,7 @@
       }
     ],
     "rend_kop": "Binnen 2 jaar haalt 70% van cohort 2021 een diploma, tegen 50% bij alle wo-masters van Demo-instelling (21PL)",
+    "uitval_kop": "25% van cohort 2021 stopt zonder diploma binnen 2 jaar",
     "duur": [
       {
         "jr": 1,
@@ -1054,7 +1055,7 @@
     "gem": 25.199362,
     "venster": "2017–2021",
     "wat": "gestopt zonder diploma binnen 2 jaar",
-    "noot": "Cohorten 2017–2021 samen (n = 627). Balken: aandeel dat zonder diploma gestopt is, per vaste vergelijking van twee groepen. Een verschil telt alleen als het buiten het toeval valt (het 95%-betrouwbaarheidsinterval van het verschil raakt de nul niet); anders staat er 'geen duidelijk verschil'. 95%-interval van het verschil in procentpunt: mannen tegen vrouwen −14 tot 1; ouder dan 24 tegen 24 of jonger −3 tot 11; internationaal tegen Nederlands −13 tot 8; elders tegen eigen bachelor −7 tot 8. Groepen onder 10 (en zo nodig de kleinste andere) tonen we niet."
+    "noot": "Cohorten 2017–2021 samen (n = 627). Balken: aandeel dat zonder diploma gestopt is. Geen duidelijk verschil: het 95%-betrouwbaarheidsinterval van het verschil raakt de nul (in procentpunt: geslacht −14 tot 1; leeftijd −3 tot 11; herkomst −13 tot 8; vorige opleiding −7 tot 8). Groepen onder 10 (en zo nodig de kleinste andere) tonen we niet."
   },
   "bijlage": {
     "opl": [

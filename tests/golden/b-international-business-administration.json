@@ -751,6 +751,7 @@
       }
     ],
     "rend_kop": "Binnen 4 jaar haalt 13% van cohort 2019 een diploma, tegen 10% bij alle wo-bachelors van Demo-instelling (21PL)",
+    "uitval_kop": "83% van cohort 2022 stopt zonder diploma binnen 4 jaar",
     "duur": [
       {
         "jr": 1,
@@ -1052,7 +1053,7 @@
     "gem": 82.401656,
     "venster": "2018–2022",
     "wat": "uitval na 1 jaar",
-    "noot": "Cohorten 2018–2022 samen (n = 483). Balken: aandeel dat na 1 jaar uitvalt, per vaste vergelijking van twee groepen. Een verschil telt alleen als het buiten het toeval valt (het 95%-betrouwbaarheidsinterval van het verschil raakt de nul niet); anders staat er 'geen duidelijk verschil'. 95%-interval van het verschil in procentpunt: mannen tegen vrouwen −11 tot 4; ouder dan 19 tegen 19 of jonger −9 tot 5; internationaal tegen Nederlands 15 tot 22; eerder in het ho tegen nieuw −8 tot 6. Groepen onder 10 (en zo nodig de kleinste andere) tonen we niet."
+    "noot": "Cohorten 2018–2022 samen (n = 483). Balken: aandeel dat na 1 jaar uitvalt. Geen duidelijk verschil: het 95%-betrouwbaarheidsinterval van het verschil raakt de nul (in procentpunt: geslacht −11 tot 4; leeftijd −9 tot 5; herkomst 15 tot 22; ervaring in het ho −8 tot 6). Groepen onder 10 (en zo nodig de kleinste andere) tonen we niet."
   },
   "bijlage": {
     "opl": [

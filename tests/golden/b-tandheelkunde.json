@@ -547,7 +547,7 @@
     "noot": "Stand op 1 oktober van jaar 2, cohort 2022, tegen alle wo-bachelors van Demo-instelling (21PL) in hetzelfde cohort. Nog in de opleiding = ingeschreven in deze opleiding of al diploma. Gewisseld = naar een andere opleiding op hetzelfde niveau. Cellen onder 10 (en zo nodig de kleinste andere) vallen onder overig."
   },
   "succes": {
-    "kop": "Cohort 2019, 4 jaar na instroom: de verdeling over diploma, nog bezig, switch en uitval",
+    "kop": "Cohort 2019, 4 jaar na instroom: 67% is gestopt zonder diploma",
     "horizon": 4,
     "statussen": [
       "Diploma eigen opleiding",
@@ -745,6 +745,7 @@
       }
     ],
     "rend_kop": "Binnen 4 jaar haalt 15% van cohort 2019 een diploma, tegen 9% bij alle wo-bachelors van Demo-instelling (21PL)",
+    "uitval_kop": "79% van cohort 2022 stopt zonder diploma binnen 4 jaar",
     "duur": [
       {
         "jr": 1,
@@ -1051,7 +1052,7 @@
     "gem": 79.846939,
     "venster": "2018–2022",
     "wat": "uitval na 1 jaar",
-    "noot": "Cohorten 2018–2022 samen (n = 392). Balken: aandeel dat na 1 jaar uitvalt, per vaste vergelijking van twee groepen. Een verschil telt alleen als het buiten het toeval valt (het 95%-betrouwbaarheidsinterval van het verschil raakt de nul niet); anders staat er 'geen duidelijk verschil'. 95%-interval van het verschil in procentpunt: mannen tegen vrouwen −4 tot 12; ouder dan 19 tegen 19 of jonger 0 tot 16; internationaal tegen Nederlands 3 tot 27; eerder in het ho tegen nieuw −8 tot 10. Groepen onder 10 (en zo nodig de kleinste andere) tonen we niet."
+    "noot": "Cohorten 2018–2022 samen (n = 392). Balken: aandeel dat na 1 jaar uitvalt. Geen duidelijk verschil: het 95%-betrouwbaarheidsinterval van het verschil raakt de nul (in procentpunt: geslacht −4 tot 12; leeftijd 0 tot 16; herkomst 3 tot 27; ervaring in het ho −8 tot 10). Groepen onder 10 (en zo nodig de kleinste andere) tonen we niet."
   },
   "bijlage": {
     "opl": [

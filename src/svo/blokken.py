@@ -645,18 +645,25 @@ def bouw_factsheet(
         rend_kop = f"Binnen {rk['k']} jaar haalt {pct(rk['o'])} van cohort {rk['jaar']} een diploma" + (
             f", tegen {pct(rk['v'])} bij {vgl_kort}" if rk["v"] is not None else ""
         )
-    pag_succes = {
-        "kop": (
-            "Studiesucces nog niet waarneembaar"
-            if status_nieuw is None
-            else f"Cohort {status_nieuw['jaar']}, {horizon} jaar na instroom: "
-            + (
-                f"{pct(dip_o)} heeft een diploma van deze opleiding"
-                if dip_o is not None
-                else "de verdeling over diploma, nog bezig, switch en uitval"
-            )
+    uit_o = next((q["aandeel"] for q in (status_nieuw or {}).get("delen", []) if q["groep"] == "Uitval"), None)
+    if status_nieuw is None:
+        status_kop = "Studiesucces nog niet waarneembaar"
+    else:
+        status_kop = f"Cohort {status_nieuw['jaar']}, {horizon} jaar na instroom: " + (
+            f"{pct(dip_o)} heeft een diploma van deze opleiding"
             + (f"; {pct(dip_v)} bij {vgl_kort}" if dip_v is not None else "")
-        ),
+            if dip_o is not None
+            else f"{pct(uit_o)} is gestopt zonder diploma"
+            if uit_o is not None
+            else "de verdeling over diploma, nog bezig, switch en uitval"
+        )
+    uitval_kop = (
+        f"{uitval_label} nog niet waarneembaar"
+        if W_UIT is None
+        else f"{pct(W_UIT['o'])} van cohort {W_UIT['jaar']} stopt zonder diploma binnen {horizon} jaar"
+    )
+    pag_succes = {
+        "kop": status_kop,
         "horizon": horizon,
         "statussen": list(STATUSSEN),
         "status_nieuw": status_nieuw,
@@ -664,6 +671,7 @@ def bouw_factsheet(
         "pool_venster": f"{min(pool_j)}–{max(st_c)}" if st_c else "",
         "rend": rend_nieuw,
         "rend_kop": rend_kop,
+        "uitval_kop": uitval_kop,
         "duur": duur_t,
         "duur_kop": (
             "Te weinig afgestudeerden voor de studieduur"
@@ -821,19 +829,18 @@ def bouw_factsheet(
             )
             + "Balken: aandeel dat "
             + ("zonder diploma gestopt is" if is_master else "na 1 jaar uitvalt")
-            + ", per vaste vergelijking van twee groepen. Een verschil telt alleen als het buiten het toeval valt "
-            "(het 95%-betrouwbaarheidsinterval van het verschil raakt de nul niet); anders staat er "
-            "'geen duidelijk verschil'. "
+            + ". Geen duidelijk verschil: het 95%-betrouwbaarheidsinterval van het verschil raakt de nul"
             + (
-                "95%-interval van het verschil in procentpunt: "
+                " (in procentpunt: "
                 + "; ".join(
-                    f"{g['contrast']['label']} {nl(g['contrast']['lo'])} tot {nl(g['contrast']['hi'])}".replace("-", "−")
+                    f"{g['naam'].lower()} {nl(g['contrast']['lo'])} tot {nl(g['contrast']['hi'])}".replace("-", "−")
                     for g in cz
                 )
-                + ". "
+                + ")"
                 if cz
                 else ""
             )
+            + ". "
             + f"Groepen onder {MIN_N} (en zo nodig de kleinste andere) tonen we niet."
         ),
     }
