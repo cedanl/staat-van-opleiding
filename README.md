@@ -21,9 +21,11 @@ Gepoolde cijfers van 3 cohorten staan als kleine context eronder. Maximaal 4 bee
    venster en gestopt zonder diploma. Stapelbalken hebben directe labels (naam en percentage), geen legenda
 4. **Groepen en bijlage**: per vaste vergelijking (bijv. mannen tegen vrouwen) twee balken met percentage en n en het
    oordeel in woorden ("18 procentpunt meer uitval" of "geen duidelijk verschil"; het 95%-interval staat alleen in de
-   noot), kengetallen van de laatste 6 cohorten, definities en regels in kleine tekst
+   noot); een groep onder 10 gaat samen met een verwante groep (havo en vwo, of de leeftijden ernaast), en lukt dat
+   niet veilig, dan staat er "te weinig studenten om te vergelijken". Kengetallen van de laatste 6 cohorten, definities en regels in kleine tekst
 
-Percentages in balken staan op een spoor van 0 tot 100% (alleen de instroomgroei schaalt naar de grootste waarde).
+Percentages in balken staan op een spoor van 0 tot 100%; de instroomgroei staat op een symmetrische schaal van
+minstens −25% tot +25%. Noten onder een beeld leggen precies de getoonde groepen uit.
 
 Toegankelijkheid: niets kleiner dan 7 pt, tekstcontrast minstens 4,5:1 (WCAG AA; in gekleurde segmenten wit of zwart
 naar contrast), `lang="nl"`, documenttitel "Factsheet {opleiding} · {instelling}", een getagde PDF met bladwijzers en
@@ -107,12 +109,21 @@ draait niet automatisch, zodat renderen offline werkt).
 | Vergelijkingsgroep | "instelling" | zelfde type, zelfde nominale duur, zelfde vorm, zonder de opleiding zelf. |
 | Nominale duur | niet aanwezig | DUO-studielast (zie hierboven). |
 
-Verder: geen vo-blokken voor masters, privacyregel n < 10 overal. In stapelbalken gaat een kleine groep samen met
-een verwante groep (bijv. gewisseld + nog in de opleiding = "studeert nog", diploma eigen + elders = "diploma"), van
-fijn naar grof; `regels.kies_indeling` neemt de eerste indeling waarin geen som onder 10 af te leiden is uit het totaal,
-de segmenten en de sommen die elders in het factsheet staan (rendement, uitval, switch). Er is geen "overig". één vensterconventie (nieuwste cohort per indicator, met
-jaar en n, plus de laatste 3 cohorten samen als context). Sparklines en gemiddelden dragen geen n per punt;
-punten onder 10 ontbreken. Het percentage doorstroom naar een master verdwijnt bij minder dan 10 doorstromers.
+Verder: geen vo-blokken voor masters. Privacy: een percentage staat er vanaf n = 10 (ook als teller of complement
+kleiner is, bijv. doorstroom); kleinere groepen en cellen staan er niet. In stapelbalken en op de groepenpagina gaat een
+kleine groep samen met een verwante groep (bijv. gewisseld + nog in de opleiding = "studeert nog"), van fijn naar
+grof; `regels.kies_indeling` neemt de eerste indeling waarin met een exacte toets geen som onder 10 af te leiden is uit
+het totaal, de segmenten en de sommen die elders in het factsheet staan. Gepoolde vensters (3 cohorten samen) en
+gemiddelden laten cohorten onder 10 weg en noemen de cohorten die meetellen. Eén vensterconventie (nieuwste cohort per
+indicator, met jaar en n, plus de laatste 3 cohorten samen als context); sparklinepunten onder 10 ontbreken.
+
+**Tussen factsheets** (`--alle`): de vergelijkingsgroep is "de instelling zonder deze opleiding". Zonder maatregel volgt
+uit factsheet X (eigen cijfer + vergelijking) het groepstotaal, en daarmee uit de vergelijking van een kleine
+opleiding Z haar verborgen cijfers (in de demodata o.a. "nog bezig" van 1 tot 4 studenten). Daarom telt de vergelijking
+alleen op wat elke andere opleiding zelf mag tonen (`regels.vgl_verdeling`, `blokken.vgl_samenstelling`): opleidingen
+of cohorten onder 10 tellen niet mee, en de vergelijking toont een groep alleen als elke meegetelde opleiding die zelf
+apart toont. Prijs: de vergelijkingsbalken zijn soms grover (bijv. "diploma | nog geen diploma") en kleine opleidingen
+ontbreken in de vergelijking. Zie `tests/test_tussen_factsheets.py`.
 
 ## Voorbeelden
 
