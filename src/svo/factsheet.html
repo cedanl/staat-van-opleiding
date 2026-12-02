@@ -275,7 +275,7 @@ function staafjes(host, pts, titel) {
 // twee balkjes onder elkaar: de opleiding en de vergelijkingsgroep (zelfde cohort); het label staat boven de balk
 // (de naam van de vergelijkingsgroep mag over twee regels), het getal rechts. `groei`: balken vanaf een nullijn (min en plus).
 // `kop`: null = geen kopregel; "" = lege ruimte (zodat alle tegels op dezelfde hoogte uitkomen); tekst = kleine kop boven de balken.
-const LBL_OPL = "deze opleiding", LBL_VGL = VGL, BH = 7, LH = 10.4, KOPH = 11;
+const LBL_OPL = "deze opleiding", LBL_VGL = VGL, BH = 7, LH = 10.4, KOPH = 11, R = 36;   // R: ruimte rechts voor het getal; een label loopt nooit in die kolom
 function regels(s, txt, size, maxW, max = 2, w = 400) {   // max: ongebruikt, behouden voor de aanroepen
   const woorden = txt.split(" "), uit = []; let cur = "";
   woorden.forEach(wd => { const t = cur ? cur + " " + wd : wd;
@@ -286,7 +286,7 @@ function regels(s, txt, size, maxW, max = 2, w = 400) {   // max: ongebruikt, be
 }
 // hoogte (px) die de balken nodig hebben; hetzelfde in alle tegels, zodat alles op één lijn staat
 function balkHoogte(host, kop, max, vgl = LBL_VGL) {
-  const [s] = svgIn(host, false), n = regels(s, vgl, FS, host.getBoundingClientRect().width, max).length; s.remove();
+  const [s] = svgIn(host, false), n = regels(s, vgl, FS, host.getBoundingClientRect().width - R, max).length; s.remove();
   return (kop !== null ? KOPH : 0) + 3 + LH + 1 + BH + 4 + n * LH + 1 + BH + 3;
 }
 // Percentages staan op een spoor van 0 tot 100%, zodat een klein verschil er ook klein uitziet; alleen de groei
@@ -298,7 +298,7 @@ function vergelijkBalk(host, rijen, opt = {}) {
 }
 // twee balken in een bestaande svg vanaf hoogte `top` (zie vergelijkBalk)
 function balkenIn(s, w, top, rijen, {kop = null, groei = false, fmt = pct, max = 2, kopVet = false} = {}) {
-  const R = 36, bw = w - R, waarden = rijen.map(r => r.val).filter(v => v != null);
+  const bw = w - R, waarden = rijen.map(r => r.val).filter(v => v != null);
   let y0 = top;
   if (kop !== null) { if (kop) T(s, 0, top + 8.5, kop, {"font-size": FS, ...(kopVet ? {"font-weight": 600, fill: C.zwart} : {fill: C.g600})}); y0 = top + KOPH; }
   // groei: een vaste, symmetrische schaal van minstens −25% tot +25% met de nullijn in het midden, zodat een kleine
@@ -307,7 +307,7 @@ function balkenIn(s, w, top, rijen, {kop = null, groei = false, fmt = pct, max =
   const x0 = groei ? bw / 2 : 0, sc = bw / tot;
   let y = y0 + 3;
   rijen.forEach(r => {
-    const lab = regels(s, r.label, FS, w, max);
+    const lab = regels(s, r.label, FS, bw, max);
     lab.forEach((t, i) => T(s, 0, y + LH - 2 + i * LH, t, {"font-size": FS, fill: C.zwart}));
     const by = y + lab.length * LH + 1;
     S("rect", {x: 0, y: by, width: bw, height: BH, rx: BH / 2, fill: "rgba(0,0,0,.07)"}, s);
