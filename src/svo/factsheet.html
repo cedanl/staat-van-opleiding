@@ -519,12 +519,13 @@ function balklijst(host, {items, rest, totaal, kleur=C.blauw, leegTekst}) {
   const ex = h("div"); ex.style.cssText = "flex:none;display:flex;flex-direction:column;margin-top:2.5mm";
   if (e1) {
     const ob = sb.door;
-    if (ob.leeg) blok(g, {pil:"Doorstroom", kleur:3, kop:"Doorstroom naar een master", leeg:ob.leeg});
+    const vervolg = ob.vervolg || (M.type === "ad" ? "bachelor" : "master");
+    if (ob.leeg) blok(g, {pil:"Doorstroom", kleur:3, kop:`Doorstroom naar een ${vervolg}`, leeg:ob.leeg});
     else {
-      const t = tegel(ex, {label:"Direct naar een master", kleur:"c3", groot:32, chip:`Gediplomeerden · n = ${nl(ob.n)}`, balkKop:null,
+      const t = tegel(ex, {label:`Direct naar een ${vervolg}`, kleur:"c3", groot:32, chip:`Gediplomeerden · n = ${nl(ob.n)}`, balkKop:null,
         getal: ob.direct == null ? "&lt; " + M.min_n : pct(ob.direct),
         balken: [{label: LBL_OPL, val: ob.direct, fill: C.blauw, leeg: "n < " + M.min_n}, {label: LBL_VGL, val: ob.vgl, fill: C.oranje, leeg: "n < " + M.min_n}],
-        voetAuto: true, voet: ob.lijst.length ? `Meest gekozen: ${ob.lijst.slice(0, 3).map(x => `<b>${esc(x.naam)}</b> (${nl(x.n)})`).join(", ")}` : `Geen master met ${M.min_n} of meer doorstromers.`});
+        voetAuto: true, voet: ob.lijst.length ? `Meest gekozen: ${ob.lijst.slice(0, 3).map(x => `<b>${esc(x.naam)}</b> (${nl(x.n)})`).join(", ")}` : `Geen ${vervolg} met ${M.min_n} of meer doorstromers.`});
       blok(g, {pil:"Doorstroom", kleur:3, kop:ob.kop, extra:ex, noot:ob.noot});
     }
   } else {

@@ -1234,7 +1234,11 @@ def bouw_factsheet(
         definities.append(
             {
                 "t": "Doorstroom",
-                "d": "na het bachelordiploma naar een master; telt niet als switch.",
+                "d": (
+                    "na het Ad-diploma naar een hbo-bachelor van de instelling; telt niet als switch."
+                    if opl.type == "ad"
+                    else "na het bachelordiploma naar een master; telt niet als switch."
+                ),
             }
         )
     definities += [
@@ -1344,9 +1348,19 @@ def herkomst_master(inst: Instelling, opl: Opleiding, coh: pl.DataFrame) -> pl.D
 
 
 def bouw_doorstroom(inst: Instelling, opl: Opleiding, coh: pl.DataFrame, vgl: pl.DataFrame) -> dict:
-    """Doorstroom van bachelor naar een master bij de instelling (telt niet als switch)."""
+    """Doorstroom na het diploma naar een vervolgopleiding bij de instelling (telt niet als switch).
+
+    Bachelor: naar een master. Ad: naar een hbo-bachelor (de gebruikelijke vervolgstap).
+    """
     L = inst.L
-    master_ins = inst.ins.filter(pl.col("laag") == "master").select(
+    if opl.type == "ad":
+        vervolg, mv, diploma = "bachelor", "Bachelors", "het Ad-diploma"
+        codes = inst.r.filter(pl.col("type") == "hbo_ba")["code"].unique().to_list()
+        doel = pl.col("code").is_in(codes)
+    else:
+        vervolg, mv, diploma = "master", "Masters", "het bachelordiploma"
+        doel = pl.col("laag") == "master"
+    master_ins = inst.ins.filter(doel).select(
         "pnr", pl.col("jaar").alias("mjaar"), pl.col("code").alias("mcode"), "_i"
     )
 
@@ -1382,9 +1396,10 @@ def bouw_doorstroom(inst: Instelling, opl: Opleiding, coh: pl.DataFrame, vgl: pl
         rest = None
     # een percentage met n >= MIN_N mag, ook bij een kleine teller (besluit privacy, zie README)
     vgl_ok = v["n"] >= MIN_N
-    kop = f"{pct(100 * o['direct'] / o['n'])} van de gediplomeerden begint binnen 1 jaar aan een master bij de instelling"
+    kop = f"{pct(100 * o['direct'] / o['n'])} van de gediplomeerden begint binnen 1 jaar aan een {vervolg} bij de instelling"
     return {
         "kop": kop,
+        "vervolg": vervolg,
         "direct": 100 * o["direct"] / o["n"],
         "ooit": 100 * o["ooit"] / o["n"],
         "n": o["n"],
@@ -1392,9 +1407,9 @@ def bouw_doorstroom(inst: Instelling, opl: Opleiding, coh: pl.DataFrame, vgl: pl
         "lijst": [{"naam": zonder_prefix(nm), "n": n} for nm, n in top],
         "rest": rest,
         "noot": (
-            f"Eerstejaars van deze opleiding met het bachelordiploma (alle cohorten, n = {nl(o['n'])}). "
-            "Direct = masterinschrijving bij de instelling uiterlijk het studiejaar na het diploma; "
+            f"Eerstejaars van deze opleiding met {diploma} (alle cohorten, n = {nl(o['n'])}). "
+            f"Direct = {vervolg}inschrijving bij de instelling uiterlijk het studiejaar na het diploma; "
             + f"ooit: {pct(100 * o['ooit'] / o['n'])}. "
-            + f"Masters onder {MIN_N} vallen onder andere."
+            + f"{mv} onder {MIN_N} vallen onder andere."
         ),
     }

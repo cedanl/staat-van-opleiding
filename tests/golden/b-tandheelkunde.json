@@ -722,6 +722,7 @@
     "nominaal": 3,
     "door": {
       "kop": "19% van de gediplomeerden begint binnen 1 jaar aan een master bij de instelling",
+      "vervolg": "master",
       "direct": 18.905473,
       "ooit": 50.248756,
       "n": 201,
