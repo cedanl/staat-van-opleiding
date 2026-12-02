@@ -555,7 +555,7 @@ function studieduur(host, sb) {
   fb.innerHTML = `<div class="bkop"><div><span class="pil klein blauw">Groepen</span><h2 class="bloktitel" style="font-size:9.6pt">Uitval ${M.master ? "(gestopt zonder diploma)" : "na 1 jaar"} per groep: waar zit een verschil?</h2></div></div>`;
   fb.appendChild(fh); body.appendChild(fb);
   const deel = c => c.label.split(" tegen ");
-  const aria = "Uitval per groep. " + rijen.map(r => { const c = r.c, [a, b] = deel(c); return c.d == null ? `${c.label}: te weinig studenten.` :
+  const aria = "Uitval per groep. " + rijen.map(r => { const c = r.c, [a, b] = deel(c); return c.d == null ? `${c.label}: te weinig studenten om te vergelijken.` :
     `${c.label}: ${a} ${pct(c.pa)} (n = ${nl(c.na)}), ${b} ${pct(c.pb)} (n = ${nl(c.nb)}): ${c.oordeel}.`; }).join(" ");
   tekenaars.push(() => { const [s, w] = svgIn(fh, aria), lw = 178, nw = 78, ow = 150, bx = lw + nw, tx = 74;
     const bmax = 100, bwmax = w - bx - ow - tx - 6;   // spoor = 0 tot 100%, zoals de tegels
@@ -563,7 +563,7 @@ function studieduur(host, sb) {
       S("line", {x1: 0, x2: w, y1: y, y2: y, stroke: C.g200, "stroke-width": 0.6}, s);
       T(s, 0, y + 12, r.naam.toUpperCase(), {"font-size": FS, "font-weight": 600, "letter-spacing": ".06em", fill: C.blauwd});
       T(s, 0, y + 24, past(s, c.label, FS, lw - 8), {"font-size": FS, fill: C.zwart});
-      if (c.d == null) { T(s, bx, y + 20, "te weinig studenten", {"font-size": FS, fill: C.g600}); return; }
+      if (c.d == null) { T(s, bx, y + 20, "te weinig studenten om te vergelijken", {"font-size": FS, fill: C.g600}); return; }
       [[a, c.pa, c.na, C.blauw], [b, c.pb, c.nb, C.oranje]].forEach(([nm, p, nn, fill], k) => { const by = y + 6 + k * 13;
         T(s, bx - 6, by + 7, past(s, nm, FS, nw - 6), {"text-anchor": "end", "font-size": FS, fill: C.zwart});
         S("rect", {x: bx, y: by, width: bwmax, height: 8, rx: 4, fill: "rgba(0,0,0,.07)"}, s);

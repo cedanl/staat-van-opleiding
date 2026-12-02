@@ -24,8 +24,17 @@
     "rend_label": "Diploma binnen 4 jaar (herinschrijvers)",
     "assets": "file:///C:/Users/Aslam/.cache/ceda/npuls-assets/0.3.0/"
   },
-  "lead": "De instroom groeit naar 124 studenten.",
+  "lead": "Het aandeel met een diploma binnen 4 jaar ligt 18 procentpunt hoger dan bij alle wo-bachelors van Demo-instelling (21PL).",
   "opvallend": [
+    {
+      "id": "rend_vgl",
+      "soort": "regel",
+      "ratio": 3.521236,
+      "kort": "Rendement hoger dan alle wo-bachelors van Demo-instelling (21PL)",
+      "kop": "Het aandeel met een diploma binnen 4 jaar ligt 18 procentpunt hoger dan bij alle wo-bachelors van Demo-instelling (21PL).",
+      "tekst": "Cohorten 2018–2019: 26% (n = 35) tegen 8% bij alle wo-bachelors van Demo-instelling (21PL) (n = 74). Verschil 18 procentpunt.",
+      "score": 3.873359
+    },
     {
       "id": "instroom",
       "soort": "regel",
@@ -40,12 +49,6 @@
       "soort": "context",
       "kort": "Ter vergelijking",
       "tekst": "Uitval na 1 jaar, cohorten 2020–2022: 83% (n = 286), bij alle wo-bachelors van Demo-instelling (21PL) 86%. Geen duidelijk verschil."
-    },
-    {
-      "id": "ctx",
-      "soort": "context",
-      "kort": "Ter vergelijking",
-      "tekst": "Diploma binnen 4 jaar (herinschrijvers), cohorten 2017–2019: 22% (n = 41), bij alle wo-bachelors van Demo-instelling (21PL) 11%. Geen duidelijk verschil."
     }
   ],
   "kerncijfers": [
@@ -134,9 +137,9 @@
       "jaar": 2019,
       "n": 22,
       "o": 31.818182,
-      "v": 13.235294,
-      "nv": 68,
-      "voor": 7.692308,
+      "v": 12.5,
+      "nv": 24,
+      "voor": 15.384615,
       "spark": [
         {
           "jaar": 2014,
@@ -163,11 +166,11 @@
           "v": 31.818182
         }
       ],
-      "o3": 21.95122,
-      "n3": 41,
-      "v3": 10.928962,
-      "nv3": 183,
-      "venster": "2017–2019"
+      "o3": 25.714286,
+      "n3": 35,
+      "v3": 8.108108,
+      "nv3": 74,
+      "venster": "2018–2019"
     },
     {
       "id": "switch",
@@ -322,28 +325,18 @@
           "naam": "Vooropleiding",
           "groepen": [
             {
-              "groep": "havo",
-              "o": null,
-              "v": 10.305344
-            },
-            {
               "groep": "vwo",
               "o": 89.516129,
               "v": 75.572519
             },
             {
-              "groep": "buitenlands",
-              "o": null,
-              "v": 9.732824
-            },
-            {
               "groep": "overig",
               "o": 10.483871,
-              "v": 2.480916
+              "v": 22.519084
             },
             {
               "groep": "onbekend",
-              "o": null,
+              "o": 0,
               "v": 1.908397
             }
           ]
@@ -385,21 +378,6 @@
               "groep": "21 of ouder",
               "o": 25,
               "v": 24.618321
-            }
-          ]
-        },
-        {
-          "naam": "Herkomst",
-          "groepen": [
-            {
-              "groep": "Nederlands",
-              "o": null,
-              "v": 91.412214
-            },
-            {
-              "groep": "internationaal",
-              "o": null,
-              "v": 8.587786
             }
           ]
         }
@@ -586,55 +564,12 @@
           "aandeel": 9.70696
         },
         {
-          "groep": "Nog bezig",
-          "n": 16,
-          "aandeel": 2.930403
-        },
-        {
-          "groep": "Andere opleiding",
-          "n": 31,
-          "aandeel": 5.677656
-        },
-        {
-          "groep": "Uitval",
-          "n": 446,
-          "aandeel": 81.684982
+          "groep": "Nog geen diploma",
+          "n": 493,
+          "aandeel": 90.29304
         }
       ]
     },
-    "pool": [
-      {
-        "s": "Nog bezig",
-        "o": null,
-        "v": 2.266082
-      },
-      {
-        "s": "Switch",
-        "o": null,
-        "v": 0.730994
-      },
-      {
-        "s": "Ander niveau",
-        "o": null,
-        "v": 6.505848
-      },
-      {
-        "s": "Uitval",
-        "o": 80.081301,
-        "v": 80.628655
-      },
-      {
-        "s": "Studeert nog",
-        "o": 5.691057,
-        "v": null
-      },
-      {
-        "s": "Diploma",
-        "o": 14.227642,
-        "v": 9.868421
-      }
-    ],
-    "pool_venster": "2017–2019",
     "rend": [
       {
         "k": 3,
@@ -784,7 +719,7 @@
       "direct": 11.22449,
       "ooit": 17.346939,
       "n": 98,
-      "vgl": 12.143928,
+      "vgl": 12.272727,
       "lijst": [],
       "rest": 11,
       "noot": "Eerstejaars van deze opleiding met het bachelordiploma (alle cohorten, n = 98). Direct = masterinschrijving bij de instelling uiterlijk het studiejaar na het diploma; ooit: 17%. Masters onder 10 vallen onder andere."
@@ -798,58 +733,7 @@
     "groepen": [
       {
         "naam": "Vooropleiding",
-        "groepen": [
-          {
-            "groep": "havo",
-            "n": 59,
-            "uitval": 86.440678,
-            "lo": 75.460102,
-            "hi": 92.965909,
-            "toon": true,
-            "aandeel": 12.215321,
-            "klein": false
-          },
-          {
-            "groep": "vwo",
-            "n": 399,
-            "uitval": 81.203008,
-            "lo": 77.078645,
-            "hi": 84.73225,
-            "toon": true,
-            "aandeel": 82.608696,
-            "klein": false
-          },
-          {
-            "groep": "mbo",
-            "n": null,
-            "uitval": null,
-            "lo": null,
-            "hi": null,
-            "toon": false,
-            "aandeel": null,
-            "klein": true
-          },
-          {
-            "groep": "buitenlands",
-            "n": 13,
-            "uitval": 100,
-            "lo": 77.189816,
-            "hi": 100,
-            "toon": true,
-            "aandeel": 2.691511,
-            "klein": false
-          },
-          {
-            "groep": "overig",
-            "n": null,
-            "uitval": null,
-            "lo": null,
-            "hi": null,
-            "toon": false,
-            "aandeel": null,
-            "klein": true
-          }
-        ],
+        "groepen": [],
         "contrast": {
           "label": "mbo tegen havo/vwo",
           "d": null,
@@ -872,9 +756,7 @@
             "uitval": 84.892086,
             "lo": 78.006137,
             "hi": 89.901251,
-            "toon": true,
-            "aandeel": 28.778468,
-            "klein": false
+            "aandeel": 28.778468
           },
           {
             "groep": "man",
@@ -882,9 +764,7 @@
             "uitval": 81.395349,
             "lo": 76.944389,
             "hi": 85.152841,
-            "toon": true,
-            "aandeel": 71.221532,
-            "klein": false
+            "aandeel": 71.221532
           }
         ],
         "contrast": {
@@ -909,9 +789,7 @@
             "uitval": 83.333333,
             "lo": 77.314623,
             "hi": 88.002989,
-            "toon": true,
-            "aandeel": 38.509317,
-            "klein": false
+            "aandeel": 38.509317
           },
           {
             "groep": "19",
@@ -919,9 +797,7 @@
             "uitval": 83.168317,
             "lo": 74.688616,
             "hi": 89.217315,
-            "toon": true,
-            "aandeel": 20.910973,
-            "klein": false
+            "aandeel": 20.910973
           },
           {
             "groep": "20",
@@ -929,9 +805,7 @@
             "uitval": 80.487805,
             "lo": 70.62961,
             "hi": 87.617208,
-            "toon": true,
-            "aandeel": 16.977226,
-            "klein": false
+            "aandeel": 16.977226
           },
           {
             "groep": "21 of ouder",
@@ -939,9 +813,7 @@
             "uitval": 81.578947,
             "lo": 73.474906,
             "hi": 87.62406,
-            "toon": true,
-            "aandeel": 23.602484,
-            "klein": false
+            "aandeel": 23.602484
           }
         ],
         "contrast": {
@@ -966,9 +838,7 @@
             "uitval": 81.837607,
             "lo": 78.090018,
             "hi": 85.06677,
-            "toon": true,
-            "aandeel": 96.89441,
-            "klein": false
+            "aandeel": 96.89441
           },
           {
             "groep": "internationaal",
@@ -976,9 +846,7 @@
             "uitval": 100,
             "lo": 79.611073,
             "hi": 100,
-            "toon": true,
-            "aandeel": 3.10559,
-            "klein": false
+            "aandeel": 3.10559
           }
         ],
         "contrast": {
@@ -1003,9 +871,7 @@
             "uitval": 82.847896,
             "lo": 78.247828,
             "hi": 86.64124,
-            "toon": true,
-            "aandeel": 63.975155,
-            "klein": false
+            "aandeel": 63.975155
           },
           {
             "groep": "eerder in het ho",
@@ -1013,9 +879,7 @@
             "uitval": 81.609195,
             "lo": 75.191711,
             "hi": 86.661084,
-            "toon": true,
-            "aandeel": 36.024845,
-            "klein": false
+            "aandeel": 36.024845
           }
         ],
         "contrast": {
@@ -1035,7 +899,7 @@
     "gem": 82.401656,
     "venster": "2018–2022",
     "wat": "uitval na 1 jaar",
-    "noot": "Cohorten 2018–2022 samen (n = 483). Balken: aandeel dat na 1 jaar uitvalt. Geen duidelijk verschil: het 95%-betrouwbaarheidsinterval van het verschil raakt de nul (in procentpunt: geslacht −11 tot 4; leeftijd −9 tot 5; herkomst 15 tot 22; ervaring in het ho −8 tot 6). Groepen onder 10 (en zo nodig de kleinste andere) tonen we niet."
+    "noot": "Cohorten 2018–2022 samen (n = 483). Balken: aandeel dat na 1 jaar uitvalt. Geen duidelijk verschil: het 95%-betrouwbaarheidsinterval van het verschil raakt de nul (in procentpunt: geslacht −11 tot 4; leeftijd −9 tot 5; herkomst 15 tot 22; ervaring in het ho −8 tot 6). Een groep onder 10 gaat samen met een verwante groep (bijv. havo en vwo, of de leeftijden ernaast); lukt dat niet zonder een kleine groep te verraden, dan staat er: te weinig studenten om te vergelijken."
   },
   "bijlage": {
     "opl": [
@@ -1107,7 +971,7 @@
       "r1": 6.498423,
       "r2": 10.610611,
       "r3": 13.465784,
-      "rh": 10.869565
+      "rh": 8.064516
     },
     "kolommen": [
       {
@@ -1219,6 +1083,7 @@
       }
     ],
     "gevuurd": [
+      "rend_vgl",
       "instroom"
     ]
   },
@@ -1249,7 +1114,7 @@
     },
     {
       "t": "Vergelijking",
-      "d": "alle wo-bachelors van Demo-instelling (21PL) (voltijd), zonder deze opleiding."
+      "d": "alle wo-bachelors van Demo-instelling (21PL) (voltijd), zonder deze opleiding; telt alleen cijfers die die opleidingen zelf tonen."
     },
     {
       "t": "Venster",
@@ -1257,7 +1122,7 @@
     },
     {
       "t": "Privacy",
-      "d": "groepen en cellen onder 10 tonen we niet; als één cel uit het totaal af te leiden is, voegen we hem samen."
+      "d": "percentages vanaf n = 10; kleine groepen gaan samen met een verwante groep en cohorten onder 10 tellen niet mee in sommen, zodat geen aantal onder 10 af te leiden is (ook niet met andere factsheets)."
     },
     {
       "t": "Nominaal",

@@ -774,14 +774,9 @@
           "aandeel": 50.236967
         },
         {
-          "groep": "Nog bezig",
-          "n": 11,
-          "aandeel": 2.606635
-        },
-        {
-          "groep": "Andere opleiding",
-          "n": 12,
-          "aandeel": 2.843602
+          "groep": "Studeert nog",
+          "n": 23,
+          "aandeel": 5.450237
         },
         {
           "groep": "Uitval",
@@ -790,39 +785,6 @@
         }
       ]
     },
-    "pool": [
-      {
-        "s": "Diploma eigen opleiding",
-        "o": 71.91601,
-        "v": null
-      },
-      {
-        "s": "Nog bezig",
-        "o": null,
-        "v": 2.667893
-      },
-      {
-        "s": "Uitval",
-        "o": 25.19685,
-        "v": 47.562098
-      },
-      {
-        "s": "Andere opleiding",
-        "o": null,
-        "v": 2.483901
-      },
-      {
-        "s": "Studeert nog",
-        "o": 2.887139,
-        "v": null
-      },
-      {
-        "s": "Diploma",
-        "o": null,
-        "v": 47.286109
-      }
-    ],
-    "pool_venster": "2019–2021",
     "rend": [
       {
         "k": 1,
@@ -943,9 +905,7 @@
             "uitval": 29.464286,
             "lo": 23.880821,
             "hi": 35.740249,
-            "toon": true,
-            "aandeel": 35.725678,
-            "klein": false
+            "aandeel": 35.725678
           },
           {
             "groep": "man",
@@ -953,9 +913,7 @@
             "uitval": 22.828784,
             "lo": 18.998674,
             "hi": 27.172022,
-            "toon": true,
-            "aandeel": 64.274322,
-            "klein": false
+            "aandeel": 64.274322
           }
         ],
         "contrast": {
@@ -980,9 +938,7 @@
             "uitval": 25.974026,
             "lo": 21.394131,
             "hi": 31.145877,
-            "toon": true,
-            "aandeel": 49.122807,
-            "klein": false
+            "aandeel": 49.122807
           },
           {
             "groep": "24",
@@ -990,9 +946,7 @@
             "uitval": 16.129032,
             "lo": 10.02499,
             "hi": 24.920323,
-            "toon": true,
-            "aandeel": 14.832536,
-            "klein": false
+            "aandeel": 14.832536
           },
           {
             "groep": "25",
@@ -1000,9 +954,7 @@
             "uitval": 25.531915,
             "lo": 17.799224,
             "hi": 35.186009,
-            "toon": true,
-            "aandeel": 14.992026,
-            "klein": false
+            "aandeel": 14.992026
           },
           {
             "groep": "26 of ouder",
@@ -1010,9 +962,7 @@
             "uitval": 29.545455,
             "lo": 22.429588,
             "hi": 37.81823,
-            "toon": true,
-            "aandeel": 21.052632,
-            "klein": false
+            "aandeel": 21.052632
           }
         ],
         "contrast": {
@@ -1037,9 +987,7 @@
             "uitval": 25.44484,
             "lo": 22.018895,
             "hi": 29.204203,
-            "toon": true,
-            "aandeel": 89.633174,
-            "klein": false
+            "aandeel": 89.633174
           },
           {
             "groep": "internationaal",
@@ -1047,9 +995,7 @@
             "uitval": 23.076923,
             "lo": 14.513708,
             "hi": 34.64494,
-            "toon": true,
-            "aandeel": 10.366826,
-            "klein": false
+            "aandeel": 10.366826
           }
         ],
         "contrast": {
@@ -1074,9 +1020,7 @@
             "uitval": 24.712644,
             "lo": 18.89582,
             "hi": 31.621945,
-            "toon": true,
-            "aandeel": 27.751196,
-            "klein": false
+            "aandeel": 27.751196
           },
           {
             "groep": "elders of onbekend",
@@ -1084,9 +1028,7 @@
             "uitval": 25.386313,
             "lo": 21.596922,
             "hi": 29.58966,
-            "toon": true,
-            "aandeel": 72.248804,
-            "klein": false
+            "aandeel": 72.248804
           }
         ],
         "contrast": {
@@ -1106,7 +1048,7 @@
     "gem": 25.199362,
     "venster": "2017–2021",
     "wat": "gestopt zonder diploma binnen 2 jaar",
-    "noot": "Cohorten 2017–2021 samen (n = 627). Balken: aandeel dat zonder diploma gestopt is. Geen duidelijk verschil: het 95%-betrouwbaarheidsinterval van het verschil raakt de nul (in procentpunt: geslacht −14 tot 1; leeftijd −3 tot 11; herkomst −13 tot 8; vorige opleiding −7 tot 8). Groepen onder 10 (en zo nodig de kleinste andere) tonen we niet."
+    "noot": "Cohorten 2017–2021 samen (n = 627). Balken: aandeel dat zonder diploma gestopt is. Geen duidelijk verschil: het 95%-betrouwbaarheidsinterval van het verschil raakt de nul (in procentpunt: geslacht −14 tot 1; leeftijd −3 tot 11; herkomst −13 tot 8; vorige opleiding −7 tot 8). Een groep onder 10 gaat samen met een verwante groep (bijv. havo en vwo, of de leeftijden ernaast); lukt dat niet zonder een kleine groep te verraden, dan staat er: te weinig studenten om te vergelijken."
   },
   "bijlage": {
     "opl": [
@@ -1289,7 +1231,7 @@
     },
     {
       "t": "Vergelijking",
-      "d": "alle wo-masters van Demo-instelling (21PL) (voltijd), zonder deze opleiding."
+      "d": "alle wo-masters van Demo-instelling (21PL) (voltijd), zonder deze opleiding; telt alleen cijfers die die opleidingen zelf tonen."
     },
     {
       "t": "Venster",
@@ -1297,7 +1239,7 @@
     },
     {
       "t": "Privacy",
-      "d": "groepen en cellen onder 10 tonen we niet; als één cel uit het totaal af te leiden is, voegen we hem samen."
+      "d": "percentages vanaf n = 10; kleine groepen gaan samen met een verwante groep en cohorten onder 10 tellen niet mee in sommen, zodat geen aantal onder 10 af te leiden is (ook niet met andere factsheets)."
     },
     {
       "t": "Nominaal",

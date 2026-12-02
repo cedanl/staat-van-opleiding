@@ -78,9 +78,6 @@ def verberg_kleine_n(D: dict) -> dict:
     for t in s["rend"]:
         nul(t, "nv", "nv3")
     for g in D["groepen"]["groepen"]:
-        for q in g["groepen"]:
-            if not q["toon"]:
-                q.update(n=None, aandeel=None)
         nul(g["contrast"], "na", "nb")
     nul(D["bijlage"]["vgl_gem"], "n")
     return D

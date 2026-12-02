@@ -39,7 +39,7 @@
       "id": "ctx",
       "soort": "context",
       "kort": "Ter vergelijking",
-      "tekst": "Diploma binnen 4 jaar (herinschrijvers), cohorten 2017–2019: 7% (n = 41), bij alle wo-bachelors van Demo-instelling (21PL) 14%. Geen duidelijk verschil."
+      "tekst": "Diploma binnen 4 jaar (herinschrijvers), cohorten 2017–2019: 7% (n = 41), bij alle wo-bachelors van Demo-instelling (21PL) 18%. Geen duidelijk verschil."
     }
   ],
   "kerncijfers": [
@@ -128,8 +128,8 @@
       "jaar": 2019,
       "n": 12,
       "o": 16.666667,
-      "v": 17.948718,
-      "nv": 78,
+      "v": 23.529412,
+      "nv": 34,
       "voor": 2.380952,
       "spark": [
         {
@@ -159,8 +159,8 @@
       ],
       "o3": 7.317073,
       "n3": 41,
-      "v3": 14.20765,
-      "nv3": 183,
+      "v3": 17.647059,
+      "nv3": 68,
       "venster": "2017–2019"
     },
     {
@@ -316,28 +316,18 @@
           "naam": "Vooropleiding",
           "groepen": [
             {
-              "groep": "havo",
-              "o": null,
-              "v": 9.515571
-            },
-            {
               "groep": "vwo",
               "o": 84.285714,
               "v": 77.508651
             },
             {
-              "groep": "buitenlands",
-              "o": null,
-              "v": 9.16955
-            },
-            {
               "groep": "overig",
               "o": 15.714286,
-              "v": 2.076125
+              "v": 20.761246
             },
             {
               "groep": "onbekend",
-              "o": null,
+              "o": 0,
               "v": 1.730104
             }
           ]
@@ -379,21 +369,6 @@
               "groep": "21 of ouder",
               "o": 15.714286,
               "v": 25.778547
-            }
-          ]
-        },
-        {
-          "naam": "Herkomst",
-          "groepen": [
-            {
-              "groep": "Nederlands",
-              "o": null,
-              "v": 92.214533
-            },
-            {
-              "groep": "internationaal",
-              "o": null,
-              "v": 7.785467
             }
           ]
         }
@@ -585,55 +560,12 @@
           "aandeel": 9.440559
         },
         {
-          "groep": "Nog bezig",
-          "n": 19,
-          "aandeel": 3.321678
-        },
-        {
-          "groep": "Andere opleiding",
-          "n": 21,
-          "aandeel": 3.671329
-        },
-        {
-          "groep": "Uitval",
-          "n": 478,
-          "aandeel": 83.566434
+          "groep": "Nog geen diploma",
+          "n": 518,
+          "aandeel": 90.559441
         }
       ]
     },
-    "pool": [
-      {
-        "s": "Nog bezig",
-        "o": null,
-        "v": 2.474527
-      },
-      {
-        "s": "Switch",
-        "o": null,
-        "v": 0.800582
-      },
-      {
-        "s": "Ander niveau",
-        "o": null,
-        "v": 4.585153
-      },
-      {
-        "s": "Uitval",
-        "o": 69.166667,
-        "v": 82.532751
-      },
-      {
-        "s": "Studeert nog",
-        "o": 15,
-        "v": null
-      },
-      {
-        "s": "Diploma",
-        "o": 15.833333,
-        "v": 9.606987
-      }
-    ],
-    "pool_venster": "2017–2019",
     "rend": [
       {
         "k": 3,
@@ -783,7 +715,7 @@
       "direct": 18.905473,
       "ooit": 50.248756,
       "n": 201,
-      "vgl": 9.574468,
+      "vgl": 9.694794,
       "lijst": [
         {
           "naam": "Tandheelkunde",
@@ -802,58 +734,7 @@
     "groepen": [
       {
         "naam": "Vooropleiding",
-        "groepen": [
-          {
-            "groep": "havo",
-            "n": 46,
-            "uitval": 82.608696,
-            "lo": 69.276368,
-            "hi": 90.914316,
-            "toon": true,
-            "aandeel": 11.734694,
-            "klein": false
-          },
-          {
-            "groep": "vwo",
-            "n": 318,
-            "uitval": 79.245283,
-            "lo": 74.451693,
-            "hi": 83.340711,
-            "toon": true,
-            "aandeel": 81.122449,
-            "klein": false
-          },
-          {
-            "groep": "mbo",
-            "n": null,
-            "uitval": null,
-            "lo": null,
-            "hi": null,
-            "toon": false,
-            "aandeel": null,
-            "klein": true
-          },
-          {
-            "groep": "buitenlands",
-            "n": 19,
-            "uitval": 89.473684,
-            "lo": 68.60545,
-            "hi": 97.064206,
-            "toon": true,
-            "aandeel": 4.846939,
-            "klein": false
-          },
-          {
-            "groep": "overig",
-            "n": null,
-            "uitval": null,
-            "lo": null,
-            "hi": null,
-            "toon": false,
-            "aandeel": null,
-            "klein": true
-          }
-        ],
+        "groepen": [],
         "contrast": {
           "label": "mbo tegen havo/vwo",
           "d": null,
@@ -876,9 +757,7 @@
             "uitval": 78.378378,
             "lo": 72.969544,
             "hi": 82.957676,
-            "toon": true,
-            "aandeel": 66.071429,
-            "klein": false
+            "aandeel": 66.071429
           },
           {
             "groep": "man",
@@ -886,9 +765,7 @@
             "uitval": 82.706767,
             "lo": 75.38581,
             "hi": 88.191347,
-            "toon": true,
-            "aandeel": 33.928571,
-            "klein": false
+            "aandeel": 33.928571
           }
         ],
         "contrast": {
@@ -913,9 +790,7 @@
             "uitval": 79.069767,
             "lo": 72.388287,
             "hi": 84.481077,
-            "toon": true,
-            "aandeel": 43.877551,
-            "klein": false
+            "aandeel": 43.877551
           },
           {
             "groep": "19",
@@ -923,9 +798,7 @@
             "uitval": 71.232877,
             "lo": 59.99432,
             "hi": 80.348411,
-            "toon": true,
-            "aandeel": 18.622449,
-            "klein": false
+            "aandeel": 18.622449
           },
           {
             "groep": "20",
@@ -933,9 +806,7 @@
             "uitval": 84.745763,
             "lo": 73.481777,
             "hi": 91.761629,
-            "toon": true,
-            "aandeel": 15.05102,
-            "klein": false
+            "aandeel": 15.05102
           },
           {
             "groep": "21 of ouder",
@@ -943,9 +814,7 @@
             "uitval": 85.227273,
             "lo": 76.348702,
             "hi": 91.158833,
-            "toon": true,
-            "aandeel": 22.44898,
-            "klein": false
+            "aandeel": 22.44898
           }
         ],
         "contrast": {
@@ -970,9 +839,7 @@
             "uitval": 79.2,
             "lo": 74.80603,
             "hi": 83.001771,
-            "toon": true,
-            "aandeel": 95.663265,
-            "klein": false
+            "aandeel": 95.663265
           },
           {
             "groep": "internationaal",
@@ -980,9 +847,7 @@
             "uitval": 94.117647,
             "lo": 73.017455,
             "hi": 98.953987,
-            "toon": true,
-            "aandeel": 4.336735,
-            "klein": false
+            "aandeel": 4.336735
           }
         ],
         "contrast": {
@@ -1007,9 +872,7 @@
             "uitval": 79.649123,
             "lo": 74.594971,
             "hi": 83.914606,
-            "toon": true,
-            "aandeel": 72.704082,
-            "klein": false
+            "aandeel": 72.704082
           },
           {
             "groep": "eerder in het ho",
@@ -1017,9 +880,7 @@
             "uitval": 80.373832,
             "lo": 71.852553,
             "hi": 86.78969,
-            "toon": true,
-            "aandeel": 27.295918,
-            "klein": false
+            "aandeel": 27.295918
           }
         ],
         "contrast": {
@@ -1039,7 +900,7 @@
     "gem": 79.846939,
     "venster": "2018–2022",
     "wat": "uitval na 1 jaar",
-    "noot": "Cohorten 2018–2022 samen (n = 392). Balken: aandeel dat na 1 jaar uitvalt. Geen duidelijk verschil: het 95%-betrouwbaarheidsinterval van het verschil raakt de nul (in procentpunt: geslacht −4 tot 12; leeftijd 0 tot 16; herkomst 3 tot 27; ervaring in het ho −8 tot 10). Groepen onder 10 (en zo nodig de kleinste andere) tonen we niet."
+    "noot": "Cohorten 2018–2022 samen (n = 392). Balken: aandeel dat na 1 jaar uitvalt. Geen duidelijk verschil: het 95%-betrouwbaarheidsinterval van het verschil raakt de nul (in procentpunt: geslacht −4 tot 12; leeftijd 0 tot 16; herkomst 3 tot 27; ervaring in het ho −8 tot 10). Een groep onder 10 gaat samen met een verwante groep (bijv. havo en vwo, of de leeftijden ernaast); lukt dat niet zonder een kleine groep te verraden, dan staat er: te weinig studenten om te vergelijken."
   },
   "bijlage": {
     "opl": [
@@ -1111,7 +972,7 @@
       "r1": 5.428748,
       "r2": 9.756098,
       "r3": 11.479029,
-      "rh": 15.277778
+      "rh": 17.647059
     },
     "kolommen": [
       {
@@ -1253,7 +1114,7 @@
     },
     {
       "t": "Vergelijking",
-      "d": "alle wo-bachelors van Demo-instelling (21PL) (voltijd), zonder deze opleiding."
+      "d": "alle wo-bachelors van Demo-instelling (21PL) (voltijd), zonder deze opleiding; telt alleen cijfers die die opleidingen zelf tonen."
     },
     {
       "t": "Venster",
@@ -1261,7 +1122,7 @@
     },
     {
       "t": "Privacy",
-      "d": "groepen en cellen onder 10 tonen we niet; als één cel uit het totaal af te leiden is, voegen we hem samen."
+      "d": "percentages vanaf n = 10; kleine groepen gaan samen met een verwante groep en cohorten onder 10 tellen niet mee in sommen, zodat geen aantal onder 10 af te leiden is (ook niet met andere factsheets)."
     },
     {
       "t": "Nominaal",

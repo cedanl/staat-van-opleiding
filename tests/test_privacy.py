@@ -38,23 +38,12 @@ def D(tmp_path_factory):
     return bouw_factsheet(inst, kies_opleiding(inst, "B Privacy"))
 
 
-def test_groepenpagina_verbergt_ook_de_kleinste_zichtbare_groep(D):
-    rijen = {
-        q["groep"]: q
-        for q in next(g for g in D["groepen"]["groepen"] if g["naam"] == "Vooropleiding")["groepen"]
-    }
-    assert rijen["mbo"]["toon"] is False and rijen["mbo"]["klein"] is True
-    assert rijen["mbo"]["aandeel"] is None  # uit het aandeel zou n terug te rekenen zijn
-    verborgen = [g for g, q in rijen.items() if not q["toon"] and not q["klein"]]
-    assert len(verborgen) == 1  # de kleinste zichtbare groep, ook zonder eigen n < 10
-    q = rijen[verborgen[0]]
-    assert q["n"] is None and q["aandeel"] is None and q["uitval"] is None and q["lo"] is None
-    zichtbaar = [q for q in rijen.values() if q["toon"]]
-    assert len(zichtbaar) >= 1 and all(q["n"] >= MIN_N for q in zichtbaar)
-    # het contrast mbo-tegen-havo/vwo raakt de extra verborgen groep: geen n en geen verschil
-    c = next(g for g in D["groepen"]["groepen"] if g["naam"] == "Vooropleiding")["contrast"]
-    if verborgen[0] in ("havo", "vwo", "mbo"):
-        assert c["d"] is None and c["na"] is None and c["nb"] is None
+def test_groepen_zonder_passende_samenvoeging_geven_geen_vergelijking(D):
+    # 5 mbo'ers in de pool: mbo is zelf een kant van de vergelijking, dus samenvoegen kan niet
+    g = next(g for g in D["groepen"]["groepen"] if g["naam"] == "Vooropleiding")
+    c = g["contrast"]
+    assert c["d"] is None and c["na"] is None and c["nb"] is None and c["oordeel"] is None
+    assert all(q["n"] >= MIN_N for q in g["groepen"])
 
 
 def _na1(**aantallen: int):
@@ -154,9 +143,33 @@ def test_doorstroom_zonder_zichtbare_master_toont_geen_kleine_rest_in_model():
     assert d["rest"] is None
 
 
-def test_contrast_toont_geen_n_als_een_kleine_groep_aan_een_kant_af_te_leiden_is(tmp_path):
-    # per cohort van 60: 1 vwo, 1 buitenlands (elk 5 in de pool: twee verborgen, dus geen extra
-    # verborgen groep), 20 mbo, de rest havo. Contrast mbo tegen havo+vwo: n(havo+vwo) min n(havo) = vwo.
+def _groepen_met(vo, tmp_path, naam="B Groepen", code="99011"):
+    o = Opl(**{**HBO_BA.__dict__, "naam": naam, "code": code,
+               "cohorten": dict.fromkeys(range(2019, 2025), 60), "vooropleiding": vo})  # fmt: skip
+    inst = lees_instelling(schrijf_1cho(tmp_path / "g.csv", standaard_opleidingen() + [o]))
+    D = bouw_factsheet(inst, kies_opleiding(inst, naam))
+    return next(g for g in D["groepen"]["groepen"] if g["naam"] == "Vooropleiding")
+
+
+def test_groepen_voegen_een_kleine_groep_samen_met_een_verwante_groep(tmp_path):
+    # per cohort van 60: 1 ho (5 in de pool) en 2 overig (10): ho gaat samen met overig en onbekend
+    def vo(i):
+        if i == 0:
+            return "hbo-bachelor economie"
+        if i in (1, 2):
+            return "vmbo gemengde leerweg"
+        return "mbo economie niveau 4" if i < 23 else "havo profiel economie & maatschappij"
+
+    g = _groepen_met(vo, tmp_path)
+    rijen = {q["groep"]: q["n"] for q in g["groepen"]}
+    assert rijen == {"havo": 185, "mbo": 100, "overig of onbekend": 15}
+    c = g["contrast"]
+    assert (c["na"], c["nb"]) == (100, 185) and c["d"] is not None
+
+
+def test_groepen_een_kleine_rest_naast_de_vergelijking_geeft_geen_vergelijking(tmp_path):
+    # 1 vwo en 1 buitenlands per cohort (elk 5 in de pool): havo/vwo en mbo tonen zou de rest (5) uit het
+    # totaal verraden, en de rest kan nergens bij zonder de vergelijking te breken
     def vo(i):
         if i == 0:
             return "vwo algemeen"
@@ -164,25 +177,15 @@ def test_contrast_toont_geen_n_als_een_kleine_groep_aan_een_kant_af_te_leiden_is
             return "overig buitenlands diploma / Europees baccalaureaat"
         return "mbo economie niveau 4" if i < 22 else "havo profiel economie & maatschappij"
 
-    o = Opl(**{**HBO_BA.__dict__, "naam": "B Contrast", "code": "99011",
-               "cohorten": dict.fromkeys(range(2019, 2025), 60), "vooropleiding": vo})  # fmt: skip
-    pad = tmp_path / "c.csv"
-    schrijf_1cho(pad, standaard_opleidingen() + [o])
-    inst = lees_instelling(pad)
-    D = bouw_factsheet(inst, kies_opleiding(inst, "B Contrast"))
-    g = next(g for g in D["groepen"]["groepen"] if g["naam"] == "Vooropleiding")
-    rijen = {q["groep"]: q for q in g["groepen"]}
-    assert not rijen["vwo"]["toon"] and rijen["havo"]["toon"]  # opzet: vwo verborgen, havo zichtbaar
-    c = g["contrast"]
+    c = _groepen_met(vo, tmp_path)["contrast"]
     assert c["na"] is None and c["nb"] is None and c["d"] is None
 
 
-def test_doorstroom_kop_verbergt_het_percentage_bij_minder_dan_min_n_doorstromers():
-    # 4 van de 24 gediplomeerden gaan direct door: een percentage (17%) laat k = 4 terugrekenen
+def test_doorstroom_toont_het_percentage_bij_n_vanaf_min_n_ook_met_een_kleine_teller():
+    # besluit privacy: een percentage met n >= 10 mag, ook als de teller (hier 4 van 24) kleiner is dan 10
     d = _doorstroom({"M1": 4}, zonder_master=20)
-    assert d["direct"] is None and d["ooit"] is None
-    assert "%" not in d["kop"] and "Minder dan 10" in d["kop"]
-    assert "ooit" not in d["noot"]
+    assert d["direct"] == pytest.approx(100 * 4 / 24) and "17%" in d["kop"]
+    assert d["lijst"] == []  # een master met minder dan 10 doorstromers staat niet los
 
 
 def test_doorstroom_kop_toont_het_percentage_bij_genoeg_aan_beide_kanten():
