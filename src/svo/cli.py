@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import sys
 import time
@@ -13,6 +14,7 @@ import polars as pl
 from .blokken import bouw_factsheet
 from .cohort import Instelling, kies_opleiding, lees_instelling
 from .export import schrijf_js, schrijf_json, slug
+from .logo import logo_data_uri
 from .render import Renderer, RenderFout
 
 
@@ -23,6 +25,12 @@ def alle_opleidingen(inst: Instelling) -> list[str]:
     return sorted(namen.to_list())
 
 
+def _logo(args: argparse.Namespace) -> str | None:
+    """Data-URI van het logo uit --logo of SVO_LOGO; een onbruikbaar bestand is een duidelijke fout."""
+    pad = getattr(args, "logo", None) or os.environ.get("SVO_LOGO")
+    return logo_data_uri(pad) if pad else None
+
+
 def _opleidingen(args: argparse.Namespace, inst: Instelling):
     """Geef per opleiding `(naam, slug, D)`; bij --alle slaat een mislukte opleiding over."""
     if args.alle:
@@ -31,10 +39,11 @@ def _opleidingen(args: argparse.Namespace, inst: Instelling):
         namen, vorm = args.opleiding, args.vorm
     gebruikt: set[str] = set()
     mislukt = 0
+    logo = _logo(args)
     for naam in namen:
         try:
             opl = kies_opleiding(inst, naam, vorm)
-            D = bouw_factsheet(inst, opl)
+            D = bouw_factsheet(inst, opl, logo=logo)
         except ValueError as e:  # onbekende opleiding of vorm: een nette melding, geen traceback
             mislukt += 1
             print(f"Fout: {naam}: {e}", file=sys.stderr)
@@ -80,6 +89,11 @@ def bereken(args: argparse.Namespace) -> int:
 def maak(args: argparse.Namespace) -> int:
     """Bereken en render: `uit/factsheet_<slug>.pdf` per opleiding."""
     t0 = time.perf_counter()
+    try:
+        _logo(args)  # vroeg controleren: een kapot logo mag niet pas na het inlezen opvallen
+    except ValueError as e:
+        print(f"Fout: {e}", file=sys.stderr)
+        return 1
     inst = lees_instelling(args.invoer, studielast=args.studielast, dec_pad=args.dec)
     uit = Path(args.uit)
     gemaakt = 0
@@ -105,6 +119,8 @@ def maak(args: argparse.Namespace) -> int:
                 t1 = time.perf_counter()
             for w in r.waarschuwingen:
                 print(f"Waarschuwing: {w}", file=sys.stderr)
+            if r.geblokkeerd:
+                print(f"Waarschuwing: netwerkverzoeken geblokkeerd: {r.geblokkeerd[:3]}", file=sys.stderr)
     except RenderFout as e:
         print(f"Fout: {e}", file=sys.stderr)
         return 1
@@ -150,6 +166,11 @@ def main(argv: list[str] | None = None) -> None:
     m.add_argument("--vorm", help="opleidingsvorm (standaard: de vorm met de meeste eerstejaars)")
     m.add_argument("--dec", help="decodeertabel Dec_instellingscode.csv (instellingscode;naam)")
     m.add_argument("--studielast", help="DUO-studielasttabel (standaard: de meegeleverde tabel)")
+    m.add_argument(
+        "--logo",
+        metavar="PAD",
+        help="logo van de instelling (png, jpg of svg; ook via SVO_LOGO), getoond op alle pagina's",
+    )
     m.add_argument(
         "--voorbeeld",
         nargs="?",
