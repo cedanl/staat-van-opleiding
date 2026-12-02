@@ -258,6 +258,20 @@ function spark(host, pts, {fmt = pct, kleur = C.blauw, titel = "Verloop per coho
     return; }
   T(s, 3, hh, j0, {"font-size": FS, fill: C.g600}); T(s, X(j1) + 3, hh, j1, {"font-size": FS, fill: C.g600, "text-anchor": "end"});
 }
+// eerstejaars per cohort (pagina 2): staafjes vanaf 0 met het aantal erboven, zodat een kleine schommeling er ook
+// klein uitziet; het nieuwste cohort blauw, de cohorten ervoor licht (de trend is context, het nieuwste cijfer staat links groot)
+function staafjes(host, pts, titel) {
+  const [s, w, hh] = svgIn(host, `${titel}: ` + pts.map(p => `${p.jaar} ${p.v == null ? "minder dan " + M.min_n : nl(p.v)}`).join(", "));
+  const Tp = 12, B = 13, n = pts.length, gap = w / n, bw = Math.min(28, gap * 0.5), y0 = hh - B;
+  const max = Math.max(...pts.map(p => p.v ?? 0), 1);
+  S("line", {x1: 0, x2: w, y1: y0 + 0.5, y2: y0 + 0.5, stroke: C.g200, "stroke-width": 1}, s);
+  pts.forEach((p, i) => { const cx = gap * (i + 0.5), nieuw = i === n - 1;
+    if (p.v != null) { const bh = Math.max(1, (y0 - Tp) * p.v / max);
+      S("rect", {x: cx - bw / 2, y: y0 - bh, width: bw, height: bh, rx: 2, fill: nieuw ? C.blauw : C.sblauw}, s);
+      T(s, cx, y0 - bh - 3, nl(p.v), {"font-size": FS, "font-weight": nieuw ? 600 : 400, fill: C.zwart, "text-anchor": "middle"}); }
+    else T(s, cx, y0 - 3, `< ${M.min_n}`, {"font-size": FS, fill: C.g600, "text-anchor": "middle"});
+    T(s, cx, hh - 1, p.jaar, {"font-size": FS, fill: C.g600, "text-anchor": "middle"}); });
+}
 // twee balkjes onder elkaar: de opleiding en de vergelijkingsgroep (zelfde cohort); het label staat boven de balk
 // (de naam van de vergelijkingsgroep mag over twee regels), het getal rechts. `groei`: balken vanaf een nullijn (min en plus).
 // `kop`: null = geen kopregel; "" = lege ruimte (zodat alle tegels op dezelfde hoogte uitkomen); tekst = kleine kop boven de balken.
@@ -412,7 +426,7 @@ const PERIODE = (a, b) => a === b ? a : `${a}–${b}`;
 (function(){
   const {body} = pagina(1), ib = D.instroom, nw = ib.nieuw;
   body.appendChild(h("h2","paginakop", esc(ib.kop)));
-  const g = h("div","grid"); g.style.gridTemplate = (ib.master ? "84mm" : "72mm") + " 1fr / 1.55fr 1fr"; body.appendChild(g);
+  const g = h("div","grid"); g.style.gridTemplate = (ib.master ? "84mm" : "70mm") + " 1fr / 1.55fr 1fr"; body.appendChild(g);
   // kleur per herkomst (ook voor samengevoegde groepen): instelling blauw, ander ho groen of geel, de rest grijs
   const HK = {"andere bachelor van de instelling": C.sblauw, "bachelor van deze instelling": C.blauw, "andere wo-instelling": C.groen, "hbo": C.geel,
     "andere instelling in Nederland": C.groen, "buitenland": C.oranje};
@@ -424,7 +438,7 @@ const PERIODE = (a, b) => a === b ? a : `${a}–${b}`;
     <div style="display:flex;flex-direction:column;min-height:0"><div class="spark" style="flex:1;min-height:0"></div>
       ${ib.master && nw.herkomst.length ? `<div style="font-size:7pt;font-weight:600;margin:2mm 0 .6mm">Herkomst cohort ${nw.jaar}</div><div class="hk" style="height:17mm"></div>` : ""}</div>`;
   blok(g, {pil:"Instroom", kleur:0, kop:ib.volume_kop, illu:"onderwijsaanbod", style:"grid-column:1/3", noot:ib.noot_volume, extra: ex});
-  tekenaars.push(() => spark(ex.querySelector(".spark"), nw.spark.map(p => ({jaar: p.jaar, v: p.n})), {fmt: v => nl(v), titel: "Eerstejaars per cohort", labels: true}));
+  tekenaars.push(() => staafjes(ex.querySelector(".spark"), nw.spark.map(p => ({jaar: p.jaar, v: p.n})), "Eerstejaars per cohort"));
   if (ib.master && nw.herkomst.length) tekenaars.push(() => { const rijen = [{label: "", sub: "", delen: nw.herkomst}]; stapelbalken(ex.querySelector(".hk"), {rijen, kleur: hkKleur, naam: x => x[0].toUpperCase() + x.slice(1), aria: ariaStapel(`Herkomst cohort ${nw.jaar}`, [{...rijen[0], label: "herkomst"}], x => x)}); });
   const sd = ib.samenstelling;
   blok(g, {pil:"Samenstelling", kleur:1, kop:ib.samenstelling_kop, noot:ib.noot_samenstelling, leeg: sd.n == null ? `Minder dan ${M.min_n} eerstejaars in ${sd.label}.` : null,

@@ -93,3 +93,18 @@ def test_kleine_segmenten_krijgen_een_label_onder_de_balk_zonder_overlap(browser
     for a in lb["binnen"]:  # een label in de balk past in een segment
         assert any(s["l"] - 1 <= a["l"] and a["r"] <= s["r"] + 1 for s in lb["segs"]), a
     page.close()
+
+
+def test_instroom_per_cohort_staat_als_staafjes_vanaf_0(browser, basis):
+    # 343 naast 386 mag er niet uitzien als een ineenstorting: de hoogte is evenredig met het aantal
+    D = copy.deepcopy(basis)
+    D["instroom"]["nieuw"]["spark"] = [{"jaar": j, "n": n} for j, n in zip(range(2019, 2025), [386, 376, 343, 350, 378, 375], strict=True)]
+    page, _ = laad(browser, D)
+    svg = page.locator(".page").nth(1).locator(".blok").nth(0).locator("svg[role=img]")
+    staven = svg.evaluate("s => [...s.querySelectorAll('rect')].map(r => [+r.getAttribute('height'), r.getAttribute('fill')])")
+    assert len(staven) == 6
+    hoogte = [h for h, _ in staven]
+    assert hoogte[2] / hoogte[0] == pytest.approx(343 / 386, rel=0.01)  # vanaf 0: geen afgekapte as
+    assert staven[-1][1] == BLAUW and all(f != BLAUW for _, f in staven[:-1])  # het nieuwste cohort valt op
+    assert "386" in svg.text_content() and "375" in svg.text_content()  # het aantal staat erbij
+    page.close()
