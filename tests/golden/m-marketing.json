@@ -22,6 +22,16 @@
     "horizon": 2,
     "uitval_label": "Gestopt zonder diploma binnen 2 jaar",
     "rend_label": "Diploma binnen 2 jaar",
+    "stapel_namen": {
+      "Gewisseld": "Gewisseld van opleiding",
+      "Ander niveau of elders": "Ander niveau",
+      "Studeert nog": "Studeert nog (hier of elders)",
+      "Diploma eigen opleiding": "Diploma deze opleiding",
+      "Diploma elders (zelfde niveau)": "Diploma andere opleiding",
+      "Diploma": "Diploma (deze of andere opleiding)",
+      "Switch": "Gewisseld van opleiding",
+      "Uitval": "Gestopt"
+    },
     "assets": "file:///C:/Users/Aslam/.cache/ceda/npuls-assets/0.3.0/"
   },
   "lead": "Het aandeel dat zonder diploma stopt binnen 2 jaar ligt in cohort 2021 19 procentpunt lager dan bij alle wo-masters van Demo-instelling (21PL).",
@@ -30,7 +40,7 @@
       "id": "uitval_nieuw",
       "soort": "regel",
       "ratio": 3.862559,
-      "kort": "Uitval 2021 lager dan alle wo-masters van Demo-instelling (21PL)",
+      "kort": "Uitval 2021 lager dan alle wo-masters",
       "kop": "Het aandeel dat zonder diploma stopt binnen 2 jaar ligt in cohort 2021 19 procentpunt lager dan bij alle wo-masters van Demo-instelling (21PL).",
       "tekst": "Cohort 2021: 25% (n = 132) tegen 44% bij alle wo-masters van Demo-instelling (21PL) (n = 422). Verschil 19 procentpunt.",
       "score": 5.793839
@@ -39,7 +49,7 @@
       "id": "rend_nieuw",
       "soort": "regel",
       "ratio": 4.043516,
-      "kort": "Rendement 2021 hoger dan alle wo-masters van Demo-instelling (21PL)",
+      "kort": "Rendement 2021 hoger dan alle wo-masters",
       "kop": "Het aandeel met een diploma binnen 2 jaar ligt in cohort 2021 20 procentpunt hoger dan bij alle wo-masters van Demo-instelling (21PL).",
       "tekst": "Cohort 2021: 70% (n = 132) tegen 50% bij alle wo-masters van Demo-instelling (21PL) (n = 422). Verschil 20 procentpunt.",
       "score": 5.660922
@@ -736,7 +746,7 @@
     ],
     "herkomst_kop": "68% woont in Noord-Holland",
     "noot_volume": "Eerstejaars van de opleiding (hoofdinschrijving, voltijd, geen schakelprogramma). Herkomst: bachelordiploma van de instelling uit de inschrijvingen; anders de hoogste vooropleiding binnen het ho. Groepen onder 10 staan samen met een verwante groep. Andere vormen (alle cohorten): deeltijd 18; die tellen hier niet mee.",
-    "noot_samenstelling": "Cohort 2023 tegen alle wo-masters van Demo-instelling (21PL); aandeel van de eerstejaars per groep. Groepen onder 10 vallen onder overig.",
+    "noot_samenstelling": "Cohort 2023 tegen alle wo-masters van Demo-instelling (21PL); aandeel van de eerstejaars per groep. Groepen onder 10 vallen onder overig; bij de vergelijking ook groepen die een andere opleiding zelf niet apart toont.",
     "noot_herkomst": "Woonplaats van eerstejaars 2019–2023 met een Nederlandse postcode (n = 507). Provincie benaderd uit de postcode."
   },
   "eerste": null,
@@ -886,10 +896,10 @@
       }
     ],
     "duur_kop": "97% van de afgestudeerden haalt het diploma binnen 1 jaar",
-    "duur_leeg": false,
+    "duur_leeg": null,
     "nominaal": 1,
     "door": null,
-    "noot_status": "Nominaal + 1 = 2 jaar na instroom, nieuwste cohort met minstens 10 waarneembare studenten. Elke student telt één keer; groepen onder 10 staan samen met een verwante groep.",
+    "noot_status": "Nominaal + 1 = 2 jaar na instroom, nieuwste cohort met minstens 10 waarneembare studenten; elke student telt één keer. Geen diploma van deze opleiding = nog bezig, in een andere opleiding of gestopt. Diploma (deze of andere opleiding) = diploma van deze of een andere opleiding op hetzelfde niveau bij de instelling. Studeert nog (hier of elders) = in deze opleiding (of al diploma) of in een andere opleiding. Gestopt = niet meer ingeschreven bij de instelling en geen diploma. Groepen onder 10 staan samen met een verwante groep.",
     "noot_rend": "Diploma van de instelling op hetzelfde niveau binnen 1 of 2 jaar, alle eerstejaars. Per venster het nieuwste cohort dat al waarneembaar is, daarom verschilt het cohortjaar.",
     "noot_duur": "Van de afgestudeerden in de eigen opleiding uit cohorten 2016–2020 (n = 447): studiejaren tot het diploma. Nominale duur: 60 EC = 1 jaar (DUO, Overzicht Erkenningen ho)."
   },
@@ -1048,7 +1058,7 @@
     "gem": 25.199362,
     "venster": "2017–2021",
     "wat": "gestopt zonder diploma binnen 2 jaar",
-    "noot": "Cohorten 2017–2021 samen (n = 627). Balken: aandeel dat zonder diploma gestopt is. Geen duidelijk verschil: het 95%-betrouwbaarheidsinterval van het verschil raakt de nul (in procentpunt: geslacht −14 tot 1; leeftijd −3 tot 11; herkomst −13 tot 8; vorige opleiding −7 tot 8). Een groep onder 10 gaat samen met een verwante groep (bijv. havo en vwo, of de leeftijden ernaast); lukt dat niet zonder een kleine groep te verraden, dan staat er: te weinig studenten om te vergelijken."
+    "noot": "Cohorten 2017–2021 samen (n = 627). Balken: aandeel dat zonder diploma gestopt is. Geen duidelijk verschil: het 95%-betrouwbaarheidsinterval van het verschil raakt de nul (in procentpunt: geslacht −14 tot 1; leeftijd −3 tot 11; herkomst −13 tot 8; vorige opleiding −7 tot 8). Een groep onder 10 gaat samen met een verwante groep (bijv. de leeftijden ernaast); lukt dat niet zonder een kleine groep te verraden, dan staat er: te weinig studenten om te vergelijken."
   },
   "bijlage": {
     "opl": [
@@ -1165,20 +1175,6 @@
         "d": "laatste 3 cohorten samen tegen alle wo-masters",
         "drempel": "5 pp",
         "gewicht": "1,1"
-      },
-      {
-        "id": "switch_nieuw",
-        "r": "Switch: nieuwste cohort",
-        "d": "nieuwste cohort (minstens 30) tegen alle wo-masters",
-        "drempel": "3 pp",
-        "gewicht": "0,9"
-      },
-      {
-        "id": "switch_vgl",
-        "r": "Switch: 3 cohorten",
-        "d": "laatste 3 cohorten samen (zelfde niveau) tegen alle wo-masters",
-        "drempel": "3 pp",
-        "gewicht": "0,7"
       },
       {
         "id": "instroom",

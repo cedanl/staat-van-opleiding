@@ -379,14 +379,52 @@ def oordeel_groep(v: dict | None) -> str | None:
     return f"{pp(v['d'])} {'meer' if v['d'] > 0 else 'minder'} uitval"
 
 
+# Namen van de segmenten in de stapelbalken (pagina 3) en wat ze betekenen; het template neemt de namen over
+# (meta.stapel_namen), de noot onder een beeld legt alleen uit wat in dat beeld staat.
+STAPEL_NAAM = {
+    "Gewisseld": "Gewisseld van opleiding", "Ander niveau of elders": "Ander niveau",
+    "Studeert nog": "Studeert nog (hier of elders)", "Diploma eigen opleiding": "Diploma deze opleiding",
+    "Diploma elders (zelfde niveau)": "Diploma andere opleiding", "Diploma": "Diploma (deze of andere opleiding)",
+    "Switch": "Gewisseld van opleiding", "Uitval": "Gestopt",
+}  # fmt: skip
+STAPEL_UITLEG = {
+    "Nog in de opleiding": "ingeschreven in deze opleiding of al diploma",
+    "Gewisseld": "naar een andere opleiding op hetzelfde niveau",
+    "Ander niveau of elders": "ingeschreven op een ander niveau of diploma van een andere opleiding",
+    "Andere opleiding": "in een andere opleiding, op hetzelfde of een ander niveau",
+    "Studeert nog": "in deze opleiding (of al diploma) of in een andere opleiding",
+    "Niet meer in deze opleiding": "gewisseld, ander niveau of gestopt",
+    "Gestopt": "niet meer ingeschreven bij de instelling en geen diploma",
+    "Diploma elders (zelfde niveau)": "diploma van een andere opleiding op hetzelfde niveau bij de instelling",
+    "Diploma": "diploma van deze of een andere opleiding op hetzelfde niveau bij de instelling",
+    "Nog bezig": "nog ingeschreven in deze opleiding",
+    "Switch": "ingeschreven in een andere opleiding op hetzelfde niveau",
+    "Ander niveau": "ingeschreven op een ander niveau",
+    "Uitval": "niet meer ingeschreven bij de instelling en geen diploma",
+    "Geen diploma van deze opleiding": "nog bezig, in een andere opleiding of gestopt",
+    "Nog geen diploma": "nog ingeschreven of gestopt, zonder diploma",
+    "Diploma of studeert nog": "diploma of nog ingeschreven",
+}
+
+
+def stapel_noot(fijn: list[str], *verdelingen: list[dict]) -> str:
+    """Uitleg bij precies de segmenten die in het beeld staan, en of er groepen samengevoegd zijn."""
+    groepen = list(dict.fromkeys(q["groep"] for v in verdelingen for q in v))
+    uitleg = [f"{STAPEL_NAAM.get(g, g)} = {STAPEL_UITLEG[g]}." for g in groepen if g in STAPEL_UITLEG]
+    samen = any(g not in fijn for g in groepen)
+    return " ".join(uitleg) + (f" Groepen onder {MIN_N} staan samen met een verwante groep." if samen else "")
+
+
 def na_1_jaar_kop(jaar: int, delen: list[dict]) -> str:
     aand = {q["groep"]: q["aandeel"] for q in delen}
     if "Nog in de opleiding" in aand:
         kop = f"Na 1 jaar zit {pct(aand['Nog in de opleiding'])} van cohort {jaar} nog in de opleiding"
     elif "Studeert nog" in aand:
         kop = f"Na 1 jaar studeert {pct(aand['Studeert nog'])} van cohort {jaar} nog (hier of in een andere opleiding)"
-    else:
+    elif delen:
         return f"Waar staat cohort {jaar} na 1 jaar?"
+    else:
+        return f"Cohort {jaar} na 1 jaar: de groepen zijn te klein om de verdeling te tonen"
     if "Gestopt" in aand:
         kop += f" en is {pct(aand['Gestopt'])} gestopt"
     return kop
@@ -409,8 +447,7 @@ def bouw_na_1_jaar(coh: pl.DataFrame, vgl: pl.DataFrame, w_uit: dict | None, vgl
         "vdelen": vdelen if nv >= MIN_N else [],
         "noot": (
             f"Stand op 1 oktober van jaar 2, cohort {j}, tegen {vgl_kort} in hetzelfde cohort. "
-            "Nog in de opleiding = ingeschreven in deze opleiding of al diploma. Gewisseld = naar een andere "
-            f"opleiding op hetzelfde niveau. Groepen onder {MIN_N} staan samen met een verwante groep."
+            + stapel_noot(NA1_ORDE, delen, vdelen if nv >= MIN_N else [])
         ),
     }
 
@@ -757,7 +794,9 @@ def bouw_factsheet(
         ),
         "noot_samenstelling": (
             f"{S_LABEL[0].upper()}{S_LABEL[1:]} tegen {vgl_kort}; aandeel van de eerstejaars per groep. "
-            f"Groepen onder {MIN_N} vallen onder overig."
+            f"Groepen onder {MIN_N} vallen onder overig; bij de vergelijking ook groepen die een andere opleiding zelf "
+            "niet apart toont."
+            + (" – = valt onder overig." if any(g["o"] is None or g["v"] is None for d in sam_dims for g in d["groepen"]) else "")
         ),
         "noot_herkomst": (
             f"Woonplaats van eerstejaars {min(P_NU)}–{L} met een Nederlandse postcode"
@@ -827,8 +866,6 @@ def bouw_factsheet(
     if not is_master:
         door = bouw_doorstroom(inst, opl, coh, vgl)
 
-    dip_o = next((q["aandeel"] for q in (status_nieuw or {}).get("delen", []) if q["groep"] == "Diploma eigen opleiding"), None)
-    dip_v = next((q["aandeel"] for q in (status_nieuw or {}).get("vdelen", []) if q["groep"] == "Diploma eigen opleiding"), None)
     rk = next((r for r in rend_nieuw if r["k"] == rend_kpi and not r["leeg"] and r["o"] is not None), None)
     rk = rk or next((r for r in rend_nieuw if not r["leeg"] and r["o"] is not None), None)
     if rk is None:
@@ -837,18 +874,22 @@ def bouw_factsheet(
         rend_kop = f"Binnen {rk['k']} jaar haalt {pct(rk['o'])} van cohort {rk['jaar']} een diploma" + (
             f", tegen {pct(rk['v'])} bij {vgl_kort}" if rk["v"] is not None else ""
         )
-    uit_o = next((q["aandeel"] for q in (status_nieuw or {}).get("delen", []) if q["groep"] == "Uitval"), None)
     if status_nieuw is None:
         status_kop = "Studiesucces nog niet waarneembaar"
     else:
-        status_kop = f"Cohort {status_nieuw['jaar']}, {horizon} jaar na instroom: " + (
-            f"{pct(dip_o)} heeft een diploma van deze opleiding"
-            + (f"; {pct(dip_v)} bij {vgl_kort}" if dip_v is not None else "")
-            if dip_o is not None
-            else f"{pct(uit_o)} is gestopt zonder diploma"
-            if uit_o is not None
-            else "de verdeling over diploma, nog bezig, switch en uitval"
-        )
+        eigen = {q["groep"]: q["aandeel"] for q in status_nieuw["delen"]}
+        vgl_a = {q["groep"]: q["aandeel"] for q in status_nieuw["vdelen"]}
+        kop0 = f"Cohort {status_nieuw['jaar']}, {horizon} jaar na instroom: "
+        dip = next((g for g in ("Diploma eigen opleiding", "Diploma") if g in eigen), None)
+        if dip is not None:
+            wat = "een diploma van deze opleiding" if dip == "Diploma eigen opleiding" else "een diploma (deze of andere opleiding)"
+            status_kop = kop0 + f"{pct(eigen[dip])} heeft {wat}" + (f"; {pct(vgl_a[dip])} bij {vgl_kort}" if dip in vgl_a else "")
+        elif "Uitval" in eigen:
+            status_kop = kop0 + f"{pct(eigen['Uitval'])} is gestopt zonder diploma"
+        elif eigen:
+            status_kop = f"Waar staat cohort {status_nieuw['jaar']} na {horizon} jaar?"
+        else:
+            status_kop = kop0 + "de groepen zijn te klein om de verdeling te tonen"
     uitval_kop = (
         f"{uitval_label} nog niet waarneembaar"
         if W_UIT is None
@@ -868,12 +909,19 @@ def bouw_factsheet(
             if duur_df.height < MIN_N
             else f"{pct(binnen_nom)} van de afgestudeerden haalt het diploma binnen {nom} jaar"
         ),
-        "duur_leeg": duur_df.height < MIN_N,
+        "duur_leeg": (
+            None
+            if len(duur_t) >= 2
+            else f"Minder dan {MIN_N} afgestudeerden in de waarneembare cohorten."
+            if duur_df.height < MIN_N
+            else f"De studiejaren zijn per jaar te klein om als verdeling te tonen (minder dan {MIN_N})."
+        ),
         "nominaal": nom,
         "door": door,
         "noot_status": (
-            f"Nominaal + 1 = {horizon} jaar na instroom, nieuwste cohort met minstens {MIN_N} waarneembare studenten. "
-            f"Elke student telt één keer; groepen onder {MIN_N} staan samen met een verwante groep."
+            f"Nominaal + 1 = {horizon} jaar na instroom, nieuwste cohort met minstens {MIN_N} waarneembare studenten; "
+            "elke student telt één keer. "
+            + (stapel_noot(STATUSSEN, status_nieuw["delen"], status_nieuw["vdelen"]) if status_nieuw else "")
         ),
         "noot_rend": (
             f"Diploma van de instelling op hetzelfde niveau binnen {', '.join(str(k) for k in rend_k[:-1])} of {rend_k[-1]} jaar, alle eerstejaars. "
@@ -991,7 +1039,7 @@ def bouw_factsheet(
                 else ""
             )
             + ". "
-            + f"Een groep onder {MIN_N} gaat samen met een verwante groep (bijv. havo en vwo, of de leeftijden ernaast); "
+            + f"Een groep onder {MIN_N} gaat samen met een verwante groep ({'bijv. de leeftijden ernaast' if is_master else 'bijv. havo en vwo, of de leeftijden ernaast'}); "
             + "lukt dat niet zonder een kleine groep te verraden, dan staat er: te weinig studenten om te vergelijken."
         ),
     }
@@ -1002,7 +1050,7 @@ def bouw_factsheet(
         if is_master
         else "De uitval na 1 jaar"
     )
-    rend_zin = f"Het aandeel met een diploma binnen {rend_kpi} jaar"
+    rend_zin = f"Het aandeel met een diploma binnen {rend_kpi} jaar" + (" (herinschrijvers)" if herinschr else "")
     G = GEWICHT
     regels = [
         regel("uitval_nieuw", G["uitval_nieuw"], lambda: nieuw_regel(W_UIT, 5, "Uitval", uitval_zin, vgl_kort)),
@@ -1037,6 +1085,8 @@ def bouw_factsheet(
         regel("groep_kloof", G["groep_kloof"], lambda: groepkloof_regel(groot, POOL_G5)),
     ]
     uitkomsten = [x for x in regels if x is not None]
+    for x in uitkomsten:  # de korte kop in "wat valt op" noemt de groep kort; de tekst eronder noemt de instelling
+        x["kort"] = x["kort"].replace(vgl_kort, opl.vgl_type)
     uitkomsten.sort(key=lambda x: -x["score"])  # stabiel: gelijke scores houden hun volgorde
     gevuurd = [x["id"] for x in uitkomsten]
     # per indicator een afwijkingsregel (nieuwste of gepoold): de hoogste scoort, de rest valt weg
@@ -1138,6 +1188,8 @@ def bouw_factsheet(
         "gevuurd": gevuurd,
     }
 
+    if is_master:  # geen switch bij een master
+        pag_bijlage["regels"] = [r_ for r_ in pag_bijlage["regels"] if not r_["id"].startswith("switch")]
     for r_ in pag_bijlage["regels"]:
         r_["gewicht"] = f"{GEWICHT[r_['id']]:.1f}".replace(".", ",")
 
@@ -1213,6 +1265,7 @@ def bouw_factsheet(
             "horizon": horizon,
             "uitval_label": uitval_label,
             "rend_label": rend_label,
+            "stapel_namen": STAPEL_NAAM,
             "assets": assets,
             **({"logo": logo} if logo else {}),
         },

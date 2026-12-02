@@ -22,16 +22,26 @@
     "horizon": 4,
     "uitval_label": "Uitval na 1 jaar",
     "rend_label": "Diploma binnen 4 jaar (herinschrijvers)",
+    "stapel_namen": {
+      "Gewisseld": "Gewisseld van opleiding",
+      "Ander niveau of elders": "Ander niveau",
+      "Studeert nog": "Studeert nog (hier of elders)",
+      "Diploma eigen opleiding": "Diploma deze opleiding",
+      "Diploma elders (zelfde niveau)": "Diploma andere opleiding",
+      "Diploma": "Diploma (deze of andere opleiding)",
+      "Switch": "Gewisseld van opleiding",
+      "Uitval": "Gestopt"
+    },
     "assets": "file:///C:/Users/Aslam/.cache/ceda/npuls-assets/0.3.0/"
   },
-  "lead": "Het aandeel met een diploma binnen 4 jaar ligt 18 procentpunt hoger dan bij alle wo-bachelors van Demo-instelling (21PL).",
+  "lead": "Het aandeel met een diploma binnen 4 jaar (herinschrijvers) ligt 18 procentpunt hoger dan bij alle wo-bachelors van Demo-instelling (21PL).",
   "opvallend": [
     {
       "id": "rend_vgl",
       "soort": "regel",
       "ratio": 3.521236,
-      "kort": "Rendement hoger dan alle wo-bachelors van Demo-instelling (21PL)",
-      "kop": "Het aandeel met een diploma binnen 4 jaar ligt 18 procentpunt hoger dan bij alle wo-bachelors van Demo-instelling (21PL).",
+      "kort": "Rendement hoger dan alle wo-bachelors",
+      "kop": "Het aandeel met een diploma binnen 4 jaar (herinschrijvers) ligt 18 procentpunt hoger dan bij alle wo-bachelors van Demo-instelling (21PL).",
       "tekst": "Cohorten 2018–2019: 26% (n = 35) tegen 8% bij alle wo-bachelors van Demo-instelling (21PL) (n = 74). Verschil 18 procentpunt.",
       "score": 3.873359
     },
@@ -496,7 +506,7 @@
     ],
     "herkomst_kop": "71% woont in Noord-Holland",
     "noot_volume": "Eerstejaars van de opleiding (hoofdinschrijving, voltijd, geen schakelprogramma). Alle eerstejaars zijn voltijd.",
-    "noot_samenstelling": "Cohort 2023 tegen alle wo-bachelors van Demo-instelling (21PL); aandeel van de eerstejaars per groep. Groepen onder 10 vallen onder overig.",
+    "noot_samenstelling": "Cohort 2023 tegen alle wo-bachelors van Demo-instelling (21PL); aandeel van de eerstejaars per groep. Groepen onder 10 vallen onder overig; bij de vergelijking ook groepen die een andere opleiding zelf niet apart toont.",
     "noot_herkomst": "Woonplaats van eerstejaars 2019–2023 met een Nederlandse postcode (n = 456). Provincie benaderd uit de postcode."
   },
   "eerste": {
@@ -528,7 +538,7 @@
         "aandeel": 85.85086
       }
     ],
-    "noot": "Stand op 1 oktober van jaar 2, cohort 2022, tegen alle wo-bachelors van Demo-instelling (21PL) in hetzelfde cohort. Nog in de opleiding = ingeschreven in deze opleiding of al diploma. Gewisseld = naar een andere opleiding op hetzelfde niveau. Groepen onder 10 staan samen met een verwante groep."
+    "noot": "Stand op 1 oktober van jaar 2, cohort 2022, tegen alle wo-bachelors van Demo-instelling (21PL) in hetzelfde cohort. Nog in de opleiding = ingeschreven in deze opleiding of al diploma. Gestopt = niet meer ingeschreven bij de instelling en geen diploma. Studeert nog (hier of elders) = in deze opleiding (of al diploma) of in een andere opleiding. Groepen onder 10 staan samen met een verwante groep."
   },
   "succes": {
     "kop": "Cohort 2019, 4 jaar na instroom: 13% heeft een diploma van deze opleiding",
@@ -712,7 +722,7 @@
       }
     ],
     "duur_kop": "50% van de afgestudeerden haalt het diploma binnen 3 jaar",
-    "duur_leeg": false,
+    "duur_leeg": null,
     "nominaal": 3,
     "door": {
       "kop": "11% van de gediplomeerden begint binnen 1 jaar aan een master bij de instelling",
@@ -724,7 +734,7 @@
       "rest": 11,
       "noot": "Eerstejaars van deze opleiding met het bachelordiploma (alle cohorten, n = 98). Direct = masterinschrijving bij de instelling uiterlijk het studiejaar na het diploma; ooit: 17%. Masters onder 10 vallen onder andere."
     },
-    "noot_status": "Nominaal + 1 = 4 jaar na instroom, nieuwste cohort met minstens 10 waarneembare studenten. Elke student telt één keer; groepen onder 10 staan samen met een verwante groep.",
+    "noot_status": "Nominaal + 1 = 4 jaar na instroom, nieuwste cohort met minstens 10 waarneembare studenten; elke student telt één keer. Geen diploma van deze opleiding = nog bezig, in een andere opleiding of gestopt. Diploma (deze of andere opleiding) = diploma van deze of een andere opleiding op hetzelfde niveau bij de instelling. Nog geen diploma = nog ingeschreven of gestopt, zonder diploma. Groepen onder 10 staan samen met een verwante groep.",
     "noot_rend": "Diploma van de instelling op hetzelfde niveau binnen 3, 4 of 5 jaar, alle eerstejaars. Per venster het nieuwste cohort dat al waarneembaar is, daarom verschilt het cohortjaar. Pagina 1 toont het diploma binnen 4 jaar van herinschrijvers (wie na 1 jaar nog in de opleiding zit): een andere groep.",
     "noot_duur": "Van de afgestudeerden in de eigen opleiding uit cohorten 2014–2018 (n = 26): studiejaren tot het diploma. Nominale duur: 180 EC = 3 jaar (DUO, Overzicht Erkenningen ho)."
   },
