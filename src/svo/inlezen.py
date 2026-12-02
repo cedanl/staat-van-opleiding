@@ -123,10 +123,14 @@ def r_sorteersleutel(tekst: str) -> tuple:
     return (tekst.casefold(), tekst.swapcase())
 
 
+# Verzonnen instellingen van `svo demodata` (geen bestaande BRIN-codes).
+DEMO_INSTELLINGEN = {"99DU": "Demo-universiteit", "99DH": "Hogeschool Demo"}
+
+
 def instelling_naam(inst_code: str | None, is_demo: bool, dec_pad: str | Path | None) -> str:
     """Naam van de instelling: demo, uit een decodeertabel (`instellingscode;naam`), of de code zelf."""
     if is_demo:
-        return f"Demo-instelling ({inst_code})"
+        return DEMO_INSTELLINGEN.get(inst_code, f"Demo-instelling ({inst_code})")
     if dec_pad and Path(dec_pad).exists():
         dec = pl.read_csv(dec_pad, separator=";", infer_schema=False)
         if {"instellingscode", "naam"} <= set(dec.columns):

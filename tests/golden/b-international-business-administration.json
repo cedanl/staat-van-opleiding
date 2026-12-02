@@ -337,17 +337,12 @@
             {
               "groep": "vwo",
               "o": 89.516129,
-              "v": 75.572519
+              "v": 75.945946
             },
             {
               "groep": "overig",
               "o": 10.483871,
-              "v": 22.519084
-            },
-            {
-              "groep": "onbekend",
-              "o": 0,
-              "v": 1.908397
+              "v": 24.054054
             }
           ]
         },
@@ -357,12 +352,12 @@
             {
               "groep": "vrouw",
               "o": 31.451613,
-              "v": 53.625954
+              "v": 57.932692
             },
             {
               "groep": "man",
               "o": 68.548387,
-              "v": 46.374046
+              "v": 42.067308
             }
           ]
         },
@@ -372,28 +367,28 @@
             {
               "groep": "18 of jonger",
               "o": 37.903226,
-              "v": 37.59542
+              "v": 41.586538
             },
             {
               "groep": "19",
               "o": 25.806452,
-              "v": 18.70229
+              "v": 19.915849
             },
             {
               "groep": "20",
               "o": 11.290323,
-              "v": 19.083969
+              "v": 17.691154
             },
             {
               "groep": "21 of ouder",
               "o": 25,
-              "v": 24.618321
+              "v": 21.589404
             }
           ]
         }
       ]
     },
-    "samenstelling_kop": "Aandeel vrouw (geslacht) is 31% in cohort 2023, tegen 54% bij alle wo-bachelors van Demo-instelling (21PL)",
+    "samenstelling_kop": "Aandeel vrouw (geslacht) is 31% in cohort 2023, tegen 58% bij alle wo-bachelors van Demo-instelling (21PL)",
     "tegels": [
       {
         "prov": "Groningen",
@@ -506,7 +501,7 @@
     ],
     "herkomst_kop": "71% woont in Noord-Holland",
     "noot_volume": "Eerstejaars van de opleiding (hoofdinschrijving, voltijd, geen schakelprogramma). Alle eerstejaars zijn voltijd.",
-    "noot_samenstelling": "Cohort 2023 tegen alle wo-bachelors van Demo-instelling (21PL); aandeel van de eerstejaars per groep. Groepen onder 10 vallen onder overig; bij de vergelijking ook groepen die een andere opleiding zelf niet apart toont.",
+    "noot_samenstelling": "Cohort 2023 tegen alle wo-bachelors van Demo-instelling (21PL); aandeel van de eerstejaars per groep. Groepen onder 10 vallen onder overig. De vergelijking telt per groep alleen de opleidingen die die groep zelf apart tonen.",
     "noot_herkomst": "Woonplaats van eerstejaars 2019–2023 met een Nederlandse postcode (n = 456). Provincie benaderd uit de postcode."
   },
   "eerste": {
@@ -570,13 +565,13 @@
       "vdelen": [
         {
           "groep": "Diploma",
-          "n": 53,
-          "aandeel": 9.70696
+          "n": 52,
+          "aandeel": 9.52381
         },
         {
           "groep": "Nog geen diploma",
-          "n": 493,
-          "aandeel": 90.29304
+          "n": 494,
+          "aandeel": 90.47619
         }
       ]
     },
@@ -617,7 +612,7 @@
         ],
         "o3": 6.944444,
         "n3": 288,
-        "v3": 6.498423,
+        "v3": 6.435331,
         "nv3": 1585,
         "venster": "2018–2020",
         "leeg": false
@@ -627,7 +622,7 @@
         "jaar": 2019,
         "n": 111,
         "o": 12.612613,
-        "v": 9.70696,
+        "v": 9.52381,
         "nv": 546,
         "voor": 11.864407,
         "spark": [
@@ -658,7 +653,7 @@
         ],
         "o3": 14.227642,
         "n3": 246,
-        "v3": 9.868421,
+        "v3": 9.795322,
         "nv3": 1368,
         "venster": "2017–2019",
         "leeg": false
@@ -726,6 +721,7 @@
     "nominaal": 3,
     "door": {
       "kop": "11% van de gediplomeerden begint binnen 1 jaar aan een master bij de instelling",
+      "vervolg": "master",
       "direct": 11.22449,
       "ooit": 17.346939,
       "n": 98,
@@ -976,10 +972,10 @@
     ],
     "vgl_gem": {
       "n": 544,
-      "uitval": 85.104053,
+      "uitval": 85.140562,
       "switch": 0.839723,
-      "r1": 6.498423,
-      "r2": 10.610611,
+      "r1": 6.435331,
+      "r2": 10.510511,
       "r3": 13.465784,
       "rh": 8.064516
     },

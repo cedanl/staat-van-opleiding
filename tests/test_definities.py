@@ -192,6 +192,34 @@ def test_diploma_telt_pas_vanaf_het_jaar_dat_het_behaald_is():
     assert uitkomst(inst, k=2)["laat"][0] == "Diploma eigen opleiding"
 
 
+AD = {"niveau": "associate degree", "soort": "hoger beroepsonderwijs", "fase": "associate degree"}
+DIPL_AD = "Hoofd-associate degree-diploma binnen de actuele instelling"
+
+
+def test_eerder_diploma_telt_niet_als_uitkomst_van_het_volgende_cohort():
+    """Ad-diploma voor de hbo-bachelor, bachelordiploma voor de master: geen uitkomst van het nieuwe cohort.
+
+    Zonder deze regel stond een Ad-gediplomeerde in de bachelor na 1 jaar op "Diploma elders" en telde
+    het Ad-diploma mee in het bachelorrendement; een gestopte master met een eigen bachelordiploma stond
+    op "Ander niveau" in plaats van gestopt.
+    """
+    hbo = {"soort": "hoger beroepsonderwijs"}
+    inst = maak_inst(
+        [
+            ins("ad", 2017, "AD", naam="Ad X", **AD),
+            ins("ad", 2018, "AD", vj=2, naam="Ad X", dj=2018, soort_dipl=DIPL_AD, **AD),
+            ins("ad", 2019, "B", naam="B Y", **{**BACHELOR, **hbo}),
+            ins("ad", 2020, "B", vj=2, naam="B Y", **{**BACHELOR, **hbo}),
+            ins("ba", 2015, "A", dj=2017, soort_dipl=DIPL_BA),
+            ins("ba", 2018, "M", **MASTER),  # gestopt na een jaar master
+        ]
+    )
+    assert uitkomst(inst, "B", k=1)["ad"][0] == "Nog bezig"
+    assert uitkomst(inst, "M", k=2)["ba"][0] == "Uitval"
+    b = verrijk(inst, inst.coh_alle.filter(pl.col("code") == "B"), horizon=2)
+    assert b["dj_zelfde"].to_list() == [None]  # het Ad-diploma telt niet in het bachelorrendement
+
+
 def test_bachelor_naar_master_is_doorstroom_en_geen_switch():
     inst = maak_inst(
         [
@@ -307,3 +335,15 @@ def test_verrijk_telt_student_met_twee_eerstejaarsinschrijvingen_in_een_jaar_nie
     v = verrijk(inst, c0, horizon=2)
     assert v.height == c0.height
     assert v.select("pnr", "code").is_unique().all()
+
+
+def test_hbo_bachelor_toont_studieduur_in_plaats_van_doorstroom(instelling):
+    # een hogeschool heeft weinig masters; de stap naar een wo-master ligt buiten de instelling (en haar 1CHO)
+    from svo.blokken import bouw_factsheet
+    from svo.cohort import kies_opleiding
+
+    D = bouw_factsheet(instelling, kies_opleiding(instelling, "B Fixture Bedrijf"))
+    assert D["meta"]["type"] == "hbo_ba"
+    assert D["succes"]["door"] is None
+    assert "Doorstroom" not in [x["t"] for x in D["definities"]]
+    assert D["succes"]["duur_kop"]  # de studieduur staat er (of de reden dat hij te klein is)

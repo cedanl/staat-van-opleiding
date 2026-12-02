@@ -72,3 +72,16 @@ def test_pagina_3_heeft_gelijke_tussenruimte_tussen_de_rijen(browser, basis):
     assert len(gaten) == 2 and abs(gaten[0] - gaten[1]) < 1.5
     assert max(gaten) <= 12 * 96 / 25.4 + 1  # niet meer dan 12 mm
     page.close()
+
+
+def test_oordeel_op_de_groepenpagina_loopt_niet_over_de_getallen(browser, basis):
+    # zoals HBO-ICT: "27% · n = 1.466" naast "11 procentpunt minder uitval"
+    import copy
+
+    D = copy.deepcopy(basis)
+    for g in D["groepen"]["groepen"]:
+        g["contrast"].update(d=-11.0, lo=-15.0, hi=-7.0, zeker=True, oordeel="11 procentpunt minder uitval",
+                             na=1488, nb=1466, pa=16.4, pb=27.3)  # fmt: skip
+    page, _ = laad(browser, D)
+    assert page.evaluate(OVERLAP_JS) == []
+    page.close()

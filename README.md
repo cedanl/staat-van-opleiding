@@ -13,11 +13,13 @@ trend is alleen een kleine sparkline (zonder as) en een regel "t.o.v. gemiddelde
 Gepoolde cijfers van 3 cohorten staan als kleine context eronder. Maximaal 4 beelden per pagina.
 
 1. **Samenvatting**: vier tegels met dezelfde opbouw (instroom, uitval of gestopt, rendement, switch; bij instroom tonen de balken de groei t.o.v. de 3 jaar ervoor), wat opvalt (vaste regels)
-2. **Instroom**: nieuwste cohort met sparkline (master: ook herkomst), samenstelling tegen de vergelijkingsgroep, woonplaats
+2. **Instroom**: nieuwste cohort groot, met staafjes per cohort vanaf 0 (master: ook herkomst), samenstelling tegen de vergelijkingsgroep, woonplaats
 3. **Studiesucces**: vier blokken, elk met precies één beeld en een kop die het antwoord geeft. Ad en bachelor: waar
    staat het nieuwste cohort na 1 jaar (stapelbalk, opleiding tegen vergelijking), waar na nominaal + 1 (zelfde vorm),
-   rendement per venster (3/4/5 jaar: per venster twee horizontale balken zoals op de tegels) en doorstroom naar een
-   master (tegel in de opbouw van pagina 1). Master: studieduur (stapelbalk), stand na nominaal + 1, rendement per
+   rendement per venster (3/4/5 jaar: per venster twee horizontale balken zoals op de tegels) en doorstroom bij de
+   instelling (wo-bachelor naar een master, Ad naar een hbo-bachelor; tegel in de opbouw van pagina 1). Een hbo-bachelor
+   krijgt daar de studieduur van de afgestudeerden: een hogeschool heeft weinig masters en de stap naar een wo-master
+   valt buiten de instelling (en haar 1CHO), dus doorstroom zou bijna altijd 0% zijn. Master: studieduur (stapelbalk), stand na nominaal + 1, rendement per
    venster en gestopt zonder diploma. Stapelbalken hebben directe labels (naam en percentage), geen legenda
 4. **Groepen en bijlage**: per vaste vergelijking (bijv. mannen tegen vrouwen) twee balken met percentage en n en het
    oordeel in woorden ("18 procentpunt meer uitval" of "geen duidelijk verschil"; het 95%-interval staat alleen in de
@@ -54,15 +56,26 @@ uv run svo maak --invoer 1cho.csv --opleiding "M Marketing" --logo logo.svg   # 
 uv run svo maak --invoer 1cho.csv --opleiding "M Marketing" --voorbeeld   # ook een kopie in voorbeelden/ (of --voorbeeld MAP)
 ```
 
-Het 1CHO-bestand wordt een keer gelezen en een browser maakt alle PDF's. Een demobestand staat in
-[staat-van-onderwijsinstelling](https://github.com/cedanl/staat-van-onderwijsinstelling)
-(`data/EV299XX24_DEMO_enriched.csv`).
+Het 1CHO-bestand wordt een keer gelezen en een browser maakt alle PDF's.
+
+### Demodata
+
+```bash
+uv run svo demodata --uit data/demo/   # DEMO_wo_99DU_1cho.csv en DEMO_hbo_99DH_1cho.csv
+```
+
+Maakt twee verzonnen 1CHO-bestanden: een universiteit (wo-bachelors en -masters) en een hogeschool
+(hbo-bachelors, ook deeltijd, Ad's en hbo-masters). Deterministisch (vaste seed), gekalibreerd op landelijke
+cijfers; bronnen en doelwaarden in [`docs/demodata.md`](docs/demodata.md). De bestanden zijn ~50 MB elk en staan
+daarom niet in git: maak ze wanneer je ze nodig hebt. De goldens in `tests/` gebruiken nog het oude demobestand
+uit [staat-van-onderwijsinstelling](https://github.com/cedanl/staat-van-onderwijsinstelling)
+(`data/EV299XX24_DEMO_enriched.csv`, via `SVO_DEMO`).
 
 Overige commando's:
 
 ```bash
 uv run svo bereken --invoer 1cho.csv --opleiding "M Marketing"   # alleen het datamodel: uit/<slug>.json en uit/data.js
-uv run svo preview uit/factsheet_m-marketing.pdf <map-voor-png>  # PNG per pagina, voor een visuele controle
+uv run svo preview uit/factsheet_m-economie.pdf <map-voor-png>  # PNG per pagina, voor een visuele controle
 uv run svo ververs-studielast                                    # DUO-studielasttabel opnieuw ophalen (zie Studielast)
 uv run pytest                                                    # SVO_DEMO = pad naar het demobestand
 uv run ruff check
@@ -117,17 +130,28 @@ het totaal, de segmenten en de sommen die elders in het factsheet staan. Gepoold
 gemiddelden laten cohorten onder 10 weg en noemen de cohorten die meetellen. Eén vensterconventie (nieuwste cohort per
 indicator, met jaar en n, plus de laatste 3 cohorten samen als context); sparklinepunten onder 10 ontbreken.
 
-**Tussen factsheets** (`--alle`): de vergelijkingsgroep is "de instelling zonder deze opleiding". Zonder maatregel volgt
-uit factsheet X (eigen cijfer + vergelijking) het groepstotaal, en daarmee uit de vergelijking van een kleine
-opleiding Z haar verborgen cijfers (in de demodata o.a. "nog bezig" van 1 tot 4 studenten). Daarom telt de vergelijking
-alleen op wat elke andere opleiding zelf mag tonen (`regels.vgl_verdeling`, `blokken.vgl_samenstelling`): opleidingen
-of cohorten onder 10 tellen niet mee, en de vergelijking toont een groep alleen als elke meegetelde opleiding die zelf
-apart toont. Prijs: de vergelijkingsbalken zijn soms grover (bijv. "diploma | nog geen diploma") en kleine opleidingen
-ontbreken in de vergelijking. Zie `tests/test_tussen_factsheets.py`.
+**Tussen factsheets** (`--alle`): de vergelijkingsgroep is "de instelling zonder deze opleiding". Telt de vergelijking
+een cel mee die een andere opleiding Z zelf verbergt, dan volgt die cel uit twee factsheets (vergelijking van X min
+vergelijking van Y = eigen cijfer van Y min dat van X) of uit de vergelijking min wat de anderen wel tonen. Daarom telt
+de vergelijking **per getal alleen de opleidingen die dat getal zelf tonen**, in teller én noemer: per groep in de
+samenstelling (19-jarigen: alleen opleidingen die hun 19-jarigen apart tonen; "overig": alleen opleidingen die alle
+rijen van deze opleiding tonen), per stapelbalk de opleidingen die die indeling zelf tonen (de fijnste indeling die
+minstens twee derde van de studenten telt), per cohort en indicator de opleidingen met n >= 10. Elke andere opleiding
+telt met de cohorten uit haar eigen factsheet. Zo is elk getal van de vergelijking na te rekenen uit de andere
+factsheets en voegt het niets toe, ook niet in combinatie. Prijs: een groep die bijna overal klein is (bijv. havo bij
+Ad's) heeft soms geen vergelijking ("–"), en het aandeel geldt voor de opleidingen die de groep tonen. De exacte toets
+in `tests/test_tussen_factsheets.py` rekent op de demobestanden elke vergelijking na uit wat de andere factsheets tonen.
 
 ## Voorbeelden
 
-`voorbeelden/` bevat één PDF per testopleiding, gemaakt met **demodata** (de cijfers zijn niet echt).
+`voorbeelden/` bevat vier factsheets uit de demodata (de cijfers zijn niet echt), één per niveau:
+B Informatica en M Economie (Demo-universiteit), B HBO-ICT en Ad Ondernemen (Hogeschool Demo). Opnieuw maken:
+
+```bash
+uv run svo demodata
+uv run svo maak --invoer data/demo/DEMO_wo_99DU_1cho.csv --opleiding "B Informatica" --opleiding "M Economie" --voorbeeld
+uv run svo maak --invoer data/demo/DEMO_hbo_99DH_1cho.csv --opleiding "B HBO-ICT" --opleiding "Ad Ondernemen" --voorbeeld
+```
 
 ## Licentie
 

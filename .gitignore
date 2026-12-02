@@ -1,4 +1,6 @@
 uit/
+# demodata: maak met `uv run svo demodata` (te groot voor git)
+data/demo/
 # publieke DUO-tabel (CC-BY 4.0) hoort wel in git, ondanks *.csv in de root-.gitignore
 !src/svo/data/studielast_croho.csv
 

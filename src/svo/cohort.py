@@ -254,7 +254,7 @@ def kies_opleiding(inst: Instelling, naam: str, vorm: str | None = None) -> Ople
 def status_op(inst: Instelling, c0: pl.DataFrame, k: int) -> pl.DataFrame:
     """Status van elke student uit een cohort aan het begin van studiejaar jaar + k.
 
-    Er tellen inschrijvingen op 1 oktober van jaar + k en diploma's t/m jaar + k - 1.
+    Er tellen inschrijvingen op 1 oktober van jaar + k en diploma's behaald vanaf jaar t/m jaar + k - 1.
     Volgorde van de status: diploma eigen opleiding, diploma elders (zelfde niveau),
     nog bezig, switch (zelfde niveau), ander niveau, uitval.
     """
@@ -274,7 +274,9 @@ def status_op(inst: Instelling, c0: pl.DataFrame, k: int) -> pl.DataFrame:
     )
     d = (
         c.join(inst.dipl, on="pnr", how="inner")
-        .filter(pl.col("dj") <= pl.col("jaar") + k - 1)
+        # alleen diploma's behaald na de start van het cohort: een eerder diploma (Ad voor de bachelor,
+        # bachelor voor de master) is geen uitkomst van deze opleiding
+        .filter(pl.col("dj") >= pl.col("jaar"), pl.col("dj") <= pl.col("jaar") + k - 1)
         .group_by("pnr", "ecode")
         .agg(
             d_eigen=(
@@ -329,14 +331,14 @@ def verrijk(inst: Instelling, c0: pl.DataFrame, horizon: int) -> pl.DataFrame:
     dz = (
         c0.select("pnr", "jaar", "code", "laag")
         .join(inst.dipl.rename({"code": "dcode"}), on="pnr", how="inner")
-        .filter(pl.col("dlaag") == pl.col("laag"))
+        .filter(pl.col("dlaag") == pl.col("laag"), pl.col("dj") >= pl.col("jaar"))
         .group_by("pnr", "jaar", "code")
         .agg(pl.col("dj").min().alias("dj_zelfde"))
     )
     de = (
         c0.select("pnr", "jaar", "code", "laag")
         .join(inst.dipl, on=["pnr", "code"], how="inner")
-        .filter(pl.col("dlaag") == pl.col("laag"))
+        .filter(pl.col("dlaag") == pl.col("laag"), pl.col("dj") >= pl.col("jaar"))
         .group_by("pnr", "jaar", "code")
         .agg(pl.col("dj").min().alias("dj_eigen"))
     )
