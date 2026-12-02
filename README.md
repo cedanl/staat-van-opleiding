@@ -16,11 +16,14 @@ Gepoolde cijfers van 3 cohorten staan als kleine context eronder. Maximaal 4 bee
 2. **Instroom**: nieuwste cohort met sparkline (master: ook herkomst), samenstelling tegen de vergelijkingsgroep, woonplaats
 3. **Studiesucces**: vier blokken, elk met precies één beeld en een kop die het antwoord geeft. Ad en bachelor: waar
    staat het nieuwste cohort na 1 jaar (stapelbalk, opleiding tegen vergelijking), waar na nominaal + 1 (zelfde vorm),
-   rendement per venster (3/4/5 jaar: per venster twee kolommen) en doorstroom naar een master (tegel in de opbouw van
-   pagina 1). Master: studieduur, stand na nominaal + 1, rendement per venster en gestopt zonder diploma
+   rendement per venster (3/4/5 jaar: per venster twee horizontale balken zoals op de tegels) en doorstroom naar een
+   master (tegel in de opbouw van pagina 1). Master: studieduur (stapelbalk), stand na nominaal + 1, rendement per
+   venster en gestopt zonder diploma. Stapelbalken hebben directe labels (naam en percentage), geen legenda
 4. **Groepen en bijlage**: per vaste vergelijking (bijv. mannen tegen vrouwen) twee balken met percentage en n en het
    oordeel in woorden ("18 procentpunt meer uitval" of "geen duidelijk verschil"; het 95%-interval staat alleen in de
    noot), kengetallen van de laatste 6 cohorten, definities en regels in kleine tekst
+
+Percentages in balken staan op een spoor van 0 tot 100% (alleen de instroomgroei schaalt naar de grootste waarde).
 
 Toegankelijkheid: niets kleiner dan 7 pt, tekstcontrast minstens 4,5:1 (WCAG AA; in gekleurde segmenten wit of zwart
 naar contrast), `lang="nl"`, documenttitel "Factsheet {opleiding} · {instelling}", een getagde PDF met bladwijzers en
@@ -104,8 +107,10 @@ draait niet automatisch, zodat renderen offline werkt).
 | Vergelijkingsgroep | "instelling" | zelfde type, zelfde nominale duur, zelfde vorm, zonder de opleiding zelf. |
 | Nominale duur | niet aanwezig | DUO-studielast (zie hierboven). |
 
-Verder: geen vo-blokken voor masters, privacyregel n < 10 overal (ook in stapels, met samenvoegen
-als een cel uit het totaal af te leiden is), één vensterconventie (nieuwste cohort per indicator, met
+Verder: geen vo-blokken voor masters, privacyregel n < 10 overal. In stapelbalken gaat een kleine groep samen met
+een verwante groep (bijv. gewisseld + nog in de opleiding = "studeert nog", diploma eigen + elders = "diploma"), van
+fijn naar grof; `regels.kies_indeling` neemt de eerste indeling waarin geen som onder 10 af te leiden is uit het totaal,
+de segmenten en de sommen die elders in het factsheet staan (rendement, uitval, switch). Er is geen "overig". één vensterconventie (nieuwste cohort per indicator, met
 jaar en n, plus de laatste 3 cohorten samen als context). Sparklines en gemiddelden dragen geen n per punt;
 punten onder 10 ontbreken. Het percentage doorstroom naar een master verdwijnt bij minder dan 10 doorstromers.
 
