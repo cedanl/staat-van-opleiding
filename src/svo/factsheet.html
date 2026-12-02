@@ -237,12 +237,12 @@ const lumi = c => { const [r, g, b] = c[0] === "#" ? [1, 3, 5].map(i => parseInt
 const inkt = c => { const l = lumi(c); return 1.05 / (l + 0.05) >= (l + 0.05) / 0.05 ? "#fff" : "#000"; };
 const FS = 7 * PT;                                                   // kleinste tekst in een grafiek: 7 pt
 // sparkline: klein, zonder as; pts [{jaar, v}] (v null = onbekend of onder de privacygrens); laatste punt groot
-function spark(host, pts, {fmt = pct, kleur = C.blauw, titel = "Verloop per cohort"} = {}) {
+function spark(host, pts, {fmt = pct, kleur = C.blauw, titel = "Verloop per cohort", labels = false} = {}) {
   const v = pts.filter(p => p.v != null);
   const [s, w, hh] = svgIn(host, v.length < 2 ? `${titel}: te weinig cohorten voor een trend` : `${titel}: ` + v.map(p => `${p.jaar} ${fmt(p.v)}`).join(", "));
   if (v.length < 2) { T(s, 0, hh / 2 + 3, "te weinig cohorten voor een trend", {"font-size": FS, fill: C.g600}); return; }
   const lo = Math.min(...v.map(p => p.v)), hi = Math.max(...v.map(p => p.v)), sp = (hi - lo) || 1;
-  const j0 = pts[0].jaar, j1 = pts[pts.length - 1].jaar, R = 30, Tp = 10, B = 12;
+  const j0 = pts[0].jaar, j1 = pts[pts.length - 1].jaar, R = 30, Tp = labels ? 16 : 10, B = labels ? 16 : 12;
   const X = j => 3 + (j - j0) / Math.max(1, j1 - j0) * (w - R - 6), Y = y => Tp + (1 - (y - lo) / sp) * (hh - Tp - B);
   let seg = [], segs = [];
   pts.forEach(p => { if (p.v == null) { if (seg.length) segs.push(seg); seg = []; } else seg.push(p); }); if (seg.length) segs.push(seg);
@@ -252,6 +252,10 @@ function spark(host, pts, {fmt = pct, kleur = C.blauw, titel = "Verloop per coho
   const l = v[v.length - 1];
   S("circle", {cx: X(l.jaar), cy: Y(l.v), r: 3.4, fill: kleur, stroke: "#fff", "stroke-width": 1.1}, s);
   T(s, w - R + 6, Y(l.v) + 3, fmt(l.v), {"font-size": FS, "font-weight": 600, fill: C.zwart});
+  if (labels) {   // groot beeld: elk punt zijn waarde en elk jaar onder de lijn, zodat de lijn zonder as te lezen is
+    v.slice(0, -1).forEach(p => T(s, X(p.jaar), Y(p.v) - 6, fmt(p.v), {"font-size": FS, fill: C.zwart, "text-anchor": "middle"}));
+    pts.forEach(p => T(s, X(p.jaar), hh, p.jaar, {"font-size": FS, fill: C.g600, "text-anchor": p.jaar === j0 ? "start" : "middle"}));
+    return; }
   T(s, 3, hh, j0, {"font-size": FS, fill: C.g600}); T(s, X(j1) + 3, hh, j1, {"font-size": FS, fill: C.g600, "text-anchor": "end"});
 }
 // twee balkjes onder elkaar: de opleiding en de vergelijkingsgroep (zelfde cohort); het label staat boven de balk
@@ -272,7 +276,7 @@ function balkHoogte(host, kop, max, vgl = LBL_VGL) {
   return (kop !== null ? KOPH : 0) + 3 + LH + 1 + BH + 4 + n * LH + 1 + BH + 3;
 }
 // Percentages staan op een spoor van 0 tot 100%, zodat een klein verschil er ook klein uitziet; alleen de groei
-// (min en plus, geen natuurlijk maximum) schaalt naar de grootste waarde. `kopVet`: de kop als vette tussenkop.
+// (min en plus, geen natuurlijk maximum) staat op een symmetrische schaal van minstens −25% tot +25%. `kopVet`: de kop als vette tussenkop.
 const balkAria = (rijen, kop, fmt = pct) => (kop ? kop + ": " : "") + rijen.map(r => `${r.label} ${r.val != null ? fmt(r.val) : (r.leeg || "onbekend")}`).join(", ");
 function vergelijkBalk(host, rijen, opt = {}) {
   host.style.height = balkHoogte(host, opt.kop ?? null, opt.max ?? 2) + "px";
@@ -283,8 +287,10 @@ function balkenIn(s, w, top, rijen, {kop = null, groei = false, fmt = pct, max =
   const R = 36, bw = w - R, waarden = rijen.map(r => r.val).filter(v => v != null);
   let y0 = top;
   if (kop !== null) { if (kop) T(s, 0, top + 8.5, kop, {"font-size": FS, ...(kopVet ? {"font-weight": 600, fill: C.zwart} : {fill: C.g600})}); y0 = top + KOPH; }
-  const neg = groei ? Math.max(0, ...waarden.map(v => -v)) : 0, pos = groei ? Math.max(0, ...waarden) : 100, tot = groei ? (neg + pos) * 1.1 || 1 : 100;
-  const x0 = bw * neg * 1.0 / tot, sc = bw / tot;
+  // groei: een vaste, symmetrische schaal van minstens −25% tot +25% met de nullijn in het midden, zodat een kleine
+  // verandering er ook klein uitziet en min en plus in elke factsheet op dezelfde plek staan
+  const M = groei ? Math.max(25, ...waarden.map(Math.abs)) * 1.05 : 0, tot = groei ? 2 * M : 100;
+  const x0 = groei ? bw / 2 : 0, sc = bw / tot;
   let y = y0 + 3;
   rijen.forEach(r => {
     const lab = regels(s, r.label, FS, w, max);
@@ -338,40 +344,40 @@ function instroomKaart(parent, {label, ib, kleur = "c0", waarde}) {
 // contrast); past dat niet, dan onder de balk met een streepje, zonder overlap (zo nodig een regel lager).
 // Een rij zonder delen = te weinig studenten. De hoogte van het beeld volgt het aantal labelregels.
 const SBH = 30, LBLH = 13;
-function stapelbalken(host, {rijen, kleur, naam = x => x, aria}) {
+function stapelbalken(host, {rijen, kleur, naam = x => x, aria, sbh = SBH}) {
   const [s, w] = svgIn(host, aria);
   const lbl = (x, y, delen, at) => { const t = T(s, x, y, "", {"font-size": FS, ...at}); t.classList.add("lbl");
     delen.forEach(([txt, vet]) => { const ts = S("tspan", vet ? {"font-weight": 600} : {}, t); ts.textContent = txt; }); return t; };
   let y0 = 0;
-  rijen.forEach(r => { const by = y0 + (r.label ? 15 : 2);
+  rijen.forEach(r => { const by = y0 + (r.label ? 15 : 2), mid = by + sbh / 2;
     if (r.label) { const l = past(s, r.label, FS, w * 0.6, 600); T(s, 0, y0 + 9, l, {"font-size": FS, "font-weight": 600, fill: C.zwart});
       if (r.sub) T(s, tw(s, l, FS, 600) + 6, y0 + 9, r.sub, {"font-size": FS, fill: C.g600}); }
-    if (!r.delen.length) { S("rect", {x: 0, y: by, width: w, height: SBH, rx: 3, fill: C.g50}, s); T(s, 8, by + SBH / 2 + 3, r.leeg || "te weinig studenten", {"font-size": FS, fill: C.g600}); y0 = by + SBH + 12; return; }
+    if (!r.delen.length) { S("rect", {x: 0, y: by, width: w, height: sbh, rx: 3, fill: C.g50}, s); T(s, 8, mid + 3, r.leeg || "te weinig studenten", {"font-size": FS, fill: C.g600}); y0 = by + sbh + 12; return; }
     let x = 0; const buiten = [];   // segmenten waarvan het label niet in de balk past
     r.delen.forEach(d => { const ww = w * d.aandeel / 100, fill = kleur(d.groep), nm = naam(d.groep), p = pct(d.aandeel), ruim = ww - 9;
-      const rect = S("rect", {x, y: by, width: Math.max(0, ww - 1), height: SBH, fill}, s); rect.classList.add("seg");
+      const rect = S("rect", {x, y: by, width: Math.max(0, ww - 1), height: sbh, fill}, s); rect.classList.add("seg");
       const bn = tw(s, nm, FS), bp = tw(s, p, FS, 600), ink = {fill: inkt(fill), "text-anchor": "middle"};
-      if (bn + 4 + bp <= ruim) lbl(x + ww / 2, by + SBH / 2 + 3.2, [[nm + " ", false], [p, true]], ink);
-      else if (Math.max(bn, bp) <= ruim) { lbl(x + ww / 2, by + 13, [[nm, false]], ink); lbl(x + ww / 2, by + 24.5, [[p, true]], ink); }
+      if (bn + 4 + bp <= ruim) lbl(x + ww / 2, mid + 3.2, [[nm + " ", false], [p, true]], ink);
+      else if (Math.max(bn, bp) <= ruim && sbh >= 26) { lbl(x + ww / 2, mid - 2, [[nm, false]], ink); lbl(x + ww / 2, mid + 9.5, [[p, true]], ink); }
       else buiten.push({mid: x + ww / 2, nm, p, fill, tb: tw(s, nm + " ", FS) + bp});
       x += ww; });
-    // labels onder de balk: op één regel met een streepje naar het segment als ze elkaar niet raken;
-    // anders als een rij met een kleurblokje per segment (in de volgorde van de balk), zonder kruisende lijnen
+    // labels onder de balk: op één regel met een kort streepje naar het segment (het streepje eindigt boven de tekst);
+    // raken de labels elkaar, dan een rij met een kleurblokje per segment (in de volgorde van de balk)
     let rand = -1e9;
     const opEen = buiten.map(c => { const cx = Math.min(w - c.tb / 2, Math.max(c.tb / 2, c.mid)); const ok = cx - c.tb / 2 >= rand + 8; rand = cx + c.tb / 2; return ok ? cx : null; });
     let regels = 0;
     if (buiten.length && opEen.every(cx => cx != null)) {
-      buiten.forEach((c, i) => { S("line", {x1: c.mid, x2: c.mid, y1: by + SBH, y2: by + SBH + 3, stroke: C.zwart, "stroke-width": 0.8}, s);
-        lbl(opEen[i], by + SBH + 12, [[c.nm + " ", false], [c.p, true]], {fill: C.zwart, "text-anchor": "middle"}).classList.add("onder"); });
+      buiten.forEach((c, i) => { S("line", {x1: c.mid, x2: c.mid, y1: by + sbh, y2: by + sbh + 4, stroke: C.zwart, "stroke-width": 0.8}, s);
+        lbl(opEen[i], by + sbh + 15, [[c.nm + " ", false], [c.p, true]], {fill: C.zwart, "text-anchor": "middle"}).classList.add("onder"); });
       regels = 1;
     } else if (buiten.length) {
       let cx = 0; regels = 1;
       buiten.forEach(c => { const bw = 10 + 4 + c.tb; if (cx > 0 && cx + bw > w) { cx = 0; regels++; }
-        const ty = by + SBH + 12 + (regels - 1) * LBLH;
+        const ty = by + sbh + 15 + (regels - 1) * LBLH;
         S("rect", {x: cx, y: ty - 7.5, width: 8, height: 8, rx: 1.5, fill: c.fill}, s);
         lbl(cx + 12, ty, [[c.nm + " ", false], [c.p, true]], {fill: C.zwart}).classList.add("onder"); cx += bw + 10; });
     }
-    y0 = by + SBH + regels * LBLH + 14; });
+    y0 = by + sbh + (regels ? 15 + (regels - 1) * LBLH + 14 : 14); });
   host.style.height = s.style.height = y0 + "px"; s.setAttribute("height", y0); s.setAttribute("viewBox", `0 0 ${w} ${y0}`);
 }
 // tekst voor het aria-label van een stapelbalk: "rij: groep 17%, groep 83%"
@@ -383,7 +389,7 @@ const PERIODE = (a, b) => a === b ? a : `${a}–${b}`;
 // =====================================================================
 (function(){
   const {kop, body} = pagina(0), ib = D.instroom.nieuw;
-  kop.insertAdjacentHTML("beforeend", `<p class="lead">${esc(D.lead).replace(/(\d+(,\d+)?%)/g,"<b>$1</b>")}</p>`);
+  kop.insertAdjacentHTML("beforeend", `<p class="lead" data-fit="2" data-min="12">${esc(D.lead).replace(/(\d+(,\d+)?%)/g,"<b>$1</b>")}</p>`);
   const mid = h("div", "midden"); body.appendChild(mid);
   const tg = h("div", "tegels"); mid.appendChild(tg);
   D.kerncijfers.forEach((k, i) => {
@@ -416,7 +422,7 @@ const PERIODE = (a, b) => a === b ? a : `${a}–${b}`;
     <div style="display:flex;flex-direction:column;min-height:0"><div class="spark" style="flex:1;min-height:0"></div>
       ${ib.master && nw.herkomst.length ? `<div style="font-size:7pt;font-weight:600;margin:2mm 0 .6mm">Herkomst cohort ${nw.jaar}</div><div class="hk" style="height:17mm"></div>` : ""}</div>`;
   blok(g, {pil:"Instroom", kleur:0, kop:ib.volume_kop, illu:"onderwijsaanbod", style:"grid-column:1/3", noot:ib.noot_volume, extra: ex});
-  tekenaars.push(() => spark(ex.querySelector(".spark"), nw.spark.map(p => ({jaar: p.jaar, v: p.n})), {fmt: v => nl(v), titel: "Eerstejaars per cohort"}));
+  tekenaars.push(() => spark(ex.querySelector(".spark"), nw.spark.map(p => ({jaar: p.jaar, v: p.n})), {fmt: v => nl(v), titel: "Eerstejaars per cohort", labels: true}));
   if (ib.master && nw.herkomst.length) tekenaars.push(() => { const rijen = [{label: "", sub: "", delen: nw.herkomst}]; stapelbalken(ex.querySelector(".hk"), {rijen, kleur: hkKleur, naam: x => x[0].toUpperCase() + x.slice(1), aria: ariaStapel(`Herkomst cohort ${nw.jaar}`, [{...rijen[0], label: "herkomst"}], x => x)}); });
   const sd = ib.samenstelling;
   blok(g, {pil:"Samenstelling", kleur:1, kop:ib.samenstelling_kop, noot:ib.noot_samenstelling, leeg: sd.n == null ? `Minder dan ${M.min_n} eerstejaars in ${sd.label}.` : null,
@@ -424,14 +430,14 @@ const PERIODE = (a, b) => a === b ? a : `${a}–${b}`;
     teken: host => { const rijen = [];
       sd.dims.forEach(d => { rijen.push({kop: d.naam}); d.groepen.forEach(x => rijen.push(x)); });
       const [s,w,hh] = svgIn(host, `Samenstelling van cohort ${sd.label}, deze opleiding tegen ${VGL}: ` + sd.dims.map(d => d.naam + ": " + d.groepen.map(x => `${x.groep} ${x.o == null ? "onbekend" : pct(x.o)} tegen ${x.v == null ? "onbekend" : pct(x.v)}`).join(", ")).join(". "));
-      const wgt = r => r.kop ? 1.1 : 1.6, tot = rijen.reduce((a, r) => a + wgt(r), 0), u = Math.min(hh / tot, 19);
+      const wgt = r => r.kop ? 1.1 : 1.6, tot = rijen.reduce((a, r) => a + wgt(r), 0), u = Math.min(hh / tot, 23);
       const vals = rijen.flatMap(r => r.kop ? [] : [r.o ?? 0, r.v ?? 0]), mx = Math.max(...vals, 1) * 1.05, lw = Math.min(w * 0.4, 130), R = 44, bw = w - lw - R;
       let y = 0; rijen.forEach(r => {
         if (r.kop) { T(s, 0, y + u * 0.85, r.kop.toUpperCase(), {"font-size": 7 * PT, "font-weight": 600, "letter-spacing": ".06em", fill: C.blauwd}); S("line", {x1: 0, x2: w, y1: y + u * 1.05, y2: y + u * 1.05, stroke: C.blauw, "stroke-width": 0.8}, s); y += u * 1.1; return; }
         const hgt = u * 1.6, bh = Math.min(5, hgt * 0.32);
         T(s, 0, y + hgt * 0.6, past(s, r.groep, 7 * PT, lw - 4), {"font-size": 7 * PT, fill: C.zwart});
-        [[r.o, C.blauw, 0.12], [r.v, C.oranje, 0.55]].forEach(([val, fill, off]) => { if (val != null) S("rect", {x: lw, y: y + hgt * off, width: Math.max(2, bw * val / mx), height: bh, rx: bh / 2, fill}, s); });
-        T(s, w, y + hgt * 0.6, `${r.o == null ? "<" + M.min_n : pct(r.o)} | ${r.v == null ? "<" + M.min_n : pct(r.v)}`, {"text-anchor": "end", "font-size": 7 * PT, "font-weight": 600, fill: C.zwart});
+        [[r.o, C.blauw, 0.12], [r.v, C.oranje, 0.55]].forEach(([val, fill, off]) => { if (val) S("rect", {x: lw, y: y + hgt * off, width: Math.max(2, bw * val / mx), height: bh, rx: bh / 2, fill}, s); });
+        T(s, w, y + hgt * 0.6, `${pct(r.o)} | ${pct(r.v)}`, {"text-anchor": "end", "font-size": 7 * PT, "font-weight": 600, fill: C.zwart});
         y += hgt; }); }});
   blok(g, {pil:"Woonplaats", kleur:2, kop:ib.herkomst_kop, illu:"locatie", noot:ib.noot_herkomst, teken: host => tegelkaart(host, ib.tegels)});
 })();
@@ -444,11 +450,11 @@ function tegelkaart(host, t) {
     if (x.zichtbaar) { const f = Math.sqrt(x.aandeel/max); S("rect",{x:X,y:Y,width:size,height:size,rx:5,fill:mix(C.lblauw,C.blauw,f)},s);
       const fg = inkt(mix(C.lblauw,C.blauw,f)); T(s, X+4, Y+10, x.afk, {"font-size":7 * PT,"font-weight":600, fill:fg});
       T(s, X+4, Y+size-5, pct(x.aandeel), {"font-size":Math.max(7, Math.min(9, size/4.6))*PT,"font-weight":600, fill:fg});
-    } else { S("rect",{x:X,y:Y,width:size,height:size,rx:5,fill:C.g50},s); T(s, X+4, Y+10, x.afk, {"font-size":7 * PT,"font-weight":600, fill:C.g600}); } });
+    } else { S("rect",{x:X+.5,y:Y+.5,width:size-1,height:size-1,rx:5,fill:C.g50,stroke:C.g200},s); T(s, X+4, Y+10, x.afk, {"font-size":7 * PT,"font-weight":600, fill:C.g600}); } });
   const yl = 5*(size+g) + 8, sw = 12;
   [0.15,0.45,0.75,1].forEach((f,i)=>S("rect",{x:i*(sw+2), y:yl, width:sw, height:6, rx:2, fill:mix(C.lblauw,C.blauw,f)},s));
   T(s, 4*(sw+2)+3, yl+5.5, "minder tot meer studenten", {"font-size":7 * PT, fill:C.g600});
-  S("rect",{x:0, y:yl+11, width:sw, height:6, rx:2, fill:C.g50},s); T(s, sw+4, yl+16.5, `minder dan ${M.min_n} of geen`, {"font-size":7 * PT, fill:C.g600});
+  S("rect",{x:.5, y:yl+11.5, width:sw-1, height:5, rx:2, fill:C.g50, stroke:C.g200},s); T(s, sw+4, yl+16.5, `minder dan ${M.min_n} of geen`, {"font-size":7 * PT, fill:C.g600});
 }
 function balklijst(host, {items, rest, totaal, kleur=C.blauw, leegTekst}) {
   if (!items.length) { host.innerHTML = `<p style="font-size:7.4pt;color:${C.g600}">${leegTekst}</p>`; return; }
@@ -468,8 +474,10 @@ function balklijst(host, {items, rest, totaal, kleur=C.blauw, leegTekst}) {
 // =====================================================================
 (function(){
   const {body} = pagina(2), sb = D.succes, e1 = D.eerste, sn = sb.status_nieuw;
-  // rustig: elk blok zo hoog als zijn inhoud, de witruimte gelijk verdeeld tussen de rijen
-  const g = h("div","grid"); g.style.gridTemplate = `auto auto auto / ${e1 ? 1.7 : 1.45}fr 1fr`; g.style.alignContent = "space-between"; body.appendChild(g);
+  // rustig: elk blok zo hoog als zijn inhoud; vrije ruimte gaat eerst naar hogere stapelbalken, dan naar gelijke
+  // tussenruimte tussen de rijen (begrensd), zie het laatste tekenstapje van deze pagina
+  const g = h("div","grid"); g.style.gridTemplate = `auto auto auto / ${e1 ? 1.7 : 1.45}fr 1fr`; g.style.alignContent = "start"; g.style.rowGap = "6mm"; body.appendChild(g);
+  const P3 = {sbh: SBH, teken: []};
   // kleuren en leesbare namen per groep (de groepen en samenvoegingen komen uit blokken.py); Gestopt is overal
   // oranje, wie nog studeert blauw, een diploma groen. Een samengevoegde groep heeft een eigen naam, nooit "overig".
   const LORANJE = "#F2BFA8";
@@ -477,25 +485,26 @@ function balklijst(host, {items, rest, totaal, kleur=C.blauw, leegTekst}) {
     "Andere opleiding":C.blauw, "Studeert nog":C.sblauw, "Niet meer in deze opleiding":LORANJE,
     "Diploma eigen opleiding":C.groen, "Diploma elders (zelfde niveau)":C.mgroen, "Diploma":C.groen, "Nog bezig":C.sblauw, "Switch":C.blauw,
     "Ander niveau":C.geel, "Uitval":C.oranje, "Geen diploma van deze opleiding":LORANJE, "Nog geen diploma":LORANJE, "Diploma of studeert nog":C.mgroen};
-  const NAAM = {"Gewisseld":"Gewisseld van opleiding", "Ander niveau of elders":"Ander niveau", "Andere opleiding":"Andere opleiding",
-    "Studeert nog":"Studeert nog (hier of elders)", "Diploma eigen opleiding":"Diploma deze opleiding", "Diploma elders (zelfde niveau)":"Diploma andere opleiding",
-    "Diploma":"Diploma (deze of andere opleiding)", "Nog bezig":"Nog bezig", "Switch":"Gewisseld van opleiding", "Uitval":"Gestopt"};
+  const NAAM = M.stapel_namen;   // dezelfde namen als in de noten (blokken.py)
   const naam = k => NAAM[k] || k;
   const kleurVan = k => KL[k] || C.g200;
   // stapelbalk-blok: een beeld met twee balken (deze opleiding en de vergelijkingsgroep), directe labels
   function stapelBlok({pil, kleur, kop, illu, noot, jaar, n, delen, nv, vdelen, leeg}) {
     if (leeg) return blok(g, {pil, kleur, kop, illu, style:"grid-column:1/3", leeg});
-    const rijen = [{label: LBL_OPL, sub: `cohort ${jaar} · n = ${nl(n)}`, delen}, {label: VGL, sub: nv == null ? "n < " + M.min_n : "n = " + nl(nv), delen: vdelen, leeg: "te weinig studenten"}];
+    const rijen = [{label: LBL_OPL, sub: `cohort ${jaar} · n = ${nl(n)}`, delen, leeg: `groepen te klein om te tonen (minder dan ${M.min_n} per groep)`},
+                   {label: VGL, sub: nv == null ? "n < " + M.min_n : "n = " + nl(nv), delen: vdelen, leeg: "te weinig studenten"}];
     const host = h("div", "grafiek"); host.style.cssText = "flex:none;height:120px";
-    tekenaars.push(() => stapelbalken(host, {rijen, kleur: kleurVan, naam, aria: ariaStapel(kop, rijen, naam)}));
+    const teken = () => { host.innerHTML = ""; stapelbalken(host, {rijen, kleur: kleurVan, naam, aria: ariaStapel(kop, rijen, naam), sbh: P3.sbh}); };
+    P3.teken.push(teken); tekenaars.push(teken);
     return blok(g, {pil, kleur, kop, illu, noot, style:"grid-column:1/3", extra: host});
   }
   if (e1) {
     if (e1.jaar == null) stapelBlok({pil:"Na 1 jaar", kleur:0, kop:e1.kop, illu:"scan-vergrootglas", leeg:e1.noot});
     else stapelBlok({pil:"Na 1 jaar", kleur:0, kop:e1.kop, illu:"scan-vergrootglas", noot:e1.noot, jaar:e1.jaar, n:e1.n, delen:e1.delen, nv:e1.nv, vdelen:e1.vdelen});
   } else {   // master: studieduur eerst
-    blok(g, {pil:"Studieduur", kleur:0, kop:sb.duur_kop, illu:"kalender", style:"grid-column:1/3", noot:sb.noot_duur, leeg: sb.duur_leeg ? `Minder dan ${M.min_n} afgestudeerden in de waarneembare cohorten.` : null,
-      extra: (() => { const e = h("div", "grafiek"); e.style.cssText = "flex:none;height:60px"; tekenaars.push(() => studieduur(e, sb)); return e; })()});
+    blok(g, {pil:"Studieduur", kleur:0, kop:sb.duur_kop, illu:"kalender", style:"grid-column:1/3", noot:sb.noot_duur, leeg: sb.duur_leeg,
+      extra: (() => { const e = h("div", "grafiek"); e.style.cssText = "flex:none;height:60px";
+        const teken = () => { e.innerHTML = ""; studieduur(e, sb, P3.sbh); }; P3.teken.push(teken); tekenaars.push(teken); return e; })()});
   }
   // stand op nominaal + 1
   stapelBlok({pil:"Na " + sb.horizon + " jaar", kleur:1, kop:sb.kop, illu:"afstudeerhoed", noot:sb.noot_status, jaar:sn && sn.jaar, n:sn && sn.n, delen:sn ? sn.delen : [], nv:sn && sn.nv, vdelen:sn ? sn.vdelen : [],
@@ -521,6 +530,14 @@ function balklijst(host, {items, rest, totaal, kleur=C.blauw, leegTekst}) {
     kaart(ex, {label: M.uitval_label, w: k.leeg ? null : k, kleur: "c1"});
     blok(g, {pil:"Gestopt", kleur:3, kop:sb.uitval_kop, extra:ex, noot:`Gestopt = niet meer ingeschreven bij de instelling ${M.horizon} jaar na instroom en geen diploma.`});
   }
+  // vrije ruimte: stapelbalken hoger (tot 42 px), daarna gelijke tussenruimte tussen de rijen (tot 12 mm)
+  tekenaars.push(() => {
+    const MM = 96 / 25.4, vrij = () => body.getBoundingClientRect().bottom - parseFloat(getComputedStyle(body).paddingBottom)
+      - Math.max(...[...g.children].map(c => c.getBoundingClientRect().bottom));
+    const balken = P3.teken.length * 2, v0 = vrij();
+    if (v0 > 0 && balken) { P3.sbh = SBH + Math.min(12, Math.floor(v0 * 0.4 / balken)); P3.teken.forEach(f => f()); }
+    const v1 = vrij(); if (v1 > 0) g.style.rowGap = (6 * MM + Math.min(6 * MM, v1 / 2)) + "px";
+  });
 })();
 // rendement: per venster (binnen 3, 4 en 5 jaar) twee balken op een spoor van 0 tot 100%, in de vorm van de tegels:
 // deze opleiding en de vergelijkingsgroep, met n bij het label en het percentage rechts. Eén beeld voor alle vensters.
@@ -535,11 +552,11 @@ function rendement(host, rend) {
   let y = 0; delen.forEach((d, i) => { balkenIn(s, w, y, d.rijen, {kop: d.kop, kopVet: true}); y += hs[i] + GAP; });
 }
 // studieduur (master): een stapelbalk zoals de stand na 1 jaar en op nominaal + 1; donkerblauw = binnen de nominale duur
-function studieduur(host, sb) {
+function studieduur(host, sb, sbh = SBH) {
   const lichter = [C.sblauw, C.lblauw, C.g200]; let k = 0;
   const kl = Object.fromEntries(sb.duur.map(q => [q.groep, q.nominaal ? C.blauw : lichter[Math.min(k++, 2)]]));
   const rijen = [{label: "afgestudeerden", sub: `nominaal ${M.nominaal_tekst}`, delen: sb.duur}];
-  stapelbalken(host, {rijen, kleur: g => kl[g], aria: ariaStapel("Studiejaren tot het diploma", rijen, x => x)});
+  stapelbalken(host, {rijen, kleur: g => kl[g], aria: ariaStapel("Studiejaren tot het diploma", rijen, x => x), sbh});
 }
 
 // =====================================================================
