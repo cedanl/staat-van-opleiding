@@ -25,3 +25,4 @@ SOFTWARE.
 De map `src/svo/assets/` (logo, illustraties, vormen, `npuls.css`) valt **niet** onder de MIT-licentie hierboven.
 Het is Npuls-huisstijl, overgenomen uit de publieke release `npuls-assets-v0.3.0` van cedanl/.github.
 Zie `src/svo/assets/BRON.md` voor de bron en de herkomst per bestand; de vormen zijn CC BY-SA 4.0.
+Het lettertype in `src/svo/assets/fonts/` (Plus Jakarta Sans) valt onder de SIL Open Font License 1.1, zie `OFL.txt` daar.

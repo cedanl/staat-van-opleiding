@@ -6,12 +6,13 @@
 > eigen definities (`src/svo/cohort.py`). Gebruik de uitkomsten niet voor besluiten zolang dit
 > een prototype is.
 
-Een factsheet van 4 pagina's per opleiding (Ad, bachelor en master), in Npuls-huisstijl. Het nieuwste
+Een factsheet van 4 pagina's per opleiding (Ad, bachelor en master), in Npuls-huisstijl. De vergelijkingsgroep heet overal
+"alle wo-bachelors van {instelling}" (en zo voor hbo-bachelors, Ad's en masters). Het nieuwste
 waarneembare cohort is steeds het grootste element, met n, het cohortjaar en de vergelijkingsgroep; de
 trend is alleen een kleine sparkline (zonder as) en een regel "t.o.v. gemiddelde 3 cohorten ervoor".
 Gepoolde cijfers van 3 cohorten staan als kleine context eronder. Maximaal 4 beelden per pagina.
 
-1. **Samenvatting**: vier tegels (instroom, uitval of gestopt, rendement, switch), wat opvalt (vaste regels)
+1. **Samenvatting**: vier tegels met dezelfde opbouw (instroom, uitval of gestopt, rendement, switch; bij instroom tonen de balken de groei t.o.v. de 3 jaar ervoor), wat opvalt (vaste regels)
 2. **Instroom**: nieuwste cohort met sparkline (master: ook herkomst), samenstelling tegen de vergelijkingsgroep, woonplaats
 3. **Studiesucces**: eerste jaar (alleen Ad en bachelor: uitval, switch, uitkomst per vooropleiding),
    status op nominaal + 1 (opleiding tegen vergelijking), rendement per venster, doorstroom naar een master
@@ -38,6 +39,7 @@ Daarna een PDF per opleiding (A4, in `uit/`; die map staat niet in git):
 ```bash
 uv run svo maak --invoer 1cho.csv --opleiding "M Marketing" [--vorm voltijd] [--uit uit/]
 uv run svo maak --invoer 1cho.csv --alle              # alle opleidingen van de instelling in een run
+uv run svo maak --invoer 1cho.csv --opleiding "M Marketing" --logo logo.svg   # met logo van de instelling
 uv run svo maak --invoer 1cho.csv --opleiding "M Marketing" --voorbeeld   # ook een kopie in voorbeelden/ (of --voorbeeld MAP)
 ```
 
@@ -64,8 +66,10 @@ Onderdelen:
   `svo maak` wacht daarop (geen tijdbudget).
 - `src/svo/assets/` bevat de Npuls-assets die het template gebruikt (logo, CC-icoon, illustraties,
   `npuls.css`); bron en licentie in `BRON.md`. Deze map valt niet onder de MIT-licentie (zie Licentie). `NPULS_ASSETS_DIR` wijst naar een andere map met dezelfde indeling.
-- Lettertype: General Sans via Fontshare (niet in de repo), dus renderen vraagt internet. Lukt dat niet,
-  dan meldt `svo maak` een waarschuwing en gebruikt de PDF een vervangend lettertype.
+- Lettertype: Plus Jakarta Sans (SIL Open Font License 1.1) staat in `src/svo/assets/fonts/` en gaat mee in het
+  wheel. Renderen vraagt geen internet: `svo maak` blokkeert netwerkverzoeken en geeft een fout als het font niet laadt.
+- Logo van de instelling (optioneel): `--logo PAD` of `SVO_LOGO` (png, jpg of svg, maximaal 2 MB). Het staat in een
+  witte kaart op pagina 1 en rechts in de kop van pagina 2 tot en met 4; zonder logo staat alleen de naam.
 
 ## Studielast (nominale duur)
 

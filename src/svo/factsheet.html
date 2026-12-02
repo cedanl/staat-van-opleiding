@@ -8,22 +8,25 @@
 window.addEventListener("error", e => { window.renderfout = window.renderfout || e.message; window.klaar = true; });
 document.write('<link rel="stylesheet" href="' + D.meta.assets + 'web/npuls.css">');</script>
 <style>
+/* Plus Jakarta Sans (SIL OFL 1.1) staat in het pakket: renderen vraagt geen internet */
+@font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 200 800; font-display: block; src: url("assets/fonts/PlusJakartaSans.ttf") format("truetype"); }
 @page { size: A4; margin: 0; }
 :root {
+  --npuls-font-primary: "Plus Jakarta Sans", system-ui, "Segoe UI", Roboto, sans-serif;
   --blauw: #3D68EC; --oranje: #DD784B; --groen: #00AF81; --geel: #F4D74B; --roze: #F4D9DC; --zwart: #000; --wit: #fff;
   --lblauw: #D6E2FD; --loranje: #FFE4D8; --lgroen: #CCEEE6; --lgeel: #FCF5D4; --lroze: #FAEAEA;
   --g50: #F7F7F8; --g200: #DCDCE0; --g600: #5C5C66; --m: 14mm; --gut: 5mm;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; background: #fff; }
-body { font-family: var(--npuls-font-primary); color: var(--zwart); font-size: 8.5pt; line-height: 1.35; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: var(--npuls-font-primary); font-variant-numeric: tabular-nums; color: var(--zwart); font-size: 8.5pt; line-height: 1.35; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 h1, h2, h3, p { margin: 0; }
 .page { position: relative; width: 210mm; height: 297mm; overflow: hidden; display: flex; flex-direction: column; break-after: page; page-break-after: always; }
 .page:last-child { break-after: auto; page-break-after: auto; }
 svg text { font-family: var(--npuls-font-primary); }
 
 /* cover-kop (pagina 1) */
-.cover { position: relative; background: var(--blauw); color: var(--wit); overflow: hidden; padding: 9mm var(--m) 8mm; flex: none; min-height: 88mm; }
+.cover { position: relative; background: var(--blauw); color: var(--wit); overflow: hidden; padding: 9mm var(--m) 8mm; flex: none; min-height: 76mm; }
 .cover .bogen { position: absolute; right: -1mm; bottom: -1mm; fill: var(--roze); }
 .cover > *:not(.bogen) { position: relative; }
 .pillen { display: flex; align-items: center; gap: 2.5mm; }
@@ -34,6 +37,11 @@ svg text { font-family: var(--npuls-font-primary); }
 .demo { letter-spacing: .02em; text-transform: none; color: var(--zwart) !important; }
 .demo .stip { width: 2mm; height: 2mm; border-radius: 50%; background: var(--oranje); }
 .inst { font-size: 8.4pt; font-weight: 600; margin-top: 6mm; }
+.inst.metlogo { margin-top: 2.2mm; }
+.cover:has(.logokaart) .titel { margin-top: 1mm !important; }
+.cover:has(.logokaart) .lead { margin-top: 5mm; }
+.logokaart { background: var(--wit); border-radius: 2.5mm; padding: 1.6mm 3mm; margin-top: 4mm; display: inline-flex; align-items: center; }
+.logokaart img { height: 10mm; max-width: 60mm; object-fit: contain; display: block; }
 .titel { font-weight: 600; letter-spacing: -0.015em; line-height: 1.04; text-wrap: balance; }
 .meta { font-size: 8pt; margin-top: 2.5mm; }
 .cover .meta { opacity: .95; }
@@ -46,6 +54,8 @@ svg text { font-family: var(--npuls-font-primary); }
 .kop2 > *:not(.bogen) { position: relative; }
 .kop2 .rij { display: flex; align-items: baseline; gap: 4mm; margin-top: 2.6mm; }
 .kop2 .titel { font-size: 16pt; color: var(--blauw); max-width: 120mm; }
+.kop2 .instnaam { font-size: 7.6pt; font-weight: 600; }
+.kop2 .koplogo { margin-left: auto; align-self: center; height: 7mm; max-width: 40mm; object-fit: contain; background: var(--wit); padding: .6mm 1.2mm; border-radius: 1.2mm; position: relative; z-index: 1; }
 .kop2 .meta { margin-top: 1.2mm; color: var(--g600); font-size: 7.4pt; }
 
 /* inhoud */
@@ -66,17 +76,19 @@ svg text { font-family: var(--npuls-font-primary); }
 /* cover: kerncijfers en wat valt op */
 .midden { flex: 1; min-height: 0; display: grid; grid-template-columns: 8fr 4fr; gap: var(--gut); }
 .tegels { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: var(--gut); min-height: 0; }
-.kc { border-radius: 4mm; padding: 4mm 4mm 3.4mm; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.kc { border-radius: 4mm; padding: 3.6mm 4mm 3mm; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
 .kc .label { font-size: 6.6pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; line-height: 1.25; }
+.kc:not(.compact) .label { min-height: 2.5em; }
 .kc .sub { font-size: 6.8pt; margin-top: .6mm; }
 .chip { align-self: flex-start; display: inline-block; background: var(--blauw); color: var(--wit); font-weight: 600; font-size: 7.6pt; line-height: 1; padding: 1.1mm 2.6mm; border-radius: 99px; margin-top: 1.6mm; }
 .vlak .chip { background: var(--blauw); }
 .kc .getal { font-weight: 600; letter-spacing: -0.03em; line-height: 1; margin-top: 2mm; color: var(--blauw); }
-.kc .bars { margin-top: 2mm; flex: none; }
+.kc .bars { margin-top: 1.6mm; flex: none; }
 .kc .spark { margin-top: 1.4mm; flex: none; }
-.kc .trendregel { font-size: 6.6pt; line-height: 1.25; margin-top: 1mm; }
+.kc .trendregel { font-size: 6.6pt; line-height: 1.25; margin-top: 1mm; min-height: 2.5em; }
+.kc.compact .trendregel { min-height: 0; }
 .kc .trendregel b, .kc .bars b { font-weight: 600; }
-.kc .vgl { margin-top: auto; font-size: 6.6pt; line-height: 1.3; padding-top: 1.6mm; border-top: 1px solid rgba(0,0,0,.12); }
+.kc .vgl { margin-top: auto; font-size: 6.6pt; line-height: 1.3; height: calc(2 * 1.3em + 1.6mm); padding-top: 1.6mm; border-top: 1px solid rgba(0,0,0,.12); }
 .kc .vgl b { font-weight: 600; }
 .kc.c0 { background: var(--lblauw); } .kc.c1 { background: var(--loranje); } .kc.c2 { background: var(--lgroen); } .kc.c3 { background: var(--lgeel); }
 .opval { background: var(--geel); padding: 5mm 5mm 4mm; display: flex; flex-direction: column; border-radius: 4mm; }
@@ -176,14 +188,15 @@ function pagina(i) {
     kop = h("header", "cover");
     kop.innerHTML = `<svg class="bogen" width="84mm" height="84mm" viewBox="0 0 198.425 198.425"><use href="#bogen"/></svg>
       <div class="pillen"><span class="pil geel">${p.pil}</span>${demoPil(true)}</div>
-      <p class="inst">${esc(M.instelling)}</p>
+      ${M.logo ? `<div class="logokaart"><img src="${M.logo}" alt="${esc(M.instelling)}"></div>` : ""}
+      <p class="inst${M.logo ? " metlogo" : ""}">${esc(M.instelling)}</p>
       <h1 class="titel" style="font-size:34pt;margin-top:2mm;max-width:128mm" data-fit="2" data-min="22">${esc(M.opleiding)}</h1>
       <p class="meta">${META}</p>`;
   } else {
     kop = h("header", "kop2");
     kop.innerHTML = `<svg class="bogen" width="30mm" height="30mm" viewBox="0 0 198.425 198.425"><use href="#bogen"/></svg>
       <div class="pillen"><span class="pil geel klein">${p.pil}</span>${demoPil(false)}</div>
-      <div class="rij"><h1 class="titel" data-fit="1" data-min="12">${esc(M.opleiding)}</h1><span style="font-size:7.6pt;font-weight:600">${esc(M.instelling)}</span></div>
+      <div class="rij"><h1 class="titel" data-fit="1" data-min="12">${esc(M.opleiding)}</h1><span class="instnaam">${esc(M.instelling)}</span>${M.logo ? `<img class="koplogo" src="${M.logo}" alt="${esc(M.instelling)}">` : ""}</div>
       <p class="meta">${META}</p>`;
   }
   sec.appendChild(kop);
@@ -218,7 +231,7 @@ function spark(host, pts, {fmt = pct, kleur = C.blauw} = {}) {
   const [s, w, hh] = svgIn(host), v = pts.filter(p => p.v != null);
   if (v.length < 2) { T(s, 0, hh / 2 + 3, "te weinig cohorten voor een trend", {"font-size": 6 * PT, fill: C.g600}); return; }
   const lo = Math.min(...v.map(p => p.v)), hi = Math.max(...v.map(p => p.v)), sp = (hi - lo) || 1;
-  const j0 = pts[0].jaar, j1 = pts[pts.length - 1].jaar, R = 30, Tp = 5, B = 9;
+  const j0 = pts[0].jaar, j1 = pts[pts.length - 1].jaar, R = 30, Tp = 5, B = 12;
   const X = j => 3 + (j - j0) / Math.max(1, j1 - j0) * (w - R - 6), Y = y => Tp + (1 - (y - lo) / sp) * (hh - Tp - B);
   let seg = [], segs = [];
   pts.forEach(p => { if (p.v == null) { if (seg.length) segs.push(seg); seg = []; } else seg.push(p); }); if (seg.length) segs.push(seg);
@@ -228,31 +241,91 @@ function spark(host, pts, {fmt = pct, kleur = C.blauw} = {}) {
   const l = v[v.length - 1];
   S("circle", {cx: X(l.jaar), cy: Y(l.v), r: 3.4, fill: kleur, stroke: "#fff", "stroke-width": 1.1}, s);
   T(s, w - R + 6, Y(l.v) + 3, fmt(l.v), {"font-size": 7 * PT, "font-weight": 600, fill: C.zwart});
-  T(s, 3, hh, j0, {"font-size": 5.4 * PT, fill: C.g600}); T(s, X(j1), hh, j1, {"font-size": 5.4 * PT, fill: C.g600, "text-anchor": "middle"});
+  T(s, 3, hh, j0, {"font-size": 5.4 * PT, fill: C.g600}); T(s, X(j1) + 3, hh, j1, {"font-size": 5.4 * PT, fill: C.g600, "text-anchor": "end"});
 }
-// twee balkjes naast elkaar: de opleiding en de vergelijkingsgroep (zelfde cohort); schaal tot het grootste getal
-function vergelijkBalk(host, o, v, nv) {
-  const [s, w, hh] = svgIn(host), lw = Math.max(tw(s, "opleiding", 6 * PT), tw(s, VGL, 6 * PT)) + 5, R = 40, bw = w - lw - R,
-        mx = Math.max(o ?? 0, v ?? 0, 1) * 1.1;
-  [["opleiding", o, C.blauw, null], [VGL, v, C.oranje, nv]].forEach(([lab, val, fill, n], r) => {
-    const y = r * (hh / 2) + 1, bh = Math.min(7, hh / 2 - 3);
-    T(s, 0, y + bh - 0.5, past(s, lab, 6 * PT, lw - 4), {"font-size": 6 * PT, fill: C.zwart}); S("rect", {x: lw, y, width: bw, height: bh, rx: bh / 2, fill: "rgba(0,0,0,.07)"}, s);
-    if (val != null) { if (val > 0) S("rect", {x: lw, y, width: Math.max(bh, bw * val / mx), height: bh, rx: bh / 2, fill}, s);
-      T(s, w, y + bh - 0.5, pct(val), {"text-anchor": "end", "font-size": 7 * PT, "font-weight": 600, fill: C.zwart}); }
-    else T(s, w, y + bh - 0.5, n == null && r ? "n < " + M.min_n : "–", {"text-anchor": "end", "font-size": 6 * PT, fill: C.g600}); });
+// twee balkjes onder elkaar: de opleiding en de vergelijkingsgroep (zelfde cohort); het label staat boven de balk
+// (de naam van de vergelijkingsgroep mag over twee regels), het getal rechts. `groei`: balken vanaf een nullijn (min en plus).
+const LBL_OPL = "deze opleiding", LBL_VGL = VGL, BH = 7, LH = 9.6, KOPH = 10;
+function regels(s, txt, size, maxW, max = 2, w = 400) {
+  const woorden = txt.split(" "), uit = []; let cur = "";
+  woorden.forEach(wd => { const t = cur ? cur + " " + wd : wd;
+    if (!cur || tw(s, t, size, w) <= maxW) cur = t; else { uit.push(cur); cur = wd; } });
+  if (cur) uit.push(cur);
+  if (uit.length > max) { const rest = uit.slice(max - 1).join(" "); uit.length = max - 1; uit.push(rest); }
+  return uit.map(r => past(s, r, size, maxW, w));
 }
-// kaart: het nieuwste cohort groot (met jaar en n), balk tegen de vergelijkingsgroep, sparkline en een regel over de trend
-function kaart(parent, {label, w, kleur = "c0", compact = false, groot = 38}) {
-  const d = h("div", "kc " + kleur); parent.appendChild(d);
-  if (!w || w.leeg) { d.innerHTML = `<div class="label">${esc(label)}</div><div class="getal" style="color:${C.g600}">–</div><div class="sub">nog niet waarneembaar</div>`; return d; }
-  const dl = w.voor == null ? null : w.o - w.voor;
-  d.innerHTML = `<div class="label">${esc(label)}</div><div class="chip">Cohort ${w.jaar} · n = ${nl(w.n)}</div>
-    <div class="getal" style="font-size:${groot}pt">${pct(w.o)}</div>
-    <div class="bars" style="height:${compact ? 8.5 : 11}mm"></div><div class="spark" style="height:${compact ? 8 : 11}mm"></div>
-    <div class="trendregel">${dl == null ? "geen gemiddelde van de 3 cohorten ervoor" : `<b>${pp(dl)}</b> t.o.v. gemiddelde 3 cohorten ervoor (${pct(w.voor)})`}</div>
-    ${compact ? "" : `<div class="vgl">Cohorten ${w.venster} samen: <b>${pct(w.o3)}</b> (n = ${nl(w.n3)})<br>${VGL}: <b>${pct(w.v3)}</b> (${nTxt(w.nv3)})</div>`}`;
-  tekenaars.push(() => { vergelijkBalk(d.querySelector(".bars"), w.o, w.v, w.nv); spark(d.querySelector(".spark"), w.spark); });
+// hoogte (px) die de balken nodig hebben; hetzelfde in alle tegels, zodat alles op één lijn staat
+function balkHoogte(host, kop, max) {
+  const [s] = svgIn(host), n = regels(s, LBL_VGL, 6 * PT, host.getBoundingClientRect().width - 40, max).length; s.remove();
+  return (kop ? KOPH : 0) + 3 + LH + 1 + BH + 4 + n * LH + 1 + BH + 3;
+}
+function vergelijkBalk(host, rijen, {kop = null, groei = false, fmt = pct, max = 2} = {}) {
+  host.style.height = balkHoogte(host, kop, max) + "px";
+  const [s, w] = svgIn(host), R = 36, bw = w - R, waarden = rijen.map(r => r.val).filter(v => v != null);
+  let y0 = 0;
+  if (kop) { T(s, 0, 7, kop, {"font-size": 5.4 * PT, fill: C.g600}); y0 = KOPH; }
+  const neg = groei ? Math.max(0, ...waarden.map(v => -v)) : 0, pos = Math.max(groei ? 0 : 1, ...waarden), tot = (neg + pos) * 1.1 || 1;
+  const x0 = bw * neg * 1.0 / tot, sc = bw / tot;
+  let y = y0 + 3;
+  rijen.forEach(r => {
+    const lab = regels(s, r.label, 6 * PT, bw, max);
+    lab.forEach((t, i) => T(s, 0, y + LH - 1.5 + i * LH, t, {"font-size": 6 * PT, fill: C.zwart}));
+    const by = y + lab.length * LH + 1;
+    S("rect", {x: 0, y: by, width: bw, height: BH, rx: BH / 2, fill: "rgba(0,0,0,.07)"}, s);
+    if (r.val != null) {
+      const bwd = Math.max(2, Math.abs(r.val) * sc), x = groei ? (r.val < 0 ? x0 - bwd : x0) : 0;
+      if (r.val !== 0 || groei) S("rect", {x, y: by, width: groei ? bwd : Math.max(BH, bwd), height: BH, rx: BH / 2, fill: r.fill}, s);
+      T(s, w, by + BH - 0.5, fmt(r.val), {"text-anchor": "end", "font-size": 7 * PT, "font-weight": 600, fill: C.zwart});
+    } else T(s, w, by + BH - 0.5, r.leeg || "–", {"text-anchor": "end", "font-size": 6 * PT, fill: C.g600});
+    r.by = by; y = by + BH + 4;
+  });
+  if (groei) rijen.forEach(r => S("line", {x1: x0, x2: x0, y1: r.by - 1.5, y2: r.by + BH + 1.5, stroke: C.zwart, "stroke-width": 1}, s));
+}
+// compacte variant (pagina 3, kleine tegels): label links, zonder instellingsnaam (die staat in de kop van het blok)
+function vergelijkBalkKompact(host, rijen, {fmt = pct} = {}) {
+  host.style.height = "8.5mm";
+  const [s, w, hh] = svgIn(host), lab = ["opleiding", VGL.split(" van ")[0]], lw = Math.max(...lab.map(t => tw(s, t, 6 * PT))) + 5, R = 40, bw = w - lw - R,
+        mx = Math.max(...rijen.map(r => r.val ?? 0), 1) * 1.1;
+  rijen.forEach((r, i) => { const y = i * (hh / 2) + 1, bh = Math.min(7, hh / 2 - 3);
+    T(s, 0, y + bh - 0.5, lab[i], {"font-size": 6 * PT, fill: C.zwart}); S("rect", {x: lw, y, width: bw, height: bh, rx: bh / 2, fill: "rgba(0,0,0,.07)"}, s);
+    if (r.val != null) { if (r.val > 0) S("rect", {x: lw, y, width: Math.max(bh, bw * r.val / mx), height: bh, rx: bh / 2, fill: r.fill}, s);
+      T(s, w, y + bh - 0.5, fmt(r.val), {"text-anchor": "end", "font-size": 7 * PT, "font-weight": 600, fill: C.zwart}); }
+    else T(s, w, y + bh - 0.5, r.leeg || "–", {"text-anchor": "end", "font-size": 6 * PT, fill: C.g600}); });
+}
+// tegel: kop, pil met cohort en n, groot getal (nieuwste cohort), twee balken, sparkline, trendregel en voetregel.
+// Alle tegels hebben dezelfde opbouw; `compact` laat alleen de voetregel weg (pagina 3).
+function tegel(parent, {label, chip, getal, kleur = "c0", compact = false, groot = 32, balkKop, balken, groei = false, fmt = pct,
+                        spark: sp, sparkFmt = pct, trend, voet = ""}) {
+  const d = h("div", "kc " + kleur + (compact ? " compact" : "")); parent.appendChild(d);
+  d.innerHTML = `<div class="label">${esc(label)}</div><div class="chip">${chip}</div>
+    <div class="getal" style="font-size:${groot}pt">${getal}</div>
+    <div class="bars"></div><div class="spark" style="height:${compact ? 6.5 : 8.5}mm"></div>
+    <div class="trendregel">${trend}</div>
+    ${compact ? "" : `<div class="vgl">${voet}</div>`}`;
+  tekenaars.push(() => { compact ? vergelijkBalkKompact(d.querySelector(".bars"), balken, {fmt}) : vergelijkBalk(d.querySelector(".bars"), balken, {kop: balkKop, groei, fmt}); spark(d.querySelector(".spark"), sp, {fmt: sparkFmt}); });
   return d;
+}
+// kaart voor een percentage-indicator (uitval, rendement, switch)
+function kaart(parent, {label, w, kleur = "c0", compact = false, groot = 32}) {
+  if (!w || w.leeg) { const d = h("div", "kc " + kleur); parent.appendChild(d);
+    d.innerHTML = `<div class="label">${esc(label)}</div><div class="getal" style="color:${C.g600}">–</div><div class="sub">nog niet waarneembaar</div>`; return d; }
+  const dl = w.voor == null ? null : w.o - w.voor;
+  return tegel(parent, {label, kleur, compact, groot, getal: pct(w.o), chip: `Cohort ${w.jaar} · n = ${nl(w.n)}`,
+    balkKop: compact ? null : `Cohort ${w.jaar}, opleiding tegen vergelijking`,
+    balken: [{label: LBL_OPL, val: w.o, fill: C.blauw}, {label: LBL_VGL, val: w.v, fill: C.oranje, leeg: w.nv == null ? "n < " + M.min_n : "–"}],
+    spark: w.spark,
+    trend: dl == null ? "geen gemiddelde van de 3 cohorten ervoor" : `<b>${pp(dl)}</b> t.o.v. gemiddelde 3 cohorten ervoor (${pct(w.voor)})`,
+    voet: `Cohorten ${w.venster} samen: <b>${pct(w.o3)}</b> (n = ${nl(w.n3)})<br>Vergelijking: <b>${pct(w.v3)}</b> (${nTxt(w.nv3)})`});
+}
+// kaart voor de instroom: zelfde opbouw, de balken tonen de groei t.o.v. het gemiddelde van de 3 jaar ervoor
+function instroomKaart(parent, {label, ib, kleur = "c0", waarde}) {
+  const spts = ib.spark.map(p => ({jaar: p.jaar, v: p.n})), laatste3 = spts.slice(-3), som3 = laatste3.every(p => p.v != null) ? laatste3.reduce((a, p) => a + p.v, 0) : null;
+  return tegel(parent, {label, kleur, getal: waarde, groot: 32, chip: `Cohort ${ib.jaar} · ${nTxt(ib.n)}`, fmt: pctd, groei: true, sparkFmt: v => nl(v),
+    balkKop: "Groei t.o.v. gemiddelde 3 jaar ervoor",
+    balken: [{label: LBL_OPL, val: ib.d, fill: C.blauw}, {label: LBL_VGL, val: ib.d_vgl, fill: C.oranje}],
+    spark: spts,
+    trend: ib.d == null ? "geen gemiddelde van de 3 cohorten ervoor" : `<b>${pctd(ib.d)}</b> t.o.v. gemiddelde 3 cohorten ervoor (${nl(ib.gem3)})`,
+    voet: som3 == null ? "" : `Cohorten ${laatste3[0].jaar}–${laatste3[2].jaar} samen: <b>${nl(som3)}</b> eerstejaars`});
 }
 // horizontale 100%-balken; rijen [{label, n, delen:[{groep, aandeel}]}]; leeg = rij zonder te tonen verdeling
 function stapelbalk(host, {rijen, kleur}) {
@@ -275,18 +348,14 @@ const PERIODE = (a, b) => a === b ? a : `${a}–${b}`;
   const tg = h("div", "tegels"); mid.appendChild(tg);
   D.kerncijfers.forEach((k, i) => {
     if (k.id !== "instroom") { kaart(tg, {label: k.label, w: k.leeg ? null : k, kleur: "c" + i}); return; }
-    const d = h("div", "kc c" + i, `<div class="label">${esc(k.label)}</div><div class="chip">Cohort ${ib.jaar} · eerstejaars</div>
-      <div class="getal" style="font-size:38pt">${k.waarde}</div><div class="bars" style="height:11mm;font-size:7pt;line-height:1.35;padding-top:1.5mm">${ib.d == null ? "" :
-        `<b>${pctd(ib.d)}</b> t.o.v. gemiddeld ${nl(ib.gem3)} in de drie jaar ervoor`}${ib.d_vgl == null ? "" : `<br>${VGL}: <b>${pctd(ib.d_vgl)}</b>`}</div>
-      <div class="spark" style="height:11mm"></div><div class="trendregel">cohorten ${ib.spark[0].jaar}–${ib.jaar}, aantal eerstejaars</div>`);
-    tg.appendChild(d); tekenaars.push(() => spark(d.querySelector(".spark"), ib.spark.map(p => ({jaar: p.jaar, v: p.n})), {fmt: v => nl(v)}));
+    instroomKaart(tg, {label: k.label, ib, kleur: "c" + i, waarde: k.waarde});
   });
   let nr = 0;
   mid.appendChild(h("aside","opval", `<h3>Wat valt op</h3><ol>${D.opvallend.map(o=>{ const r = o.soort==="regel"; if (r) nr++;
       return `<li><span class="nr ${r?"":"ctx"}">${r?nr:"<i></i>"}</span><div><div class="k">${esc(o.kort)}</div><div class="t">${esc(o.tekst)}</div></div></li>`; }).join("")}</ol>
     ${nr===0?`<p class="t" style="margin-top:3mm;font-size:7.4pt">Geen enkele vaste regel slaat met zekerheid aan.</p>`:""}
     <p class="regelnoot">Een regel slaat alleen aan bij genoeg studenten (minstens ${M.min_n_regel}), een verschil boven de drempel én een 95%-betrouwbaarheidsinterval dat de nul niet raakt. Het nieuwste cohort telt zwaarder dan de trend. Zie pagina ${N}.</p>`));
-  body.appendChild(h("p", "noot", esc(`Elke tegel toont het nieuwste cohort dat waarneembaar is (het jaar staat erbij; dat verschilt per indicator) tegen ${VGL} in hetzelfde cohort. Sparkline: laatste cohorten, zonder as; punten met minder dan ${M.min_n} studenten ontbreken. Gemiddelde ervoor: de 3 cohorten voor het nieuwste. ` + (M.nominaal_gevonden ? "" : M.nominaal_noot))));
+  body.appendChild(h("p", "noot", esc(`Vergelijking: ${M.vgl_lang}. Elke tegel toont het nieuwste cohort dat waarneembaar is (het jaar staat erbij; dat verschilt per indicator) tegen de vergelijking in hetzelfde cohort; bij de instroom is dat de groei t.o.v. het gemiddelde van de 3 jaar ervoor. Sparkline: laatste cohorten, zonder as; punten met minder dan ${M.min_n} studenten ontbreken. Gemiddelde ervoor: de 3 cohorten voor het nieuwste. ` + (M.nominaal_gevonden ? "" : M.nominaal_noot))));
 })();
 
 // =====================================================================
@@ -382,11 +451,11 @@ function balklijst(host, {items, rest, totaal, kleur=C.blauw, leegTekst}) {
     legenda: sn ? Object.entries(SK).filter(([k])=>[...sn.delen, ...sn.vdelen].some(d=>d.groep===k)).map(([k,v])=>[v,k]) : null});
   if (sn) tekenaars.push(() => stapelbalk(sx.querySelector(".sg"), {kleur: gr => SK[gr] || C.roze, rijen: [
     {label: "opleiding", sub: "n = " + nl(sn.n), delen: sn.delen, leeg: "te weinig studenten"},
-    {label: VGL.replace("alle ", ""), sub: sn.nv == null ? "n < " + M.min_n : "n = " + nl(sn.nv), delen: sn.vdelen}]}));
+    {label: VGL.split(" van ")[0].replace("alle ", ""), sub: sn.nv == null ? "n < " + M.min_n : "n = " + nl(sn.nv), delen: sn.vdelen}]}));
   if (sb.door) {
     const ob = sb.door;
     if (ob.leeg) blok(g, {pil:"Doorstroom", kleur:3, kop:"Doorstroom naar een master", leeg:ob.leeg});
-    else { const ex = h("div","groot"); ex.style.gridTemplateColumns = "30mm 1fr"; ex.style.gap = "3mm";
+    else { const ex = h("div","groot"); ex.style.gridTemplateColumns = "40mm 1fr"; ex.style.gap = "3mm";
       ex.innerHTML = `<div class="vlak" style="background:var(--lblauw);min-height:0"><div class="g">${ob.direct == null ? "&lt; " + M.min_n : pct(ob.direct)}</div><div class="l">${ob.direct == null ? "studenten direct naar een master" : "direct naar een master"}</div>
         <div class="v">${VGL}: <b style="font-weight:600">${ob.vgl == null ? "–" : pct(ob.vgl)}</b></div></div><div class="lst" style="min-height:0"></div>`;
       blok(g, {pil:"Doorstroom", kleur:3, kop:ob.kop, noot:ob.noot, extra:ex});
@@ -394,7 +463,7 @@ function balklijst(host, {items, rest, totaal, kleur=C.blauw, leegTekst}) {
   }
   // rendement: per k het nieuwste waarneembare cohort
   const rk = h("div"); rk.style.cssText = `flex:1;min-height:0;display:grid;grid-template-columns:repeat(${sb.rend.length},1fr);gap:4mm;margin-top:2.5mm`;
-  sb.rend.forEach((p, i) => kaart(rk, {label: `Diploma binnen ${p.k} jaar`, w: p.leeg ? null : p, kleur: "c" + (i % 3 + 1), compact: !!eb, groot: eb ? 26 : 44}));
+  sb.rend.forEach((p, i) => kaart(rk, {label: `Diploma binnen ${p.k} jaar`, w: p.leeg ? null : p, kleur: "c" + (i % 3 + 1), compact: !!eb, groot: eb ? 22 : 44}));
   blok(g, {pil:"Rendement", kleur:2, kop:sb.rend_kop, style:"grid-column:1/3", noot:sb.noot_rend + (sb.duur_leeg ? "" : " " + sb.duur_kop + "."), extra:rk});
   if (!eb) blok(g, {pil:"Studieduur", kleur:3, kop:sb.duur_kop, illu:"kalender", style:"grid-column:1/3", noot:sb.noot_duur, leeg: sb.duur_leeg ? `Minder dan ${M.min_n} afgestudeerden in de waarneembare cohorten.` : null,
     teken: host => { const [s,w,hh] = svgIn(host), it = sb.duur, B = 22, bw = w / it.length, mx = Math.max(10, ...it.filter(b=>b.toon).map(b=>b.aandeel)) * 1.15;
@@ -451,9 +520,9 @@ function balklijst(host, {items, rest, totaal, kleur=C.blauw, leegTekst}) {
 function pas(el) { const regels = +el.dataset.fit, min = +(el.dataset.min || 14); let pt = parseFloat(getComputedStyle(el).fontSize) * 0.75;
   const lh = () => parseFloat(getComputedStyle(el).lineHeight);
   while (el.getBoundingClientRect().height > regels * lh() + 2 && pt > min) { pt -= 1; el.style.fontSize = pt + "pt"; } }
-// Signaal voor render.py: klaar na fonts + pas() + tekenen. Laden de fonts niet (offline), dan na 10 s toch verder.
-Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 10000))]).then(() => {
-  window.fontOk = [...document.fonts].some(f => /General Sans/.test(f.family) && f.status === "loaded");
+// Signaal voor render.py: klaar na fonts + pas() + tekenen. Het font is lokaal; laadt het niet, dan meldt render.py een fout.
+Promise.race([Promise.all([document.fonts.load('400 10pt "Plus Jakarta Sans"'), document.fonts.load('600 10pt "Plus Jakarta Sans"')]).then(() => document.fonts.ready), new Promise(r => setTimeout(r, 10000))]).then(() => {
+  window.fontOk = document.fonts.check('600 10pt "Plus Jakarta Sans"') && [...document.fonts].some(f => f.family.replace(/"/g, "") === "Plus Jakarta Sans" && f.status === "loaded");
   try { document.querySelectorAll("[data-fit]").forEach(pas); tekenaars.forEach(f => f()); document.body.dataset.klaar = "1"; }
   catch (e) { window.renderfout = String(e && e.message || e); }
   window.klaar = true; });

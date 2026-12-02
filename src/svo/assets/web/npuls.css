@@ -1,8 +1,6 @@
 /* GEGENEREERD uit design-tokens.json — niet met de hand bewerken (scripts/gen_npuls_css.py, sjabloon scripts/npuls.css.tmpl) */
 /* Npuls web-laag v0.3.0 - waarden komen uit vormgever-npuls-huisstijl/references/design-tokens.json */
-/* General Sans (Fontshare) met Plus Jakarta Sans als digitale vervanger. Cooper Light: lokaal installeren, zie ../fonts.md */
-@import url('https://api.fontshare.com/v2/css?f[]=general-sans@400,600&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+/* Lokaal aangepast voor svo: geen externe font-imports (renderen werkt offline). Plus Jakarta Sans staat in ../fonts/ en wordt met @font-face in factsheet.html geladen. */
 
 :root {
   --npuls-oranje: #DD784B; --npuls-zwart: #000000; --npuls-roze: #F4D9DC; --npuls-blauw: #3D68EC;
@@ -11,7 +9,7 @@
   --npuls-licht-oranje: #FFE4D8; --npuls-licht-geel: #FCF5D4;
   --npuls-grijs-50: #F7F7F8; --npuls-grijs-100: #ECECEE; --npuls-grijs-200: #DCDCE0; --npuls-grijs-400: #9A9AA2;
   --npuls-grijs-600: #5C5C66; --npuls-grijs-800: #2B2B31; --npuls-grijs: #E6E6E6;
-  --npuls-font-primary: 'General Sans', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --npuls-font-primary: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --npuls-font-secondary: 'Cooper Light', 'Cooper Lt BT', Georgia, 'Times New Roman', serif;
   --npuls-h1: clamp(40px, 5vw, 56px); --npuls-h2: clamp(28px, 3.5vw, 36px); --npuls-h3: clamp(20px, 2.4vw, 24px);
   --npuls-body: 16px; --npuls-label: 12.5px;
