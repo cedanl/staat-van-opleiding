@@ -595,7 +595,10 @@ function studieduur(host, sb, sbh = SBH) {
   const deel = c => c.label.split(" tegen ");
   const aria = (M.master ? "Gestopt per groep. " : "Uitval per groep. ") + rijen.map(r => { const c = r.c, [a, b] = deel(c); return c.d == null ? `${c.label}: te weinig studenten om te vergelijken.` :
     `${c.label}: ${a} ${pct(c.pa)} (n = ${nl(c.na)}), ${b} ${pct(c.pb)} (n = ${nl(c.nb)}): ${c.oordeel}.`; }).join(" ");
-  tekenaars.push(() => { const [s, w] = svgIn(fh, aria), lw = 178, nw = 78, ow = 150, bx = lw + nw, tx = 74;
+  tekenaars.push(() => { const [s, w] = svgIn(fh, aria), lw = 178, nw = 78, bx = lw + nw, ok = rijen.filter(r => r.c.d != null);
+    // ruimte voor het getal en het oordeel: zo breed als de langste tekst, zodat niets over elkaar loopt
+    const ow = Math.max(120, ...ok.map(r => tw(s, r.c.oordeel, 8.6 * PT, 600))) + 10;
+    const tx = Math.max(60, ...ok.flatMap(r => [[r.c.pa, r.c.na], [r.c.pb, r.c.nb]].map(([p, nn]) => tw(s, `${pct(p)} · n = ${nl(nn)}`, FS, 600)))) + 8;
     const bmax = 100, bwmax = w - bx - ow - tx - 6;   // spoor = 0 tot 100%, zoals de tegels
     rijen.forEach((r, i) => { const c = r.c, y = i * RGH, [a, b] = deel(c), zeker = c.d != null && c.zeker;
       S("line", {x1: 0, x2: w, y1: y, y2: y, stroke: C.g200, "stroke-width": 0.6}, s);
