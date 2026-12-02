@@ -97,7 +97,7 @@
       "o": 79.104478,
       "v": 86.151079,
       "nv": 556,
-      "voor": 80.334728,
+      "voor": 80.753138,
       "spark": [
         {
           "jaar": 2017,
@@ -109,7 +109,7 @@
         },
         {
           "jaar": 2019,
-          "v": 84.705882
+          "v": 85.882353
         },
         {
           "jaar": 2020,
@@ -532,7 +532,7 @@
     "noot": "Stand op 1 oktober van jaar 2, cohort 2022, tegen alle wo-bachelors van Demo-instelling (21PL) in hetzelfde cohort. Nog in de opleiding = ingeschreven in deze opleiding of al diploma. Gestopt = niet meer ingeschreven bij de instelling en geen diploma. Studeert nog (hier of elders) = in deze opleiding (of al diploma) of in een andere opleiding. Groepen onder 10 staan samen met een verwante groep."
   },
   "succes": {
-    "kop": "Cohort 2019, 4 jaar na instroom: 15% heeft een diploma (deze of andere opleiding); 9% bij alle wo-bachelors van Demo-instelling (21PL)",
+    "kop": "Cohort 2019, 4 jaar na instroom: 14% heeft een diploma van deze opleiding",
     "horizon": 4,
     "statussen": [
       "Diploma eigen opleiding",
@@ -547,9 +547,9 @@
       "n": 85,
       "delen": [
         {
-          "groep": "Diploma",
-          "n": 13,
-          "aandeel": 15.294118
+          "groep": "Diploma eigen opleiding",
+          "n": 12,
+          "aandeel": 14.117647
         },
         {
           "groep": "Studeert nog",
@@ -558,8 +558,8 @@
         },
         {
           "groep": "Uitval",
-          "n": 57,
-          "aandeel": 67.058824
+          "n": 58,
+          "aandeel": 68.235294
         }
       ],
       "nv": 572,
@@ -584,7 +584,7 @@
         "o": 11.111111,
         "v": 5.536913,
         "nv": 596,
-        "voor": 13.75,
+        "voor": 13.333333,
         "spark": [
           {
             "jaar": 2015,
@@ -604,14 +604,14 @@
           },
           {
             "jaar": 2019,
-            "v": 14.117647
+            "v": 12.941176
           },
           {
             "jaar": 2020,
             "v": 11.111111
           }
         ],
-        "o3": 13.888889,
+        "o3": 13.492063,
         "n3": 252,
         "v3": 5.428748,
         "nv3": 1621,
@@ -622,7 +622,7 @@
         "k": 4,
         "jaar": 2019,
         "n": 85,
-        "o": 15.294118,
+        "o": 14.117647,
         "v": 9.440559,
         "nv": 572,
         "voor": 16.595745,
@@ -649,10 +649,10 @@
           },
           {
             "jaar": 2019,
-            "v": 15.294118
+            "v": 14.117647
           }
         ],
-        "o3": 15.833333,
+        "o3": 15.416667,
         "n3": 240,
         "v3": 9.606987,
         "nv3": 1374,
@@ -701,7 +701,7 @@
         "leeg": false
       }
     ],
-    "rend_kop": "Binnen 4 jaar haalt 15% van cohort 2019 een diploma, tegen 9% bij alle wo-bachelors van Demo-instelling (21PL)",
+    "rend_kop": "Binnen 4 jaar haalt 14% van cohort 2019 een diploma, tegen 9% bij alle wo-bachelors van Demo-instelling (21PL)",
     "uitval_kop": "79% van cohort 2022 stopt zonder diploma binnen 4 jaar",
     "duur": [
       {
@@ -735,7 +735,7 @@
       "rest": 0,
       "noot": "Eerstejaars van deze opleiding met het bachelordiploma (alle cohorten, n = 201). Direct = masterinschrijving bij de instelling uiterlijk het studiejaar na het diploma; ooit: 50%. Masters onder 10 vallen onder andere."
     },
-    "noot_status": "Nominaal + 1 = 4 jaar na instroom, nieuwste cohort met minstens 10 waarneembare studenten; elke student telt één keer. Diploma (deze of andere opleiding) = diploma van deze of een andere opleiding op hetzelfde niveau bij de instelling. Studeert nog (hier of elders) = in deze opleiding (of al diploma) of in een andere opleiding. Gestopt = niet meer ingeschreven bij de instelling en geen diploma. Nog geen diploma = nog ingeschreven of gestopt, zonder diploma. Groepen onder 10 staan samen met een verwante groep.",
+    "noot_status": "Nominaal + 1 = 4 jaar na instroom, nieuwste cohort met minstens 10 waarneembare studenten; elke student telt één keer. Studeert nog (hier of elders) = in deze opleiding (of al diploma) of in een andere opleiding. Gestopt = niet meer ingeschreven bij de instelling en geen diploma. Diploma (deze of andere opleiding) = diploma van deze of een andere opleiding op hetzelfde niveau bij de instelling. Nog geen diploma = nog ingeschreven of gestopt, zonder diploma. Groepen onder 10 staan samen met een verwante groep.",
     "noot_rend": "Diploma van de instelling op hetzelfde niveau binnen 3, 4 of 5 jaar, alle eerstejaars. Per venster het nieuwste cohort dat al waarneembaar is, daarom verschilt het cohortjaar. Pagina 1 toont het diploma binnen 4 jaar van herinschrijvers (wie na 1 jaar nog in de opleiding zit): een andere groep.",
     "noot_duur": "Van de afgestudeerden in de eigen opleiding uit cohorten 2014–2018 (n = 64): studiejaren tot het diploma. Nominale duur: 180 EC = 3 jaar (DUO, Overzicht Erkenningen ho)."
   },
@@ -764,9 +764,9 @@
           {
             "groep": "vrouw",
             "n": 259,
-            "uitval": 78.378378,
-            "lo": 72.969544,
-            "hi": 82.957676,
+            "uitval": 78.764479,
+            "lo": 73.381916,
+            "hi": 83.306219,
             "aandeel": 66.071429
           },
           {
@@ -780,15 +780,15 @@
         ],
         "contrast": {
           "label": "mannen tegen vrouwen",
-          "d": 4.328389,
-          "lo": -3.823187,
-          "hi": 12.479964,
+          "d": 3.942288,
+          "lo": -4.18919,
+          "hi": 12.073767,
           "zeker": false,
           "oordeel": "geen duidelijk verschil",
           "na": 133,
           "nb": 259,
           "pa": 82.706767,
-          "pb": 78.378378
+          "pb": 78.764479
         }
       },
       {
@@ -821,22 +821,22 @@
           {
             "groep": "21 of ouder",
             "n": 88,
-            "uitval": 85.227273,
-            "lo": 76.348702,
-            "hi": 91.158833,
+            "uitval": 86.363636,
+            "lo": 77.661064,
+            "hi": 92.024133,
             "aandeel": 22.44898
           }
         ],
         "contrast": {
           "label": "ouder dan 19 tegen 19 of jonger",
-          "d": 8.29932,
-          "lo": 0.473046,
-          "hi": 16.125594,
+          "d": 8.979592,
+          "lo": 1.234089,
+          "hi": 16.725095,
           "zeker": true,
-          "oordeel": "8 procentpunt meer uitval",
+          "oordeel": "9 procentpunt meer uitval",
           "na": 147,
           "nb": 245,
-          "pa": 85.034014,
+          "pa": 85.714286,
           "pb": 76.734694
         }
       },
@@ -846,9 +846,9 @@
           {
             "groep": "Nederlands",
             "n": 375,
-            "uitval": 79.2,
-            "lo": 74.80603,
-            "hi": 83.001771,
+            "uitval": 79.466667,
+            "lo": 75.089198,
+            "hi": 83.246528,
             "aandeel": 95.663265
           },
           {
@@ -862,15 +862,15 @@
         ],
         "contrast": {
           "label": "internationaal tegen Nederlands",
-          "d": 14.917647,
-          "lo": 3.00194,
-          "hi": 26.833354,
+          "d": 14.65098,
+          "lo": 2.742,
+          "hi": 26.559961,
           "zeker": true,
           "oordeel": "15 procentpunt meer uitval",
           "na": 17,
           "nb": 375,
           "pa": 94.117647,
-          "pb": 79.2
+          "pb": 79.466667
         }
       },
       {
@@ -887,30 +887,30 @@
           {
             "groep": "eerder in het ho",
             "n": 107,
-            "uitval": 80.373832,
-            "lo": 71.852553,
-            "hi": 86.78969,
+            "uitval": 81.308411,
+            "lo": 72.884999,
+            "hi": 87.561621,
             "aandeel": 27.295918
           }
         ],
         "contrast": {
           "label": "eerder in het ho tegen nieuw",
-          "d": 0.724709,
-          "lo": -8.134363,
-          "hi": 9.583781,
+          "d": 1.659288,
+          "lo": -7.082192,
+          "hi": 10.400769,
           "zeker": false,
           "oordeel": "geen duidelijk verschil",
           "na": 107,
           "nb": 285,
-          "pa": 80.373832,
+          "pa": 81.308411,
           "pb": 79.649123
         }
       }
     ],
-    "gem": 79.846939,
+    "gem": 80.102041,
     "venster": "2018–2022",
     "wat": "uitval na 1 jaar",
-    "noot": "Cohorten 2018–2022 samen (n = 392). Balken: aandeel dat na 1 jaar uitvalt. Geen duidelijk verschil: het 95%-betrouwbaarheidsinterval van het verschil raakt de nul (in procentpunt: geslacht −4 tot 12; leeftijd 0 tot 16; herkomst 3 tot 27; ervaring in het ho −8 tot 10). Een groep onder 10 gaat samen met een verwante groep (bijv. havo en vwo, of de leeftijden ernaast); lukt dat niet zonder een kleine groep te verraden, dan staat er: te weinig studenten om te vergelijken."
+    "noot": "Cohorten 2018–2022 samen (n = 392). Balken: aandeel dat na 1 jaar uitvalt. Geen duidelijk verschil: het 95%-betrouwbaarheidsinterval van het verschil raakt de nul (in procentpunt: geslacht −4 tot 12; leeftijd 1 tot 17; herkomst 3 tot 27; ervaring in het ho −7 tot 10). Een groep onder 10 gaat samen met een verwante groep (bijv. havo en vwo, of de leeftijden ernaast); lukt dat niet zonder een kleine groep te verraden, dan staat er: te weinig studenten om te vergelijken."
   },
   "bijlage": {
     "opl": [
@@ -927,10 +927,10 @@
       {
         "jaar": 2019,
         "n": 85,
-        "uitval": 84.705882,
+        "uitval": 85.882353,
         "switch": 0,
-        "r1": 14.117647,
-        "r2": 15.294118,
+        "r1": 12.941176,
+        "r2": 14.117647,
         "r3": null,
         "rh": 16.666667
       },

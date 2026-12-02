@@ -34,16 +34,16 @@
     },
     "assets": "file:///C:/Users/Aslam/.cache/ceda/npuls-assets/0.3.0/"
   },
-  "lead": "Het aandeel dat zonder diploma stopt binnen 2 jaar ligt in cohort 2021 19 procentpunt lager dan bij alle wo-masters van Demo-instelling (21PL).",
+  "lead": "Het aandeel dat zonder diploma stopt binnen 2 jaar ligt in cohort 2021 20 procentpunt lager dan bij alle wo-masters van Demo-instelling (21PL).",
   "opvallend": [
     {
       "id": "uitval_nieuw",
       "soort": "regel",
-      "ratio": 3.862559,
+      "ratio": 4.080856,
       "kort": "Gestopt 2021 lager dan alle wo-masters",
-      "kop": "Het aandeel dat zonder diploma stopt binnen 2 jaar ligt in cohort 2021 19 procentpunt lager dan bij alle wo-masters van Demo-instelling (21PL).",
-      "tekst": "Cohort 2021: 25% (n = 132) tegen 44% bij alle wo-masters van Demo-instelling (21PL) (n = 422). Verschil 19 procentpunt.",
-      "score": 5.793839
+      "kop": "Het aandeel dat zonder diploma stopt binnen 2 jaar ligt in cohort 2021 20 procentpunt lager dan bij alle wo-masters van Demo-instelling (21PL).",
+      "tekst": "Cohort 2021: 27% (n = 132) tegen 47% bij alle wo-masters van Demo-instelling (21PL) (n = 422). Verschil 20 procentpunt.",
+      "score": 6.121284
     },
     {
       "id": "rend_nieuw",
@@ -98,7 +98,7 @@
       "jaar": 2022,
       "n": 82,
       "o": 70.731707,
-      "v": 43.59673,
+      "v": 43.324251,
       "nv": 367,
       "voor": 70.341207,
       "spark": [
@@ -129,7 +129,7 @@
       ],
       "o3": 69.905956,
       "n3": 319,
-      "v3": 42.29765,
+      "v3": 42.210618,
       "nv3": 1149,
       "venster": "2020–2022"
     },
@@ -180,42 +180,42 @@
       "id": "uitval",
       "label": "Gestopt zonder diploma binnen 2 jaar",
       "sub": "cohort 2021 · n = 132",
-      "waarde": "25%",
+      "waarde": "27%",
       "jaar": 2021,
       "n": 132,
-      "o": 25,
-      "v": 44.312796,
+      "o": 26.515152,
+      "v": 46.919431,
       "nv": 422,
-      "voor": 25.255102,
+      "voor": 27.295918,
       "spark": [
         {
           "jaar": 2016,
-          "v": 22.123894
+          "v": 23.00885
         },
         {
           "jaar": 2017,
-          "v": 25.242718
+          "v": 26.213592
         },
         {
           "jaar": 2018,
-          "v": 25.174825
+          "v": 28.671329
         },
         {
           "jaar": 2019,
-          "v": 25
+          "v": 25.694444
         },
         {
           "jaar": 2020,
-          "v": 25.714286
+          "v": 27.619048
         },
         {
           "jaar": 2021,
-          "v": 25
+          "v": 26.515152
         }
       ],
-      "o3": 25.19685,
+      "o3": 26.509186,
       "n3": 381,
-      "v3": 47.562098,
+      "v3": 49.954002,
       "nv3": 1087,
       "venster": "2019–2021"
     }
@@ -785,13 +785,13 @@
         },
         {
           "groep": "Studeert nog",
-          "n": 23,
-          "aandeel": 5.450237
+          "n": 12,
+          "aandeel": 2.843602
         },
         {
           "groep": "Uitval",
-          "n": 187,
-          "aandeel": 44.312796
+          "n": 198,
+          "aandeel": 46.919431
         }
       ]
     },
@@ -801,7 +801,7 @@
         "jaar": 2022,
         "n": 82,
         "o": 70.731707,
-        "v": 43.59673,
+        "v": 43.324251,
         "nv": 367,
         "voor": 70.341207,
         "spark": [
@@ -832,7 +832,7 @@
         ],
         "o3": 69.905956,
         "n3": 319,
-        "v3": 42.29765,
+        "v3": 42.210618,
         "nv3": 1149,
         "venster": "2020–2022",
         "leeg": false
@@ -880,7 +880,7 @@
       }
     ],
     "rend_kop": "Binnen 2 jaar haalt 70% van cohort 2021 een diploma, tegen 50% bij alle wo-masters van Demo-instelling (21PL)",
-    "uitval_kop": "25% van cohort 2021 stopt zonder diploma binnen 2 jaar",
+    "uitval_kop": "27% van cohort 2021 stopt zonder diploma binnen 2 jaar",
     "duur": [
       {
         "groep": "1 jaar",
@@ -912,31 +912,31 @@
           {
             "groep": "vrouw",
             "n": 224,
-            "uitval": 29.464286,
-            "lo": 23.880821,
-            "hi": 35.740249,
+            "uitval": 30.803571,
+            "lo": 25.123608,
+            "hi": 37.13087,
             "aandeel": 35.725678
           },
           {
             "groep": "man",
             "n": 403,
-            "uitval": 22.828784,
-            "lo": 18.998674,
-            "hi": 27.172022,
+            "uitval": 24.813896,
+            "lo": 20.847783,
+            "hi": 29.255648,
             "aandeel": 64.274322
           }
         ],
         "contrast": {
           "label": "mannen tegen vrouwen",
-          "d": -6.635502,
-          "lo": -13.876788,
-          "hi": 0.605785,
+          "d": -5.989676,
+          "lo": -13.361215,
+          "hi": 1.381864,
           "zeker": false,
           "oordeel": "geen duidelijk verschil",
           "na": 403,
           "nb": 224,
-          "pa": 22.828784,
-          "pb": 29.464286
+          "pa": 24.813896,
+          "pb": 30.803571
         }
       },
       {
@@ -945,47 +945,47 @@
           {
             "groep": "23 of jonger",
             "n": 308,
-            "uitval": 25.974026,
-            "lo": 21.394131,
-            "hi": 31.145877,
+            "uitval": 27.272727,
+            "lo": 22.601654,
+            "hi": 32.503758,
             "aandeel": 49.122807
           },
           {
             "groep": "24",
             "n": 93,
-            "uitval": 16.129032,
-            "lo": 10.02499,
-            "hi": 24.920323,
+            "uitval": 20.430108,
+            "lo": 13.487538,
+            "hi": 29.718688,
             "aandeel": 14.832536
           },
           {
             "groep": "25",
             "n": 94,
-            "uitval": 25.531915,
-            "lo": 17.799224,
-            "hi": 35.186009,
+            "uitval": 26.595745,
+            "lo": 18.711486,
+            "hi": 36.317868,
             "aandeel": 14.992026
           },
           {
             "groep": "26 of ouder",
             "n": 132,
-            "uitval": 29.545455,
-            "lo": 22.429588,
-            "hi": 37.81823,
+            "uitval": 31.060606,
+            "lo": 23.796032,
+            "hi": 39.396392,
             "aandeel": 21.052632
           }
         ],
         "contrast": {
           "label": "ouder dan 24 tegen 24 of jonger",
-          "d": 4.185333,
-          "lo": -2.990638,
-          "hi": 11.361304,
+          "d": 3.517754,
+          "lo": -3.791866,
+          "hi": 10.827374,
           "zeker": false,
           "oordeel": "geen duidelijk verschil",
           "na": 226,
           "nb": 401,
-          "pa": 27.876106,
-          "pb": 23.690773
+          "pa": 29.20354,
+          "pb": 25.685786
         }
       },
       {
@@ -994,9 +994,9 @@
           {
             "groep": "Nederlands",
             "n": 562,
-            "uitval": 25.44484,
-            "lo": 22.018895,
-            "hi": 29.204203,
+            "uitval": 27.402135,
+            "lo": 23.877309,
+            "hi": 31.233803,
             "aandeel": 89.633174
           },
           {
@@ -1010,15 +1010,15 @@
         ],
         "contrast": {
           "label": "internationaal tegen Nederlands",
-          "d": -2.367917,
-          "lo": -13.225236,
-          "hi": 8.489403,
+          "d": -4.325212,
+          "lo": -15.211546,
+          "hi": 6.561121,
           "zeker": false,
           "oordeel": "geen duidelijk verschil",
           "na": 65,
           "nb": 562,
           "pa": 23.076923,
-          "pb": 25.44484
+          "pb": 27.402135
         }
       },
       {
@@ -1027,9 +1027,9 @@
           {
             "groep": "bachelor bij deze instelling",
             "n": 174,
-            "uitval": 24.712644,
-            "lo": 18.89582,
-            "hi": 31.621945,
+            "uitval": 31.034483,
+            "lo": 24.63232,
+            "hi": 38.256003,
             "aandeel": 27.751196
           },
           {
@@ -1043,29 +1043,29 @@
         ],
         "contrast": {
           "label": "elders tegen eigen bachelor",
-          "d": 0.67367,
-          "lo": -6.885478,
-          "hi": 8.232817,
+          "d": -5.648169,
+          "lo": -13.605386,
+          "hi": 2.309047,
           "zeker": false,
           "oordeel": "geen duidelijk verschil",
           "na": 453,
           "nb": 174,
           "pa": 25.386313,
-          "pb": 24.712644
+          "pb": 31.034483
         }
       }
     ],
-    "gem": 25.199362,
+    "gem": 26.953748,
     "venster": "2017–2021",
     "wat": "gestopt zonder diploma binnen 2 jaar",
-    "noot": "Cohorten 2017–2021 samen (n = 627). Balken: aandeel dat zonder diploma gestopt is. Geen duidelijk verschil: het 95%-betrouwbaarheidsinterval van het verschil raakt de nul (in procentpunt: geslacht −14 tot 1; leeftijd −3 tot 11; herkomst −13 tot 8; vorige opleiding −7 tot 8). Een groep onder 10 gaat samen met een verwante groep (bijv. de leeftijden ernaast); lukt dat niet zonder een kleine groep te verraden, dan staat er: te weinig studenten om te vergelijken."
+    "noot": "Cohorten 2017–2021 samen (n = 627). Balken: aandeel dat zonder diploma gestopt is. Geen duidelijk verschil: het 95%-betrouwbaarheidsinterval van het verschil raakt de nul (in procentpunt: geslacht −13 tot 1; leeftijd −4 tot 11; herkomst −15 tot 7; vorige opleiding −14 tot 2). Een groep onder 10 gaat samen met een verwante groep (bijv. de leeftijden ernaast); lukt dat niet zonder een kleine groep te verraden, dan staat er: te weinig studenten om te vergelijken."
   },
   "bijlage": {
     "opl": [
       {
         "jaar": 2018,
         "n": 143,
-        "uitval": 25.174825,
+        "uitval": 28.671329,
         "switch": null,
         "r1": 70.629371,
         "r2": 71.328671,
@@ -1074,7 +1074,7 @@
       {
         "jaar": 2019,
         "n": 144,
-        "uitval": 25,
+        "uitval": 25.694444,
         "switch": null,
         "r1": 71.527778,
         "r2": 73.611111,
@@ -1083,7 +1083,7 @@
       {
         "jaar": 2020,
         "n": 105,
-        "uitval": 25.714286,
+        "uitval": 27.619048,
         "switch": null,
         "r1": 70.47619,
         "r2": 71.428571,
@@ -1092,7 +1092,7 @@
       {
         "jaar": 2021,
         "n": 132,
-        "uitval": 25,
+        "uitval": 26.515152,
         "switch": null,
         "r1": 68.939394,
         "r2": 70.454545,
@@ -1119,9 +1119,9 @@
     ],
     "vgl_gem": {
       "n": 361,
-      "uitval": 46.666667,
+      "uitval": 49.027778,
       "switch": null,
-      "r1": 42.00332,
+      "r1": 41.94798,
       "r2": 48.125,
       "rh": null
     },
@@ -1208,8 +1208,8 @@
     "gevuurd": [
       "uitval_nieuw",
       "rend_nieuw",
-      "rend_vgl",
-      "uitval_vgl"
+      "uitval_vgl",
+      "rend_vgl"
     ]
   },
   "definities": [
