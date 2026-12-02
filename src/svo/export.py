@@ -43,7 +43,7 @@ def verberg_kleine_n(D: dict) -> dict:
     """Kopie van `D` zonder aantallen onder `min_n` op plekken die het template verbergt.
 
     Het template toont daar "minder dan 10" of niets. Een aantal onder `min_n` wordt null; waar
-    het template de reden nodig heeft (route, groepen) staat al een vlag `klein` in het model.
+    het template de reden nodig heeft (groepen) staat al een vlag `klein` in het model.
     Het aandeel van een verborgen tegel of staaf gaat ook weg: n is er anders uit terug te rekenen.
     Cohortgroottes van de eigen opleiding in de cover (`spark`, `waarde`) blijven staan, die
     toont het template zelf.
@@ -59,38 +59,27 @@ def verberg_kleine_n(D: dict) -> dict:
                 rij[k] = None
 
     for k in D["kerncijfers"]:
-        nul(k, "n3", "nv3")
-    for t in D["trend"].values():
-        if isinstance(t, dict):
-            for r in t["opl"] + t["vgl"]:
-                nul(r, "n")
-    for r in D["instroom"]["volume"]:
+        nul(k, "n3", "nv3", "nv")
+    ib = D["instroom"]
+    for r in ib["volume"]:
         nul(r, "n")
-    for t in D["instroom"]["tegels"]:
+    nul(ib["nieuw"], "n")
+    for r in ib["nieuw"]["spark"]:
+        nul(r, "n")
+    nul(ib["samenstelling"], "n")
+    for t in ib["tegels"]:
         if not t["zichtbaar"]:
             t.update(n=None, aandeel=None)
     if D["eerste"]:
-        e = D["eerste"]
-        for sleutel in ("uitval", "switch"):
-            for r in e[sleutel]["opl"] + e[sleutel]["vgl"]:
-                nul(r, "n")
-        for r in e["route"]:
-            nul(r, "n")
-        nul(e, "n_uitv")
+        nul(D["eerste"], "n", "nv")
     s = D["succes"]
-    for r in s["status"]:
-        nul(r, "n")
+    if s["status_nieuw"]:
+        nul(s["status_nieuw"], "nv")
     for t in s["rend"]:
-        for r in t["opl"] + t["vgl"]:
-            nul(r, "n")
-    for q in s["duur"]:
-        if not q["toon"]:
-            q.update(n=None, aandeel=None)
+        nul(t, "nv", "nv3")
     for g in D["groepen"]["groepen"]:
-        for q in g["groepen"]:
-            if not q["toon"]:
-                q.update(n=None, aandeel=None)
         nul(g["contrast"], "na", "nb")
+    nul(D["bijlage"]["vgl_gem"], "n")
     return D
 
 

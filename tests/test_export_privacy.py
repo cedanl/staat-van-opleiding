@@ -11,7 +11,7 @@ from svo.cohort import MIN_N, kies_opleiding, lees_instelling
 from svo.export import naar_json
 from tests.synthetisch import AD, HBO_BA, WO_MA, Opl, schrijf_1cho, standaard_opleidingen
 
-N_SLEUTELS = {"n", "n3", "nv3", "na", "nb", "n_uitv"}
+N_SLEUTELS = {"n", "n3", "nv", "nv3", "na", "nb", "n_uitv"}
 # bewust zichtbaar in het template: cohortgrootte (instroom, staafjes) en totalen in noten
 TOEGESTAAN = ("kerncijfers[0].spark", "kerncijfers[0].waarde")
 
@@ -60,14 +60,15 @@ def test_verborgen_tegels_en_staven_hebben_geen_aandeel(inst):
         for t in D["instroom"]["tegels"]
         if not t["zichtbaar"]
     )
-    assert all(q["aandeel"] is None for q in D["succes"]["duur"] if not q["toon"])
+    assert all(q["n"] >= MIN_N for q in D["succes"]["duur"])  # studieduur: kleine jaren samengevoegd
     # het vergelijkingsaantal wordt "n < 10" in plaats van een los getal (zie het template)
     for k in D["kerncijfers"]:
         if k["id"] != "instroom" and not k.get("leeg"):
             assert k["nv3"] is None or k["nv3"] >= MIN_N
 
 
-def test_route_klein_behoudt_vlag(inst):
+def test_stand_na_1_jaar_in_de_export_heeft_geen_kleine_n(inst):
     D = json.loads(naar_json(bouw_factsheet(inst, kies_opleiding(inst, "Ad Mix"))))
-    klein = [r for r in D["eerste"]["route"] if r["klein"]]
-    assert klein and all(r["n"] is None and r["toon"] is False for r in klein)
+    e = D["eerste"]
+    assert e["n"] is None or e["n"] >= MIN_N
+    assert all(q["n"] >= MIN_N for q in e["delen"] + e["vdelen"])

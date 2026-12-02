@@ -11,10 +11,30 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from .cohort import MIN_N
-from .opmaak import is_na, nl, pct, pp
+from .opmaak import is_na, nl, pct, periode, pp
 
 MIN_N_REGEL = 30  # een regel kijkt alleen naar groepen met minstens zoveel studenten
 POOL = 3  # gepoold venster: de laatste 3 waarneembare cohorten
+SPARK = 6  # aantal cohorten in een sparkline (zonder n per punt)
+# Gewichten van de regels. Afwijking nu (nieuwste cohort, dan gepoold) tegen de vergelijkingsgroep
+# weegt zwaarder dan een trend.
+GEWICHT = {
+    "uitval_nieuw": 1.5,
+    "uitval_vgl": 1.2,
+    "rend_nieuw": 1.4,
+    "rend_vgl": 1.1,
+    "switch_nieuw": 0.9,
+    "switch_vgl": 0.7,
+    "groep_kloof": 1.0,
+    "instroom": 0.9,
+    "uitval_trend": 0.6,
+    "rend_trend": 0.5,
+}
+# van elke indicator komt maar een afwijkingsregel (nieuwste of gepoold) in "wat valt op"
+INDICATOR = {
+    "uitval_nieuw": "uitval", "uitval_vgl": "uitval", "rend_nieuw": "rend", "rend_vgl": "rend",
+    "switch_nieuw": "switch", "switch_vgl": "switch",
+}  # fmt: skip
 
 
 # ---- statistiek -------------------------------------------------------------------------------------------------
@@ -46,7 +66,7 @@ def onderdruk(groepen: list[tuple], overig: str = "overig") -> list[tuple]:
     cel uit het totaal af te leiden is (complement). `groepen` is een lijst (groep, n).
     """
     d = [(g, int(n)) for g, n in groepen if n is not None and n > 0]
-    klein = [n < MIN_N for _, n in d]
+    klein = [n < MIN_N or g == overig for g, n in d]  # een bestaande groep "overig" telt mee in de rest
     if not any(klein):
         return d
     rest = sum(n for (_, n), kl in zip(d, klein, strict=True) if kl)
@@ -60,6 +80,137 @@ def onderdruk(groepen: list[tuple], overig: str = "overig") -> list[tuple]:
     if sum(n for _, n in d) < MIN_N or all(g == overig for g, _ in d):
         return []  # alleen "overig" over: niets te tonen
     return d
+
+
+def _rang(rijen: list[list[int]]) -> int:
+    """Rang van een kleine 0/1-matrix (exact, met breuken)."""
+    from fractions import Fraction
+
+    m = [[Fraction(x) for x in r] for r in rijen]
+    rang, kol = 0, len(m[0]) if m else 0
+    for c in range(kol):
+        p = next((i for i in range(rang, len(m)) if m[i][c] != 0), None)
+        if p is None:
+            continue
+        m[rang], m[p] = m[p], m[rang]
+        for i in range(len(m)):
+            if i != rang and m[i][c] != 0:
+                f = m[i][c] / m[rang][c]
+                m[i] = [a - f * b for a, b in zip(m[i], m[rang], strict=True)]
+        rang += 1
+    return rang
+
+
+def afleidbaar_klein(
+    n_van: dict[str, int], getoond: list[set], bekend: list[set], totaal_bekend: bool = True
+) -> list[set]:
+    """Sommen van cellen tussen 1 en MIN_N - 1 die de getoonde segmenten erbij af te leiden maken.
+
+    `bekend`: sommen die elders in het factsheet (als percentage met n) staan, zoals rendement of uitval;
+    het totaal is bekend tenzij `totaal_bekend=False`. Wat al uit `bekend` (en het totaal) volgt, telt niet
+    als nieuw lek (dat staat er al). Lege cellen tellen als bekend (0 verraadt niemand).
+    Exact: elke deelverzameling van cellen wordt getoetst (een factsheet heeft hooguit een handvol cellen).
+    """
+    from itertools import combinations
+
+    cellen = [g for g, n in n_van.items() if n > 0]
+    vec = lambda s: [1 if g in s else 0 for g in cellen]
+    oud = ([vec(set(cellen))] if totaal_bekend else []) + [vec(b) for b in bekend if set(b) & set(cellen)]
+    if not oud:
+        oud = [[0] * len(cellen)]
+    nieuw = oud + [vec(s) for s in getoond if set(s) & set(cellen)]
+    r_oud, r_nieuw = _rang(oud), _rang(nieuw)
+    lek = []
+    for k in range(1, len(cellen) + 1):
+        for t in combinations(cellen, k):
+            som_t = sum(n_van[g] for g in t)
+            if not 0 < som_t < MIN_N:
+                continue
+            v = vec(set(t))
+            if _rang(nieuw + [v]) == r_nieuw and _rang(oud + [v]) > r_oud:
+                lek.append(set(t))
+    return lek
+
+
+def kies_indeling(
+    groepen: list[tuple], indelingen: list[list[tuple[str, set]]], bekend: list[set] = ()
+) -> list[tuple]:
+    """Privacy voor een verdeling met inhoudelijk logische samenvoegingen in plaats van "overig".
+
+    `indelingen` gaat van fijn naar grof; elke indeling is een lijst (naam, groepen) die samen alle
+    groepen dekken. De eerste indeling waarin elk getoond segment minstens MIN_N telt en geen nieuwe
+    som onder MIN_N af te leiden is (`afleidbaar_klein`), wint. Lege segmenten vallen weg. Geen
+    passende indeling of een totaal onder MIN_N: een lege lijst (het template toont dan niets).
+    """
+    i = kies_index(groepen, indelingen, bekend)
+    return [] if i is None else segmenten(groepen, indelingen[i])
+
+
+def segmenten(groepen: list[tuple], indeling: list[tuple[str, set]]) -> list[tuple]:
+    """De niet-lege segmenten (naam, n) van een indeling."""
+    n_van = {g: int(n) for g, n in groepen if n is not None and n > 0}
+    segs = [(naam, sum(n_van.get(g, 0) for g in s)) for naam, s in indeling]
+    return [x for x in segs if x[1] > 0]
+
+
+def kies_index(groepen: list[tuple], indelingen: list[list[tuple[str, set]]], bekend: list[set] = ()) -> int | None:
+    """De index van de indeling die `kies_indeling` kiest, of None."""
+    n_van = {g: int(n) for g, n in groepen if n is not None and n > 0}
+    if sum(n_van.values()) < MIN_N:
+        return None
+    for i, indeling in enumerate(indelingen):
+        gedekt = set().union(*(s for _, s in indeling))
+        if set(n_van) - gedekt:
+            raise ValueError(f"indeling dekt {sorted(set(n_van) - gedekt)} niet")
+        segs = [(s, sum(n_van.get(g, 0) for g in s)) for _, s in indeling]
+        segs = [x for x in segs if x[1] > 0]
+        if any(n < MIN_N for _, n in segs):
+            continue
+        if afleidbaar_klein(n_van, [s for s, _ in segs], list(bekend)):
+            continue
+        return i
+    return None
+
+
+def in_span(sommen: list[set], doel: set, cellen: list[str]) -> bool:
+    """Volgt de som over `doel` uit de bekende sommen `sommen` (lineair, exact)?"""
+    vec = lambda s: [1 if g in s else 0 for g in cellen]
+    basis = [vec(s) for s in sommen] or [[0] * len(cellen)]
+    return _rang(basis + [vec(doel)]) == _rang(basis)
+
+
+def vgl_verdeling(
+    leden: list[list[tuple]], indelingen: list[list[tuple[str, set]]], bekend: list[set] = ()
+) -> list[tuple]:
+    """De verdeling van de vergelijkingsgroep als som van wat elke andere opleiding zelf mag tonen.
+
+    `leden`: per andere opleiding de aantallen (groep, n) in hetzelfde cohort. Een opleiding telt mee als
+    ze minstens MIN_N studenten heeft. De gekozen indeling is de fijnste waarin elk segment voor elk lid
+    al uit diens eigen factsheet volgt (totaal, eigen segmenten en `bekend`, zoals uitval en switch);
+    zo voegt de vergelijking niets toe wat uit de factsheets van de andere opleidingen samen af te leiden
+    is. Daarnaast gelden voor de som dezelfde regels als voor een opleiding (`kies_indeling`).
+    """
+    leden = [[(g, int(n)) for g, n in d if n] for d in leden]
+    leden = [d for d in leden if sum(n for _, n in d) >= MIN_N]
+    if not leden:
+        return []
+    cellen = list(dict.fromkeys(g for ind in indelingen for _, s in ind for g in s))
+    spans = []
+    for d in leden:
+        i = kies_index(d, indelingen, bekend)
+        eigen = [s for _, s in indelingen[i]] if i is not None else []
+        nul = [{g} for g in cellen if g not in dict(d)]  # lege cellen: 0, dat verraadt niemand
+        spans.append([set(cellen), *bekend, *eigen, *nul])
+    som: dict[str, int] = {}
+    for d in leden:
+        for g, n in d:
+            som[g] = som.get(g, 0) + n
+    for i, indeling in enumerate(indelingen):
+        if not all(in_span(sp, s, cellen) for sp in spans for _, s in indeling):
+            continue
+        if kies_index(list(som.items()), [indeling], bekend) == 0:
+            return segmenten(list(som.items()), indeling)
+    return []
 
 
 def complement_index(ns: list[int]) -> int | None:
@@ -101,11 +252,13 @@ def venster(pc_o: dict, pc_v: dict, kkol: str, nkol: str) -> dict | None:
         return None
     jj = list(range(j - POOL + 1, j + 1))
     k3, n3 = som(pc_o, jj, kkol), som(pc_o, jj, nkol)
+    zicht = [y for y in jj if y in pc_o and pc_o[y].get(nkol) is not None]
     kv3, nv3 = som(pc_v, jj, kkol), som(pc_v, jj, nkol)
     return {
         "jaar": j,
         "van": min(jj),
         "tot": j,
+        "periode": periode(zicht),
         "o": p100(pc_o[j][kkol], pc_o[j][nkol]),
         "n": pc_o[j][nkol],
         "o3": p100(k3, n3),
@@ -114,6 +267,60 @@ def venster(pc_o: dict, pc_v: dict, kkol: str, nkol: str) -> dict | None:
         "v3": p100(kv3, nv3),
         "nv3": nv3,
         "kv3": kv3,
+    }
+
+
+def nieuwste(pc_o: dict, pc_v: dict, kkol: str, nkol: str) -> dict | None:
+    """Het nieuwste waarneembare cohort tegen de vergelijkingsgroep, plus sparkline en context.
+
+    Bouwt op `venster` (gepoold) en voegt toe: het cohortpercentage van de vergelijkingsgroep (`v`, `nv`),
+    het gepoolde gemiddelde van de POOL cohorten ervoor (`voor`) en een sparkline van de laatste
+    SPARK cohorten (alleen percentages; punten onder MIN_N zijn None en dragen geen n).
+    `k` en `kv` (tellers) zijn voor de regels; ze horen niet in de export.
+    """
+    w = venster(pc_o, pc_v, kkol, nkol)
+    if w is None:
+        return None
+    j = w["jaar"]
+    pv = pc_v.get(j, {})
+    nv = pv.get(nkol)
+    kv = pv.get(kkol)
+    ervoor = list(range(j - POOL, j))
+    w.update(
+        k=pc_o[j][kkol],
+        kv=kv,
+        v=p100(kv, nv) if not is_na(nv) else None,
+        nv=nv,
+        voor=p100(som(pc_o, ervoor, kkol), som(pc_o, ervoor, nkol)),
+        spark=[
+            {"jaar": y, "v": p100(pc_o[y][kkol], pc_o[y][nkol]) if y in pc_o else None}
+            for y in range(j - SPARK + 1, j + 1)
+        ],
+    )
+    return w
+
+
+def nieuw_export(w: dict | None) -> dict | None:
+    """De velden van `nieuwste` die in het model en de export mogen: geen tellers, geen n onder MIN_N."""
+    if w is None:
+        return None
+
+    def n_of_none(n):
+        return None if is_na(n) or n < MIN_N else n
+
+    return {
+        "jaar": w["jaar"],
+        "n": w["n"],
+        "o": w["o"],
+        "v": w["v"],
+        "nv": n_of_none(w["nv"]),
+        "voor": w["voor"],
+        "spark": w["spark"],
+        "o3": w["o3"],
+        "n3": w["n3"],
+        "v3": w["v3"],
+        "nv3": n_of_none(w["nv3"]),
+        "venster": w["periode"],
     }
 
 
@@ -133,8 +340,11 @@ def pool_trend(pc_o: dict, kkol: str, nkol: str) -> dict | None:
         return None
     a = list(range(j - POOL + 1, j + 1))
     b = list(range(j - 2 * POOL + 1, j - POOL + 1))
+    zicht = lambda jj: periode(y for y in jj if y in pc_o and pc_o[y].get(nkol) is not None)
     return {
         "j": j,
+        "p1": zicht(a),
+        "p0": zicht(b),
         "k1": som(pc_o, a, kkol),
         "n1": som(pc_o, a, nkol),
         "k0": som(pc_o, b, kkol),
@@ -158,9 +368,28 @@ def vergelijk_regel(w, drempel: float, wat_kort: str, wat: str, vgl_kort: str) -
         "kort": f"{wat_kort} {'hoger' if hoger else 'lager'} dan {vgl_kort}",
         "kop": f"{wat} ligt {pp(v['d'])} {'hoger' if hoger else 'lager'} dan bij {vgl_kort}.",
         "tekst": (
-            f"Cohorten {w['van']}–{w['tot']}: {pct(w['o3'])} (n = {nl(w['n3'])}) tegen "
+            f"Cohorten {w['periode']}: {pct(w['o3'])} (n = {nl(w['n3'])}) tegen "
             f"{pct(w['v3'])} bij {vgl_kort} (n = {nl(w['nv3'])}). Verschil {nl(abs(v['d']))} "
-            f"procentpunt, 95%-BI {nl(v['lo'])} tot {nl(v['hi'])}."
+            "procentpunt."
+        ),
+    }
+
+
+def nieuw_regel(w, drempel: float, wat_kort: str, wat: str, vgl_kort: str) -> dict | None:
+    """Wijkt het nieuwste cohort af van de vergelijkingsgroep? Alleen bij n >= MIN_N_REGEL aan beide kanten."""
+    if w is None or is_na(w["nv"]) or w["n"] < MIN_N_REGEL or w["nv"] < MIN_N_REGEL:
+        return None
+    v = verschil(w["k"], w["n"], w["kv"], w["nv"])
+    if abs(v["d"]) < drempel or not v["zeker"]:
+        return None
+    hoger = v["d"] > 0
+    return {
+        "ratio": abs(v["d"]) / drempel,
+        "kort": f"{wat_kort} {w['jaar']} {'hoger' if hoger else 'lager'} dan {vgl_kort}",
+        "kop": f"{wat} ligt in cohort {w['jaar']} {pp(v['d'])} {'hoger' if hoger else 'lager'} dan bij {vgl_kort}.",
+        "tekst": (
+            f"Cohort {w['jaar']}: {pct(w['o'])} (n = {nl(w['n'])}) tegen {pct(w['v'])} bij {vgl_kort} "
+            f"(n = {nl(w['nv'])}). Verschil {nl(abs(v['d']))} procentpunt."
         ),
     }
 
@@ -179,9 +408,8 @@ def trend_regel(t, drempel: float, wat_kort: str, wat: str) -> dict | None:
         "kort": f"{wat_kort} {'stijgt' if stijgt else 'daalt'}",
         "kop": f"{wat} is {'gestegen' if stijgt else 'gedaald'} van {pct(p0)} naar {pct(p1)}.",
         "tekst": (
-            f"Cohorten {t['tot'] - POOL + 1}–{t['tot']}: {pct(p1)} (n = {nl(t['n1'])}), tegen "
-            f"{pct(p0)} in {t['van']}–{t['tot'] - POOL} (n = {nl(t['n0'])}). "
-            f"95%-BI van het verschil: {nl(v['lo'])} tot {nl(v['hi'])} procentpunt."
+            f"Cohorten {t['p1']}: {pct(p1)} (n = {nl(t['n1'])}), tegen "
+            f"{pct(p0)} in {t['p0']} (n = {nl(t['n0'])})."
         ),
     }
 
@@ -201,7 +429,7 @@ def instroom_regel(n_coh: Callable[[int], int], L: int) -> dict | None:
     """Verandert de instroom meer dan 20% ten opzichte van het gemiddelde van de 3 jaar ervoor?"""
     n1 = n_coh(L)
     n0 = sum(n_coh(j) for j in range(L - 3, L)) / 3
-    if n1 < MIN_N_REGEL or n0 < MIN_N_REGEL:
+    if n1 < MIN_N_REGEL or n0 < MIN_N_REGEL or min(n_coh(j) for j in range(L - 3, L)) < MIN_N:
         return None
     ch = 100 * (n1 - n0) / n0
     if abs(ch) < 20:
@@ -218,7 +446,7 @@ def instroom_regel(n_coh: Callable[[int], int], L: int) -> dict | None:
     }
 
 
-def groepkloof_regel(groot: dict | None, pool_g5: list[int]) -> dict | None:
+def groepkloof_regel(groot: dict | None, pool_g5: list[int], master: bool = False) -> dict | None:
     """Het grootste verschil tussen groepen op de groepenpagina (drempel 10 procentpunt)."""
     if groot is None:
         return None
@@ -229,11 +457,10 @@ def groepkloof_regel(groot: dict | None, pool_g5: list[int]) -> dict | None:
     return {
         "ratio": abs(g["d"]) / 10,
         "kort": f"Verschil bij {groot['naam'].lower()}",
-        "kop": f"Verschil in uitval: {g['label']} {pp(g['d'])}.",
+        "kop": f"Verschil in {'aandeel gestopt' if master else 'uitval'}: {g['label']} {pp(g['d'])}.",
         "tekst": (
-            f"{g['label']}: {pp(g['d'])} {'meer' if meer else 'minder'} uitval (95%-BI "
-            f"{nl(g['lo'])} tot {nl(g['hi'])}; n = {g['na']} en {g['nb']}, cohorten "
-            f"{min(pool_g5)}–{max(pool_g5)})."
+            f"{g['label']}: {pp(g['d'])} {'meer' if meer else 'minder'} {'gestopt' if master else 'uitval'} "
+            f"(n = {g['na']} en {g['nb']}, cohorten {periode(pool_g5)})."
         ),
     }
 
@@ -244,18 +471,18 @@ def context_regel(w, wat: str, vgl_kort: str) -> dict | None:
         return None
     v = verschil(w["k3"], w["n3"], w["kv3"], w["nv3"])
     if is_na(v["d"]):
-        oordeel = "niet te bepalen"
+        oordeel = "Het verschil is niet te bepalen."
     elif v["zeker"]:
-        oordeel = "klein"  # (sic) zo staat het in bereken.R
+        oordeel = "Dat verschil is klein."
     else:
-        oordeel = "niet zeker"
+        oordeel = "Geen duidelijk verschil."
     return {
         "id": "ctx",
         "soort": "context",
         "kort": "Ter vergelijking",
         "tekst": (
-            f"{wat}, cohorten {w['van']}–{w['tot']}: {pct(w['o3'])} (n = {nl(w['n3'])}), bij "
-            f"{vgl_kort} {pct(w['v3'])}. Dat verschil is {oordeel}."
+            f"{wat}, cohorten {w['periode']}: {pct(w['o3'])} (n = {nl(w['n3'])}), bij "
+            f"{vgl_kort} {pct(w['v3'])}. {oordeel}"
         ),
     }
 

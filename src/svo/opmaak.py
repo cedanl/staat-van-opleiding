@@ -34,3 +34,13 @@ def zonder_prefix(x: str) -> str:
         if x.startswith(p):
             return x[len(p) :]
     return x
+
+
+def periode(jaren) -> str:
+    """Cohortjaren als tekst: "2020–2022", "2022" of bij een gat "2020 en 2022"."""
+    j = sorted(set(jaren))
+    if not j:
+        return ""
+    if j[-1] - j[0] == len(j) - 1:
+        return str(j[0]) if len(j) == 1 else f"{j[0]}–{j[-1]}"
+    return ", ".join(str(x) for x in j[:-1]) + f" en {j[-1]}"

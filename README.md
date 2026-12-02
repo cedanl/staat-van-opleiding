@@ -6,17 +6,35 @@
 > eigen definities (`src/svo/cohort.py`). Gebruik de uitkomsten niet voor besluiten zolang dit
 > een prototype is.
 
-Een factsheet van 6 pagina's per opleiding (5 voor een master), in Npuls-huisstijl:
+Een factsheet van 4 pagina's per opleiding (Ad, bachelor en master), in Npuls-huisstijl. De vergelijkingsgroep heet overal
+"alle wo-bachelors van {instelling}" (en zo voor hbo-bachelors, Ad's en masters). Het nieuwste
+waarneembare cohort is steeds het grootste element, met n, het cohortjaar en de vergelijkingsgroep; de
+trend is alleen een kleine sparkline (zonder as) en een regel "t.o.v. gemiddelde 3 cohorten ervoor".
+Gepoolde cijfers van 3 cohorten staan als kleine context eronder. Maximaal 4 beelden per pagina.
 
-1. **Samenvatting**: kerncijfers met n en venster, één trendgrafiek, wat opvalt (vaste regels)
-2. **Instroom**: volume per cohort (master: naar herkomst), samenstelling, woonplaats
-3. **Eerste jaar** (alleen Ad en bachelor): uitval, switch, uitkomst per vooropleiding, vroeg stoppen
-4. **Studiesucces**: status op nominaal + 1, rendement, studieduur, doorstroom naar een master
-5. **Groepen**: uitval per groep met 95%-betrouwbaarheidsinterval, vaste vergelijkingen
-6. **Bijlage**: kengetallen per cohort, definities, de regels
+1. **Samenvatting**: vier tegels met dezelfde opbouw (instroom, uitval of gestopt, rendement, switch; bij instroom tonen de balken de groei t.o.v. de 3 jaar ervoor), wat opvalt (vaste regels)
+2. **Instroom**: nieuwste cohort met sparkline (master: ook herkomst), samenstelling tegen de vergelijkingsgroep, woonplaats
+3. **Studiesucces**: vier blokken, elk met precies één beeld en een kop die het antwoord geeft. Ad en bachelor: waar
+   staat het nieuwste cohort na 1 jaar (stapelbalk, opleiding tegen vergelijking), waar na nominaal + 1 (zelfde vorm),
+   rendement per venster (3/4/5 jaar: per venster twee horizontale balken zoals op de tegels) en doorstroom naar een
+   master (tegel in de opbouw van pagina 1). Master: studieduur (stapelbalk), stand na nominaal + 1, rendement per
+   venster en gestopt zonder diploma. Stapelbalken hebben directe labels (naam en percentage), geen legenda
+4. **Groepen en bijlage**: per vaste vergelijking (bijv. mannen tegen vrouwen) twee balken met percentage en n en het
+   oordeel in woorden ("18 procentpunt meer uitval" of "geen duidelijk verschil"; het 95%-interval staat alleen in de
+   noot); een groep onder 10 gaat samen met een verwante groep (havo en vwo, of de leeftijden ernaast), en lukt dat
+   niet veilig, dan staat er "te weinig studenten om te vergelijken". Kengetallen van de laatste 6 cohorten, definities en regels in kleine tekst
+
+Percentages in balken staan op een spoor van 0 tot 100%; de instroomgroei staat op een symmetrische schaal van
+minstens −25% tot +25%. Noten onder een beeld leggen precies de getoonde groepen uit.
+
+Toegankelijkheid: niets kleiner dan 7 pt, tekstcontrast minstens 4,5:1 (WCAG AA; in gekleurde segmenten wit of zwart
+naar contrast), `lang="nl"`, documenttitel "Factsheet {opleiding} · {instelling}", een getagde PDF met bladwijzers en
+bij elke grafiek een beschrijving (`role="img"` met `aria-label`); decoratieve bogen en illustraties zijn verborgen.
 
 Geen AI: vaste regels bepalen wat opvalt. Een regel slaat alleen aan bij genoeg studenten
-(minstens 30), een effect boven de drempel en een 95%-betrouwbaarheidsinterval zonder nul.
+(minstens 30), een effect boven de drempel en een 95%-betrouwbaarheidsinterval zonder nul. Afwijking
+nu (nieuwste cohort, dan de laatste 3 cohorten) tegen de vergelijkingsgroep weegt zwaarder dan een
+trend; de regel "nieuwste cohort wijkt af" slaat alleen aan bij n >= 30 aan beide kanten.
 
 ## Draaien
 
@@ -32,6 +50,7 @@ Daarna een PDF per opleiding (A4, in `uit/`; die map staat niet in git):
 ```bash
 uv run svo maak --invoer 1cho.csv --opleiding "M Marketing" [--vorm voltijd] [--uit uit/]
 uv run svo maak --invoer 1cho.csv --alle              # alle opleidingen van de instelling in een run
+uv run svo maak --invoer 1cho.csv --opleiding "M Marketing" --logo logo.svg   # met logo van de instelling
 uv run svo maak --invoer 1cho.csv --opleiding "M Marketing" --voorbeeld   # ook een kopie in voorbeelden/ (of --voorbeeld MAP)
 ```
 
@@ -58,8 +77,10 @@ Onderdelen:
   `svo maak` wacht daarop (geen tijdbudget).
 - `src/svo/assets/` bevat de Npuls-assets die het template gebruikt (logo, CC-icoon, illustraties,
   `npuls.css`); bron en licentie in `BRON.md`. Deze map valt niet onder de MIT-licentie (zie Licentie). `NPULS_ASSETS_DIR` wijst naar een andere map met dezelfde indeling.
-- Lettertype: General Sans via Fontshare (niet in de repo), dus renderen vraagt internet. Lukt dat niet,
-  dan meldt `svo maak` een waarschuwing en gebruikt de PDF een vervangend lettertype.
+- Lettertype: Plus Jakarta Sans (SIL Open Font License 1.1) staat in `src/svo/assets/fonts/` en gaat mee in het
+  wheel. Renderen vraagt geen internet: `svo maak` blokkeert netwerkverzoeken en geeft een fout als het font niet laadt.
+- Logo van de instelling (optioneel): `--logo PAD` of `SVO_LOGO` (png, jpg of svg, maximaal 2 MB). Het staat in een
+  witte kaart op pagina 1 en rechts in de kop van pagina 2 tot en met 4; zonder logo staat alleen de naam.
 
 ## Studielast (nominale duur)
 
@@ -88,9 +109,21 @@ draait niet automatisch, zodat renderen offline werkt).
 | Vergelijkingsgroep | "instelling" | zelfde type, zelfde nominale duur, zelfde vorm, zonder de opleiding zelf. |
 | Nominale duur | niet aanwezig | DUO-studielast (zie hierboven). |
 
-Verder: geen vo-blokken voor masters, privacyregel n < 10 overal (ook in stapels, met samenvoegen
-als een cel uit het totaal af te leiden is), één vensterconventie (laatste cohort plus de laatste 3
-cohorten samen, altijd met n).
+Verder: geen vo-blokken voor masters. Privacy: een percentage staat er vanaf n = 10 (ook als teller of complement
+kleiner is, bijv. doorstroom); kleinere groepen en cellen staan er niet. In stapelbalken en op de groepenpagina gaat een
+kleine groep samen met een verwante groep (bijv. gewisseld + nog in de opleiding = "studeert nog"), van fijn naar
+grof; `regels.kies_indeling` neemt de eerste indeling waarin met een exacte toets geen som onder 10 af te leiden is uit
+het totaal, de segmenten en de sommen die elders in het factsheet staan. Gepoolde vensters (3 cohorten samen) en
+gemiddelden laten cohorten onder 10 weg en noemen de cohorten die meetellen. Eén vensterconventie (nieuwste cohort per
+indicator, met jaar en n, plus de laatste 3 cohorten samen als context); sparklinepunten onder 10 ontbreken.
+
+**Tussen factsheets** (`--alle`): de vergelijkingsgroep is "de instelling zonder deze opleiding". Zonder maatregel volgt
+uit factsheet X (eigen cijfer + vergelijking) het groepstotaal, en daarmee uit de vergelijking van een kleine
+opleiding Z haar verborgen cijfers (in de demodata o.a. "nog bezig" van 1 tot 4 studenten). Daarom telt de vergelijking
+alleen op wat elke andere opleiding zelf mag tonen (`regels.vgl_verdeling`, `blokken.vgl_samenstelling`): opleidingen
+of cohorten onder 10 tellen niet mee, en de vergelijking toont een groep alleen als elke meegetelde opleiding die zelf
+apart toont. Prijs: de vergelijkingsbalken zijn soms grover (bijv. "diploma | nog geen diploma") en kleine opleidingen
+ontbreken in de vergelijking. Zie `tests/test_tussen_factsheets.py`.
 
 ## Voorbeelden
 

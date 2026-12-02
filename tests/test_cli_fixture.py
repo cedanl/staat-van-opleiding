@@ -61,8 +61,8 @@ OPLEIDINGEN = {
     "B Fixture Bedrijf": ("hbo_ba", ["uitval", "rend", "switch"]),
     "M Fixture Beleid": ("wo_ma", ["rend_nom", "rend", "uitval"]),
 }
-SLEUTELS = {"meta", "lead", "opvallend", "kerncijfers", "trend", "instroom", "eerste", "succes",
-            "groepen", "bijlage", "definities", "trend_kop"}  # fmt: skip
+SLEUTELS = {"meta", "lead", "opvallend", "kerncijfers", "instroom", "eerste", "succes",
+            "groepen", "bijlage", "definities"}  # fmt: skip
 
 
 @pytest.fixture(scope="module")
@@ -82,10 +82,10 @@ def test_bereken_geeft_verwachte_sleutels_en_aantallen(instelling, naam):
     volume = {v["jaar"]: v["n"] for v in D["instroom"]["volume"]}
     assert {j: n for j, n in volume.items() if j >= 2019} == dict.fromkeys(range(2019, 2025), 30)
     assert all(n == 0 for j, n in volume.items() if j < 2019)
-    assert [r["n"] for r in D["bijlage"]["opl"]] == [None] * 4 + [30] * 6  # n < 10 wordt null
+    assert [r["n"] for r in D["bijlage"]["opl"]] == [30] * 6  # laatste 6 cohorten
     assert (D["eerste"] is None) == (typ == "wo_ma")
     # de enige opleiding van een type heeft geen vergelijkingsgroep: n's daar zijn 0, geen crash
-    assert D["trend"]["uitval"]["vgl"][-1]["n"] in (0, None)
+    assert D["kerncijfers"][1]["nv"] in (0, None)
 
 
 def chromium_ontbreekt(err: str) -> bool:
@@ -102,6 +102,9 @@ def test_maak_schrijft_pdf_voor_elk_type(tmp_path, capsys, naam):
     assert code == 0, err
     pdf = next(tmp_path.glob("factsheet_*.pdf"))
     assert pdf.read_bytes().startswith(b"%PDF")
+    import pypdfium2 as pdfium
+
+    assert len(pdfium.PdfDocument(str(pdf))) == 4  # Ad, bachelor en master: altijd 4 pagina's
 
 
 def test_voorbeeld_kopieert_naar_de_opgegeven_map(tmp_path, capsys):

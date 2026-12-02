@@ -8,35 +8,43 @@
 window.addEventListener("error", e => { window.renderfout = window.renderfout || e.message; window.klaar = true; });
 document.write('<link rel="stylesheet" href="' + D.meta.assets + 'web/npuls.css">');</script>
 <style>
+/* Plus Jakarta Sans (SIL OFL 1.1) staat in het pakket: renderen vraagt geen internet */
+@font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 200 800; font-display: block; src: url("assets/fonts/PlusJakartaSans.ttf") format("truetype"); }
 @page { size: A4; margin: 0; }
 :root {
-  --blauw: #3D68EC; --oranje: #DD784B; --groen: #00AF81; --geel: #F4D74B; --roze: #F4D9DC; --zwart: #000; --wit: #fff;
+  --npuls-font-primary: "Plus Jakarta Sans", system-ui, "Segoe UI", Roboto, sans-serif;
+  --blauw: #3D68EC; --blauwd: #2F4FC4; --oranje: #DD784B; --groen: #00AF81; --geel: #F4D74B; --roze: #F4D9DC; --zwart: #000; --wit: #fff;
   --lblauw: #D6E2FD; --loranje: #FFE4D8; --lgroen: #CCEEE6; --lgeel: #FCF5D4; --lroze: #FAEAEA;
   --g50: #F7F7F8; --g200: #DCDCE0; --g600: #5C5C66; --m: 14mm; --gut: 5mm;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; background: #fff; }
-body { font-family: var(--npuls-font-primary); color: var(--zwart); font-size: 8.5pt; line-height: 1.35; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: var(--npuls-font-primary); font-variant-numeric: tabular-nums; color: var(--zwart); font-size: 8.5pt; line-height: 1.35; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 h1, h2, h3, p { margin: 0; }
 .page { position: relative; width: 210mm; height: 297mm; overflow: hidden; display: flex; flex-direction: column; break-after: page; page-break-after: always; }
 .page:last-child { break-after: auto; page-break-after: auto; }
 svg text { font-family: var(--npuls-font-primary); }
 
 /* cover-kop (pagina 1) */
-.cover { position: relative; background: var(--blauw); color: var(--wit); overflow: hidden; padding: 9mm var(--m) 8mm; flex: none; min-height: 88mm; }
+.cover { position: relative; background: var(--blauw); color: var(--wit); overflow: hidden; padding: 9mm var(--m) 8mm; flex: none; min-height: 76mm; }
 .cover .bogen { position: absolute; right: -1mm; bottom: -1mm; fill: var(--roze); }
 .cover > *:not(.bogen) { position: relative; }
 .pillen { display: flex; align-items: center; gap: 2.5mm; }
 .pil { display: inline-flex; align-items: center; gap: 2mm; height: 6mm; padding: 0 3mm; border-radius: 99px; font-size: 7.2pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
-.pil.klein { height: 5mm; font-size: 6.4pt; padding: 0 2.4mm; }
-.pil.geel { background: var(--geel); color: var(--blauw); } .pil.roze { background: var(--roze); color: var(--blauw); }
+.pil.klein { height: 5mm; font-size: 7pt; padding: 0 2.4mm; }
+.pil.geel { background: var(--geel); color: var(--blauwd); } .pil.roze { background: var(--roze); color: var(--blauwd); }
 .pil.blauw { background: var(--blauw); color: var(--wit); } .pil.oranje { background: var(--oranje); color: var(--zwart); } .pil.groen { background: var(--groen); color: var(--zwart); }
 .demo { letter-spacing: .02em; text-transform: none; color: var(--zwart) !important; }
 .demo .stip { width: 2mm; height: 2mm; border-radius: 50%; background: var(--oranje); }
 .inst { font-size: 8.4pt; font-weight: 600; margin-top: 6mm; }
+.inst.metlogo { margin-top: 1.6mm; }
+.cover:has(.logokaart) .titel { margin-top: 1mm !important; }
+.cover:has(.logokaart) .lead { margin-top: 4mm; }
+.cover:has(.logokaart) { padding-top: 7mm; }
+.logokaart { background: var(--wit); border-radius: 2.5mm; padding: 1.2mm 2.6mm; margin-top: 3mm; display: inline-flex; align-items: center; }
+.logokaart img { height: 9mm; max-width: 60mm; object-fit: contain; display: block; }
 .titel { font-weight: 600; letter-spacing: -0.015em; line-height: 1.04; text-wrap: balance; }
 .meta { font-size: 8pt; margin-top: 2.5mm; }
-.cover .meta { opacity: .95; }
 .lead { text-wrap: balance; font-weight: 600; line-height: 1.18; font-size: 16pt; margin-top: 7mm; max-width: 120mm; }
 .lead b { color: var(--geel); font-weight: 600; }
 
@@ -45,36 +53,45 @@ svg text { font-family: var(--npuls-font-primary); }
 .kop2 .bogen { position: absolute; right: -1mm; bottom: -1mm; fill: var(--lblauw); }
 .kop2 > *:not(.bogen) { position: relative; }
 .kop2 .rij { display: flex; align-items: baseline; gap: 4mm; margin-top: 2.6mm; }
-.kop2 .titel { font-size: 16pt; color: var(--blauw); max-width: 120mm; }
+.kop2 .titel { font-size: 16pt; color: var(--blauwd); max-width: 120mm; }
+.kop2 .instnaam { font-size: 7.6pt; font-weight: 600; }
+.kop2 .koplogo { margin-left: auto; align-self: center; height: 7mm; max-width: 40mm; object-fit: contain; background: var(--wit); padding: .6mm 1.2mm; border-radius: 1.2mm; position: relative; z-index: 1; }
 .kop2 .meta { margin-top: 1.2mm; color: var(--g600); font-size: 7.4pt; }
 
 /* inhoud */
-.body { flex: 1; min-height: 0; padding: 6mm var(--m) 5mm; display: flex; flex-direction: column; }
-.paginakop { font-size: 14pt; font-weight: 600; color: var(--zwart); line-height: 1.18; text-wrap: balance; margin-bottom: 4.5mm; max-width: 165mm; }
+.body { flex: 1; min-height: 0; padding: 5mm var(--m) 4mm; display: flex; flex-direction: column; }
+.paginakop { font-size: 14pt; font-weight: 600; color: var(--zwart); line-height: 1.18; text-wrap: balance; margin-bottom: 3.2mm; max-width: 175mm; }
 .grid { flex: 1; min-height: 0; display: grid; gap: 6mm var(--gut); }
 .blok { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
 .bkop { display: grid; grid-template-columns: 1fr auto; gap: 3mm; align-items: start; }
 .bkop .illu { height: 12mm; }
 .bloktitel { text-wrap: balance; font-size: 11pt; font-weight: 600; line-height: 1.18; margin-top: 1.8mm; }
 .grafiek { flex: 1; min-height: 0; margin-top: 2.5mm; position: relative; }
-.noot { font-size: 6.5pt; color: var(--g600); line-height: 1.35; margin-top: 1.8mm; }
+.noot { font-size: 7pt; color: var(--g600); line-height: 1.35; margin-top: 1.8mm; }
 .leeg { flex: 1; margin-top: 3mm; border-radius: 4mm; background: var(--g50); display: grid; place-items: center; padding: 6mm; text-align: center; color: var(--g600); font-size: 8pt; min-height: 22mm; }
 .leeg b { display: block; color: var(--zwart); font-weight: 600; font-size: 9pt; margin-bottom: 1mm; }
-.legenda { display: flex; flex-wrap: wrap; gap: 1.2mm 3.5mm; font-size: 6.6pt; margin-top: 2mm; }
+.legenda { display: flex; flex-wrap: wrap; gap: 1.2mm 3.5mm; font-size: 7pt; margin-top: 2mm; }
 .legenda i { display: inline-block; width: 2.6mm; height: 2.6mm; border-radius: 1mm; margin-right: 1.2mm; vertical-align: -0.3mm; }
 
 /* cover: kerncijfers en wat valt op */
-.kerncijfers { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gut); flex: none; }
-.kc { border-radius: 4mm; padding: 4mm 4mm 3.4mm; display: flex; flex-direction: column; min-height: 44mm; }
-.kc .label { font-size: 6.6pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; line-height: 1.25; min-height: 5.6mm; }
-.kc .sub { font-size: 6.8pt; margin-top: .6mm; }
-.kc .getal { font-size: 30pt; font-weight: 600; letter-spacing: -0.03em; line-height: 1; margin-top: 2.6mm; color: var(--blauw); }
-.kc .vgl { margin-top: auto; font-size: 6.8pt; line-height: 1.3; padding-top: 2mm; border-top: 1px solid rgba(0,0,0,.12); }
+.midden { flex: 1; min-height: 0; display: grid; grid-template-columns: 8fr 4fr; gap: var(--gut); }
+.tegels { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: var(--gut); min-height: 0; }
+.kc { border-radius: 4mm; padding: 3.2mm 4mm 2.6mm; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.kc .label { font-size: 7pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; line-height: 1.25; }
+.kc .label { min-height: 2.5em; }
+.kc .sub { font-size: 7pt; margin-top: .6mm; }
+.chip { align-self: flex-start; display: inline-block; background: var(--blauw); color: var(--wit); font-weight: 600; font-size: 7.6pt; line-height: 1; padding: 1.1mm 2.6mm; border-radius: 99px; margin-top: 1.6mm; }
+.vlak .chip { background: var(--blauw); }
+.kc .getal { font-weight: 600; letter-spacing: -0.03em; line-height: 1; margin-top: 1.4mm; color: var(--blauw); }
+.kc .bars { margin-top: 1.6mm; flex: none; }
+.kc .spark { margin-top: 1.4mm; flex: none; }
+.kc .trendregel { font-size: 7pt; line-height: 1.25; margin-top: 1mm; min-height: 2.5em; }
+.kc .trendregel b, .kc .bars b { font-weight: 600; }
+.kc .vgl { margin-top: auto; font-size: 7pt; line-height: 1.3; height: calc(2 * 1.3em + 1.6mm); padding-top: 1.6mm; border-top: 1px solid rgba(0,0,0,.12); }
 .kc .vgl b { font-weight: 600; }
 .kc.c0 { background: var(--lblauw); } .kc.c1 { background: var(--loranje); } .kc.c2 { background: var(--lgroen); } .kc.c3 { background: var(--lgeel); }
-.midden { flex: 1; min-height: 0; display: grid; grid-template-columns: 8fr 4fr; gap: var(--gut); margin-top: 6mm; }
 .opval { background: var(--geel); padding: 5mm 5mm 4mm; display: flex; flex-direction: column; border-radius: 4mm; }
-.opval h3 { font-size: 13pt; font-weight: 600; color: var(--blauw); }
+.opval h3 { font-size: 13pt; font-weight: 600; color: var(--blauwd); }
 .opval ol { list-style: none; padding: 0; margin: 3.5mm 0 0; display: flex; flex-direction: column; gap: 3.2mm; }
 .opval li { display: grid; grid-template-columns: 7mm 1fr; gap: 2.4mm; }
 .opval .nr { width: 7mm; height: 7mm; border-radius: 50%; background: var(--blauw); color: var(--wit); display: grid; place-items: center; font-weight: 600; font-size: 8.5pt; }
@@ -82,41 +99,41 @@ svg text { font-family: var(--npuls-font-primary); }
 .opval .nr.ctx i { display: block; width: 2.6mm; height: 1.4px; background: var(--blauw); }
 .opval .k { font-weight: 600; font-size: 9.6pt; line-height: 1.2; }
 .opval .t { font-size: 7.4pt; line-height: 1.35; margin-top: .6mm; }
-.opval .regelnoot { margin-top: auto; font-size: 6.4pt; padding-top: 3mm; border-top: 1px solid rgba(0,0,0,.18); }
+.opval .regelnoot { margin-top: auto; font-size: 7pt; padding-top: 3mm; border-top: 1px solid rgba(0,0,0,.18); }
 .groot { display: grid; grid-template-columns: 44mm 1fr; gap: 5mm; flex: 1; min-height: 0; margin-top: 2.5mm; }
 .vlak { border-radius: 4mm; padding: 4.5mm; display: flex; flex-direction: column; align-self: start; min-height: 34mm; }
 .vlak .g { font-size: 30pt; font-weight: 600; letter-spacing: -0.03em; line-height: 1; color: var(--blauw); }
 .vlak .l { font-size: 8pt; margin-top: 1.5mm; }
-.vlak .v { margin-top: auto; padding-top: 2mm; font-size: 6.8pt; border-top: 1px solid rgba(0,0,0,.12); }
+.vlak .v { margin-top: auto; padding-top: 2mm; font-size: 7pt; border-top: 1px solid rgba(0,0,0,.12); }
 
 /* bijlage */
 table.kt { width: 100%; border-collapse: collapse; font-size: 7pt; font-variant-numeric: tabular-nums; }
-table.kt th { font-size: 6pt; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; text-align: right; padding: 0 1.4mm 1.2mm; vertical-align: bottom; line-height: 1.15; }
+table.kt th { font-size: 7pt; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; text-align: right; padding: 0 1.4mm 1.2mm; vertical-align: bottom; line-height: 1.15; }
 table.kt th:first-child, table.kt td:first-child { text-align: left; }
-table.kt td { text-align: right; padding: .7mm 1.4mm; border-top: 1px solid var(--g200); }
+table.kt td { text-align: right; padding: .3mm 1.4mm; border-top: 1px solid var(--g200); }
 table.kt tr:nth-child(even) td { background: var(--g50); }
 table.kt td.x { color: var(--g600); }
 .tabkop { margin: 0 0 1.6mm; }
-.bijl { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm var(--gut); }
-.bijl h3 { font-size: 9.6pt; font-weight: 600; color: var(--blauw); margin-bottom: 1.4mm; }
-.bijl dl { display: grid; grid-template-columns: 20mm 1fr; gap: .8mm 2.4mm; margin: 0; font-size: 6.8pt; line-height: 1.3; }
+.bijl { display: grid; grid-template-columns: 1fr 1.2fr; gap: 4mm var(--gut); }
+.bijl h3 { font-size: 9.6pt; font-weight: 600; color: var(--blauwd); margin-bottom: 1.4mm; }
+.bijl dl { display: grid; grid-template-columns: 20mm 1fr; gap: .8mm 2.4mm; margin: 0; font-size: 7pt; line-height: 1.3; }
 .bijl dt { font-weight: 600; } .bijl dd { margin: 0; }
-table.rg { width: 100%; border-collapse: collapse; font-size: 6.6pt; line-height: 1.25; }
-table.rg td { padding: .7mm 1.2mm; border-top: 1px solid var(--g200); vertical-align: top; }
+table.rg { width: 100%; border-collapse: collapse; font-size: 7pt; line-height: 1.25; }
+table.rg td { padding: .35mm 1.2mm; border-top: 1px solid var(--g200); vertical-align: top; }
 .ja, .nee { display: inline-block; width: 3mm; height: 3mm; border-radius: 50%; }
 .ja { background: var(--blauw); } .nee { border: 1.2px solid var(--g200); }
 
 /* voet */
 .voet { flex: none; background: var(--roze); padding: 4mm var(--m); }
-.voet .inhoud { display: grid; grid-template-columns: repeat(6, auto); justify-content: space-between; gap: 1mm 3mm; font-size: 6.8pt; margin-bottom: 3mm; }
-.voet .inhoud b { color: var(--blauw); font-weight: 600; margin-right: 1.2mm; }
+.voet .inhoud { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 1mm 3mm; font-size: 7pt; margin-bottom: 3mm; }
+.voet .inhoud b { color: var(--blauwd); font-weight: 600; margin-right: 1.2mm; }
 .voetrij { display: flex; align-items: center; justify-content: space-between; gap: 6mm; }
 .voetrij .logo { height: 7mm; }
-.voetrij .wie { font-size: 6.6pt; flex: 1; line-height: 1.35; }
+.voetrij .wie { font-size: 7pt; flex: 1; line-height: 1.35; }
 .voetrij .wie b { font-weight: 600; }
-.cc { display: flex; align-items: center; gap: 1.6mm; font-size: 6.4pt; white-space: nowrap; }
+.cc { display: flex; align-items: center; gap: 1.6mm; font-size: 7pt; white-space: nowrap; }
 .cc img { height: 4mm; }
-.payoff { font-weight: 600; font-size: 11pt; color: var(--blauw); white-space: nowrap; }
+.payoff { font-weight: 600; font-size: 11pt; color: var(--blauwd); white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -135,7 +152,7 @@ table.rg td { padding: .7mm 1.2mm; border-top: 1px solid var(--g200); vertical-a
 // annotaties en de plaats van callouts komen uit window.D (svo bereken).
 // =====================================================================
 const M = D.meta, A = M.assets, VGL = M.vgl_kort;
-const C = { blauw:"#3D68EC", oranje:"#DD784B", groen:"#00AF81", geel:"#F4D74B", roze:"#F4D9DC", zwart:"#000", wit:"#fff",
+const C = { blauw:"#3D68EC", blauwd:"#2F4FC4", oranje:"#DD784B", groen:"#00AF81", geel:"#F4D74B", roze:"#F4D9DC", zwart:"#000", wit:"#fff",
             lblauw:"#D6E2FD", loranje:"#FFE4D8", lgroen:"#CCEEE6", lgeel:"#FCF5D4", lroze:"#FAEAEA",
             g50:"#F7F7F8", g200:"#DCDCE0", g600:"#5C5C66", sblauw:"#A9BFF7", mgroen:"#7FD7C0" };
 const PT = 4/3, NS = "http://www.w3.org/2000/svg";
@@ -145,41 +162,43 @@ const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;"
 function S(tag, at={}, parent) { const e = document.createElementNS(NS, tag);
   for (const [k,v] of Object.entries(at)) if (v!==undefined && v!==null) e.setAttribute(k, v); if (parent) parent.appendChild(e); return e; }
 function T(parent, x, y, txt, at={}) { const e = S("text", {x, y, ...at}, parent); e.textContent = txt; return e; }
-function svgIn(host) { const r = host.getBoundingClientRect();
-  const s = S("svg", {width:r.width, height:r.height, viewBox:`0 0 ${r.width} ${r.height}`}, host); s.style.display="block"; s.style.overflow="visible"; return [s, r.width, r.height]; }
+// aria: tekst voor een schermlezer (role="img"); false = alleen een meetvlak, verborgen voor hulpmiddelen
+function svgIn(host, aria) { const r = host.getBoundingClientRect();
+  const s = S("svg", {width:r.width, height:r.height, viewBox:`0 0 ${r.width} ${r.height}`, ...(aria ? {role:"img", "aria-label":aria} : {"aria-hidden":"true"})}, host); s.style.display="block"; s.style.overflow="visible"; return [s, r.width, r.height]; }
 const tw = (s, txt, size, w=400) => { const t = T(s, -999, -999, txt, {"font-size":size, "font-weight":w}); const b = t.getComputedTextLength(); t.remove(); return b; };
 function past(s, txt, size, maxW, w=400) { if (tw(s, txt, size, w) <= maxW) return txt; let t = txt;
   while (t.length > 3 && tw(s, t + "…", size, w) > maxW) t = t.slice(0, -1); return t.trimEnd() + "…"; }
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const tekenaars = [];
 
-// ---------- paginaskelet: masters slaan "Eerste jaar" over ----------
+// ---------- paginaskelet: altijd 4 pagina's ----------
 const PAGINAS = [
   {id:"cover", naam:"Samenvatting", pil:"Factsheet opleiding"},
   {id:"instroom", naam:"Instroom", pil:"Instroom"},
-  ...(D.eerste ? [{id:"eerste", naam:"Het eerste jaar", pil:"Eerste jaar"}] : []),
   {id:"succes", naam:"Studiesucces", pil:"Studiesucces"},
-  {id:"groepen", naam:"Groepen en kansengelijkheid", pil:"Groepen"},
-  {id:"bijlage", naam:"Bijlage: kengetallen en definities", pil:"Bijlage"}];
+  {id:"groepen", naam:"Groepen en bijlage", pil:"Groepen en bijlage"}];
+document.title = `Factsheet ${M.opleiding} · ${M.instelling}`;
 const N = PAGINAS.length, doc = document.getElementById("doc");
 const META = `${M.type_label} · ${M.vorm} · CROHO ${M.croho}${M.croho_extra.length ? " (incl. voorganger " + M.croho_extra.join(", ") + ")" : ""} · peildatum ${M.peildatum}`;
 const demoPil = lang => M.demo ? `<span class="pil roze demo ${lang?"":"klein"}"><span class="stip"></span>${lang?"Voorbeeld met demodata: cijfers zijn niet echt":"Voorbeeld met demodata"}</span>` : "";
 
 function pagina(i) {
+  ppVoluit = true;   // per pagina: de eerste keer "procentpunt" voluit
   const p = PAGINAS[i], sec = h("section", "page");
   let kop;
   if (i === 0) {
     kop = h("header", "cover");
-    kop.innerHTML = `<svg class="bogen" width="84mm" height="84mm" viewBox="0 0 198.425 198.425"><use href="#bogen"/></svg>
+    kop.innerHTML = `<svg class="bogen" aria-hidden="true" width="84mm" height="84mm" viewBox="0 0 198.425 198.425"><use href="#bogen"/></svg>
       <div class="pillen"><span class="pil geel">${p.pil}</span>${demoPil(true)}</div>
-      <p class="inst">${esc(M.instelling)}</p>
+      ${M.logo ? `<div class="logokaart"><img src="${M.logo}" alt="${esc(M.instelling)}"></div>` : ""}
+      <p class="inst${M.logo ? " metlogo" : ""}">${esc(M.instelling)}</p>
       <h1 class="titel" style="font-size:34pt;margin-top:2mm;max-width:128mm" data-fit="2" data-min="22">${esc(M.opleiding)}</h1>
       <p class="meta">${META}</p>`;
   } else {
     kop = h("header", "kop2");
-    kop.innerHTML = `<svg class="bogen" width="30mm" height="30mm" viewBox="0 0 198.425 198.425"><use href="#bogen"/></svg>
+    kop.innerHTML = `<svg class="bogen" aria-hidden="true" width="30mm" height="30mm" viewBox="0 0 198.425 198.425"><use href="#bogen"/></svg>
       <div class="pillen"><span class="pil geel klein">${p.pil}</span>${demoPil(false)}</div>
-      <div class="rij"><h1 class="titel" data-fit="1" data-min="12">${esc(M.opleiding)}</h1><span style="font-size:7.6pt;font-weight:600">${esc(M.instelling)}</span></div>
+      <div class="rij"><h1 class="titel" data-fit="1" data-min="12">${esc(M.opleiding)}</h1><span class="instnaam">${esc(M.instelling)}</span>${M.logo ? `<img class="koplogo" src="${M.logo}" alt="${esc(M.instelling)}">` : ""}</div>
       <p class="meta">${META}</p>`;
   }
   sec.appendChild(kop);
@@ -196,7 +215,7 @@ const PILKLEUR = ["blauw","groen","oranje","roze"];
 function blok(parent, {pil, kleur=0, kop, illu, noot, leeg, teken, style, extra, legenda}) {
   const b = h("article", "blok"); if (style) b.style.cssText = style;
   b.innerHTML = `<div class="bkop"><div>${pil?`<span class="pil klein ${PILKLEUR[kleur%4]}">${pil}</span>`:""}<h2 class="bloktitel">${esc(kop)}</h2></div>
-    ${illu?`<img class="illu" src="${A}illustraties/${illu}.svg" alt="">`:""}</div>`;
+    ${illu?`<img class="illu" src="${A}illustraties/${illu}.svg" alt="" aria-hidden="true">`:""}</div>`;
   if (leeg) b.appendChild(h("div","leeg",`<div><b>Niet te tonen</b>${esc(leeg)}</div>`));
   else if (extra) b.appendChild(extra);
   else { const g = h("div","grafiek"); b.appendChild(g); if (teken) tekenaars.push(()=>teken(g)); }
@@ -206,286 +225,383 @@ function blok(parent, {pil, kleur=0, kop, illu, noot, leeg, teken, style, extra,
 }
 
 // ---------- grafieken ----------
-// lijnen: series [{pts:[{x,y,n}], kleur, stip?, label}]; ns: n-rij onder de jaren
-function lijnen(host, {series, ydom, xs, yfmt=pct, band, labelW=60, ystap, eindGrootte=11, nRij=null}) {
-  const [s,w,hh] = svgIn(host);
-  const alle = series.flatMap(r=>r.pts.filter(p=>p.y!=null).map(p=>p.y));
-  if (!alle.length) { T(s, w/2, hh/2, "Nog geen waarneembaar cohort", {"text-anchor":"middle","font-size":7*PT, fill:C.g600}); return; }
-  let [y0,y1] = ydom || [Math.max(0, Math.floor((Math.min(...alle)-4)/10)*10), Math.min(100, Math.ceil((Math.max(...alle)+4)/10)*10)];
-  if (!ydom && y1 - y0 < 20) { y0 = Math.max(0, y0 - 10); y1 = Math.min(100, y0 + 20); }
-  const stap = ystap || ((y1-y0) > 40 ? 20 : 10);
-  const L = 24, R = labelW, Tp = 8, B = nRij ? 24 : 15;
-  const x0 = Math.min(...xs), x1 = Math.max(...xs);
-  const X = j => L + (x1===x0 ? 0.5 : (j - x0) / (x1-x0)) * (w-L-R), Y = v => Tp + (1 - (v-y0)/(y1-y0)) * (hh-Tp-B);
-  if (band) { const xa = X(band.van) - 7, xb = X(band.tot) + 7; S("rect",{x:xa, y:Tp-6, width:xb-xa, height:hh-Tp-B+6, rx:6, fill:C.lroze}, s);
-    T(s, xa+5, Tp+5, band.label, {"font-size":6.6*PT,"font-weight":600, fill:C.blauw}); }
-  for (let v=y0; v<=y1+0.001; v+=stap) { S("line",{x1:L, x2:w-R+6, y1:Y(v), y2:Y(v), stroke:C.g200, "stroke-width":0.8}, s);
-    T(s, L-5, Y(v)+3, yfmt(v), {"text-anchor":"end","font-size":6*PT, fill:C.g600}); }
-  const om = Math.max(1, Math.ceil(xs.length * 28 / Math.max(1, w-L-R)));
-  xs.forEach((j,k) => { if ((xs.length-1-k) % om) return; T(s, X(j), hh-B+11, j, {"text-anchor":"middle","font-size":6*PT, fill:C.zwart});
-    if (nRij) { const n = nRij[k]; T(s, X(j), hh-B+20, n==null ? "" : "n " + n, {"text-anchor":"middle","font-size":5.4*PT, fill:C.g600}); } });
-  const eind = [];
-  series.forEach(r => {
-    const segs = []; let cur = []; r.pts.forEach(p => { if (p.y==null) { if (cur.length) segs.push(cur); cur=[]; } else cur.push(p); }); if (cur.length) segs.push(cur);
-    segs.forEach(sg => { if (sg.length > 1) S("path",{d: sg.map((p,i)=>(i?"L":"M")+X(p.x)+" "+Y(p.y)).join(" "), fill:"none", stroke:r.kleur,
-        "stroke-width": r.stip?2.2:2.6, "stroke-dasharray": r.stip?"0.1 4.2":null, "stroke-linecap":"round", "stroke-linejoin":"round"}, s);
-      sg.forEach(p=>S("circle",{cx:X(p.x), cy:Y(p.y), r: r.stip ? 1.6 : (sg.length>1?2.2:3), fill:r.kleur, stroke: r.stip?null:"#fff", "stroke-width":1.1}, s)); });
-    const last = [...r.pts].reverse().find(p=>p.y!=null); if (last && r.label) eind.push({y:Y(last.y), x:X(last.x), v:last.y, r});
+// "procentpunt" staat de eerste keer per pagina voluit, daarna "pp"
+let ppVoluit = true;
+const tkn = x => Math.round(x) === 0 ? "" : x > 0 ? "+" : "−";            // een afgeronde 0 krijgt geen teken
+const pp = x => tkn(x) + nl(Math.abs(x)) + (ppVoluit ? (ppVoluit = false, " procentpunt") : " pp");
+const pctd = d => tkn(d) + nl(Math.abs(d)) + "%";
+const nTxt = n => n == null ? "n &lt; " + M.min_n : "n = " + nl(n);
+// tekstkleur op een gekleurd vlak: wit of zwart, wat het meeste contrast geeft (WCAG-verhouding)
+const lumi = c => { const [r, g, b] = c[0] === "#" ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)) : c.match(/\d+/g).map(Number);
+  const f = v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+const inkt = c => { const l = lumi(c); return 1.05 / (l + 0.05) >= (l + 0.05) / 0.05 ? "#fff" : "#000"; };
+const FS = 7 * PT;                                                   // kleinste tekst in een grafiek: 7 pt
+// sparkline: klein, zonder as; pts [{jaar, v}] (v null = onbekend of onder de privacygrens); laatste punt groot
+function spark(host, pts, {fmt = pct, kleur = C.blauw, titel = "Verloop per cohort", labels = false} = {}) {
+  const v = pts.filter(p => p.v != null);
+  const [s, w, hh] = svgIn(host, v.length < 2 ? `${titel}: te weinig cohorten voor een trend` : `${titel}: ` + v.map(p => `${p.jaar} ${fmt(p.v)}`).join(", "));
+  if (v.length < 2) { T(s, 0, hh / 2 + 3, "te weinig cohorten voor een trend", {"font-size": FS, fill: C.g600}); return; }
+  const lo = Math.min(...v.map(p => p.v)), hi = Math.max(...v.map(p => p.v)), sp = (hi - lo) || 1;
+  const j0 = pts[0].jaar, j1 = pts[pts.length - 1].jaar, R = 30, Tp = labels ? 16 : 10, B = labels ? 16 : 12;
+  const X = j => 3 + (j - j0) / Math.max(1, j1 - j0) * (w - R - 6), Y = y => Tp + (1 - (y - lo) / sp) * (hh - Tp - B);
+  let seg = [], segs = [];
+  pts.forEach(p => { if (p.v == null) { if (seg.length) segs.push(seg); seg = []; } else seg.push(p); }); if (seg.length) segs.push(seg);
+  segs.forEach(sg => { if (sg.length > 1) S("path", {d: sg.map((p, i) => (i ? "L" : "M") + X(p.jaar) + " " + Y(p.v)).join(" "), fill: "none", stroke: C.sblauw,
+    "stroke-width": 1.8, "stroke-linecap": "round", "stroke-linejoin": "round"}, s); });
+  v.forEach(p => S("circle", {cx: X(p.jaar), cy: Y(p.v), r: 1.6, fill: C.sblauw}, s));
+  const l = v[v.length - 1];
+  S("circle", {cx: X(l.jaar), cy: Y(l.v), r: 3.4, fill: kleur, stroke: "#fff", "stroke-width": 1.1}, s);
+  T(s, w - R + 6, Y(l.v) + 3, fmt(l.v), {"font-size": FS, "font-weight": 600, fill: C.zwart});
+  if (labels) {   // groot beeld: elk punt zijn waarde en elk jaar onder de lijn, zodat de lijn zonder as te lezen is
+    v.slice(0, -1).forEach(p => T(s, X(p.jaar), Y(p.v) - 6, fmt(p.v), {"font-size": FS, fill: C.zwart, "text-anchor": "middle"}));
+    pts.forEach(p => T(s, X(p.jaar), hh, p.jaar, {"font-size": FS, fill: C.g600, "text-anchor": p.jaar === j0 ? "start" : "middle"}));
+    return; }
+  T(s, 3, hh, j0, {"font-size": FS, fill: C.g600}); T(s, X(j1) + 3, hh, j1, {"font-size": FS, fill: C.g600, "text-anchor": "end"});
+}
+// twee balkjes onder elkaar: de opleiding en de vergelijkingsgroep (zelfde cohort); het label staat boven de balk
+// (de naam van de vergelijkingsgroep mag over twee regels), het getal rechts. `groei`: balken vanaf een nullijn (min en plus).
+// `kop`: null = geen kopregel; "" = lege ruimte (zodat alle tegels op dezelfde hoogte uitkomen); tekst = kleine kop boven de balken.
+const LBL_OPL = "deze opleiding", LBL_VGL = VGL, BH = 7, LH = 10.4, KOPH = 11, R = 36;   // R: ruimte rechts voor het getal; een label loopt nooit in die kolom
+function regels(s, txt, size, maxW, max = 2, w = 400) {   // max: ongebruikt, behouden voor de aanroepen
+  const woorden = txt.split(" "), uit = []; let cur = "";
+  woorden.forEach(wd => { const t = cur ? cur + " " + wd : wd;
+    if (!cur || tw(s, t, size, w) <= maxW) cur = t; else { uit.push(cur); cur = wd; } });
+  if (cur) uit.push(cur);
+  uit.forEach((r, i) => { if (!r.includes(" ")) uit[i] = past(s, r, size, maxW, w); });
+  return uit;   // nooit afkappen: een lang label loopt door op een volgende regel (past() alleen voor één woord dat zelf te breed is)
+}
+// hoogte (px) die de balken nodig hebben; hetzelfde in alle tegels, zodat alles op één lijn staat
+function balkHoogte(host, kop, max, vgl = LBL_VGL) {
+  const [s] = svgIn(host, false), n = regels(s, vgl, FS, host.getBoundingClientRect().width - R, max).length; s.remove();
+  return (kop !== null ? KOPH : 0) + 3 + LH + 1 + BH + 4 + n * LH + 1 + BH + 3;
+}
+// Percentages staan op een spoor van 0 tot 100%, zodat een klein verschil er ook klein uitziet; alleen de groei
+// (min en plus, geen natuurlijk maximum) staat op een symmetrische schaal van minstens −25% tot +25%. `kopVet`: de kop als vette tussenkop.
+const balkAria = (rijen, kop, fmt = pct) => (kop ? kop + ": " : "") + rijen.map(r => `${r.label} ${r.val != null ? fmt(r.val) : (r.leeg || "onbekend")}`).join(", ");
+function vergelijkBalk(host, rijen, opt = {}) {
+  host.style.height = balkHoogte(host, opt.kop ?? null, opt.max ?? 2) + "px";
+  const [s, w] = svgIn(host, balkAria(rijen, opt.kop, opt.fmt)); balkenIn(s, w, 0, rijen, opt);
+}
+// twee balken in een bestaande svg vanaf hoogte `top` (zie vergelijkBalk)
+function balkenIn(s, w, top, rijen, {kop = null, groei = false, fmt = pct, max = 2, kopVet = false} = {}) {
+  const bw = w - R, waarden = rijen.map(r => r.val).filter(v => v != null);
+  let y0 = top;
+  if (kop !== null) { if (kop) T(s, 0, top + 8.5, kop, {"font-size": FS, ...(kopVet ? {"font-weight": 600, fill: C.zwart} : {fill: C.g600})}); y0 = top + KOPH; }
+  // groei: een vaste, symmetrische schaal van minstens −25% tot +25% met de nullijn in het midden, zodat een kleine
+  // verandering er ook klein uitziet en min en plus in elke factsheet op dezelfde plek staan
+  const M = groei ? Math.max(25, ...waarden.map(Math.abs)) * 1.05 : 0, tot = groei ? 2 * M : 100;
+  const x0 = groei ? bw / 2 : 0, sc = bw / tot;
+  let y = y0 + 3;
+  rijen.forEach(r => {
+    const lab = regels(s, r.label, FS, bw, max);
+    lab.forEach((t, i) => T(s, 0, y + LH - 2 + i * LH, t, {"font-size": FS, fill: C.zwart}));
+    const by = y + lab.length * LH + 1;
+    S("rect", {x: 0, y: by, width: bw, height: BH, rx: BH / 2, fill: "rgba(0,0,0,.07)"}, s);
+    if (r.val != null) {
+      const bwd = Math.max(2, Math.abs(r.val) * sc), x = groei ? (r.val < 0 ? x0 - bwd : x0) : 0;
+      if (r.val !== 0 || groei) S("rect", {x, y: by, width: bwd, height: BH, rx: Math.min(BH / 2, bwd / 2), fill: r.fill}, s);
+      T(s, w, by + BH - 0.5, fmt(r.val), {"text-anchor": "end", "font-size": FS, "font-weight": 600, fill: C.zwart});
+    } else T(s, w, by + BH - 0.5, r.leeg || "–", {"text-anchor": "end", "font-size": FS, fill: C.g600});
+    r.by = by; y = by + BH + 4;
   });
-  eind.sort((a,b)=>a.y-b.y); for (let k=1;k<eind.length;k++) if (eind[k].y - eind[k-1].y < 21) eind[k].y = eind[k-1].y + 21;
-  const over = eind.length ? eind[eind.length-1].y - (hh-B-4) : 0; if (over > 0) eind.forEach(e=>e.y -= over);
-  eind.forEach(e => { T(s, w-R+9, e.y+1, yfmt(e.v), {"font-size":eindGrootte*PT,"font-weight":600, fill:e.r.kleur});
-    T(s, w-R+9, e.y+9.5, e.r.label, {"font-size":5.8*PT, fill:C.zwart}); });
+  if (groei) rijen.forEach(r => S("line", {x1: x0, x2: x0, y1: r.by - 1.5, y2: r.by + BH + 1.5, stroke: C.zwart, "stroke-width": 1}, s));
 }
-// kolommen: items [{label, v, toon, kleur, sub}]
-function kolommen(host, {items, top, fmt=pct, B=24, waardeGroot=9, gem}) {
-  const [s,w,hh] = svgIn(host);
-  const vals = items.filter(x=>x.toon!==false && x.v!=null).map(x=>x.v);
-  top = top || Math.max(10, Math.ceil((Math.max(...vals, gem?.v||0) * 1.12) / 10) * 10);
-  const R = gem ? 46 : 0, n = items.length, bw = (w-R)/n, Tp = 14, Y = v => Tp + (1 - v/top) * (hh-Tp-B);
-  if (gem) { const yg = Y(gem.v); S("line",{x1:0,x2:w-R+4,y1:yg,y2:yg,stroke:C.zwart,"stroke-width":1,"stroke-dasharray":"2 3"},s);
-    T(s, w-R+9, yg-2, gem.label, {"font-size":6.2*PT, fill:C.zwart}); T(s, w-R+9, yg+9, fmt(gem.v), {"font-size":8.4*PT,"font-weight":600, fill:C.zwart}); }
-  S("line",{x1:0,x2:w-R+4,y1:hh-B,y2:hh-B,stroke:C.g200,"stroke-width":0.8},s);
-  items.forEach((x,i)=>{ const cx = i*bw + bw/2, bwd = Math.min(bw*0.62, 40);
-    if (x.toon!==false && x.v!=null) { const y = Y(x.v), r = Math.min(3.5, bwd/3), hg = Math.max(2.5, hh-B-y);
-      S("path",{d:`M${cx-bwd/2} ${hh-B} V${hh-B-hg+r} Q${cx-bwd/2} ${hh-B-hg} ${cx-bwd/2+r} ${hh-B-hg} H${cx+bwd/2-r} Q${cx+bwd/2} ${hh-B-hg} ${cx+bwd/2} ${hh-B-hg+r} V${hh-B} Z`, fill:x.kleur||C.blauw},s);
-      T(s, cx, hh-B-hg-4, fmt(x.v), {"text-anchor":"middle","font-size":waardeGroot*PT,"font-weight":600, fill:C.zwart});
-    } else S("circle",{cx, cy:hh-B-3, r:1.4, fill:C.g600},s);
-    T(s, cx, hh-B+10, x.label, {"text-anchor":"middle","font-size":6.4*PT, fill:C.zwart});
-    if (x.sub) T(s, cx, hh-B+19, x.sub, {"text-anchor":"middle","font-size":5.6*PT, fill:C.g600}); });
-  return {s, w, hh, Y, bw, B};
+// tegel: kop, pil met cohort en n, groot getal (nieuwste cohort), twee balken, sparkline, trendregel en voetregel.
+// Alle tegels op pagina 1 hebben dezelfde opbouw; zonder `spark` (doorstroom) vervallen sparkline en trendregel.
+function tegel(parent, {label, chip, getal, kleur = "c0", groot = 32, balkKop = "", balken, groei = false, fmt = pct,
+                        spark: sp, sparkFmt = pct, sparkTitel, trend, voet = "", voetAuto = false}) {
+  const d = h("div", "kc " + kleur); parent.appendChild(d);
+  d.innerHTML = `<div class="label">${esc(label)}</div><div class="chip">${chip}</div>
+    <div class="getal" style="font-size:${groot}pt">${getal}</div>
+    <div class="bars"></div>${sp ? `<div class="spark" style="height:9.4mm"></div><div class="trendregel">${trend}</div>` : ""}
+    <div class="vgl"${voetAuto ? ` style="height:auto"` : ""}>${voet}</div>`;
+  tekenaars.push(() => { vergelijkBalk(d.querySelector(".bars"), balken, {kop: balkKop, groei, fmt}); if (sp) spark(d.querySelector(".spark"), sp, {fmt: sparkFmt, titel: sparkTitel}); });
+  return d;
 }
-// gestapelde kolommen per cohort; delen [{groep, n, aandeel}]; kleuren per groep
-function stapels(host, {cohorten, kleur, absoluut=false, labelGroep}) {
-  const [s,w,hh] = svgIn(host), B = 22, bw = w / cohorten.length;
-  const max = absoluut ? Math.max(...cohorten.map(c=>c.n), 1) * 1.12 : 100, H = hh - B - 10;
-  cohorten.forEach((c,i)=>{ const x = i*bw + bw*0.15, ww = bw*0.7; let y = 10 + H;
-    if (!c.delen.length) { if (!absoluut) S("rect",{x, y:10, width:ww, height:H, rx:2.5, fill:C.g50},s); }
-    c.delen.forEach(d => { const hg = H * (absoluut ? d.n : d.aandeel) / max; y -= hg;
-      S("rect",{x, y, width:ww, height:Math.max(0, hg-0.8), fill:kleur(d.groep)},s);
-      if (labelGroep && d.groep === labelGroep && hg > 10 && ww > 16) T(s, x+ww/2, y+hg-3.5, nl(d.aandeel), {"text-anchor":"middle","font-size":5.6*PT, fill: kleur(d.groep)===C.blauw||kleur(d.groep)===C.groen ? C.wit : C.zwart}); });
-    if (absoluut && c.n) T(s, x+ww/2, y-3, nl(c.n), {"text-anchor":"middle","font-size":6*PT,"font-weight":600, fill:C.zwart});
-    T(s, x+ww/2, hh-B+10, c.jaar, {"text-anchor":"middle","font-size":5.8*PT, fill:C.zwart});
-    if (!absoluut) T(s, x+ww/2, hh-B+18.5, c.n >= M.min_n ? "n " + c.n : "", {"text-anchor":"middle","font-size":5.2*PT, fill:C.g600}); });
+// kaart voor een percentage-indicator (uitval, rendement, switch)
+function kaart(parent, {label, w, kleur = "c0", groot = 32}) {
+  if (!w || w.leeg) { const d = h("div", "kc " + kleur); parent.appendChild(d);
+    d.innerHTML = `<div class="label">${esc(label)}</div><div class="getal" style="color:${C.g600}">–</div><div class="sub">nog niet waarneembaar</div>`; return d; }
+  const dl = w.voor == null ? null : w.o - w.voor;
+  return tegel(parent, {label, kleur, groot, getal: pct(w.o), chip: `Cohort ${w.jaar} · n = ${nl(w.n)}`,
+    balken: [{label: LBL_OPL, val: w.o, fill: C.blauw}, {label: LBL_VGL, val: w.v, fill: C.oranje, leeg: w.nv == null ? "n < " + M.min_n : "–"}],
+    spark: w.spark, sparkTitel: `${label}, laatste cohorten`,
+    trend: dl == null ? "geen gemiddelde van de 3 cohorten ervoor" : `<b>${pp(dl)}</b> t.o.v. gemiddelde 3 cohorten ervoor (${pct(w.voor)})`,
+    voet: `${w.venster} samen: <b>${pct(w.o3)}</b> (n = ${nl(w.n3)})<br>Vergelijking: <b>${pct(w.v3)}</b> (${nTxt(w.nv3)})`});
 }
-function balklijst(host, {items, rest, totaal, kleur=C.blauw, leegTekst}) {
-  if (!items.length) { host.innerHTML = `<p style="font-size:7.4pt;color:${C.g600}">${leegTekst}</p>`; return; }
-  const [s,w,hh] = svgIn(host), alle = [...items, ...(rest>=M.min_n?[{naam:"andere", n:rest, grijs:true}]:[])];
-  const rij = Math.min(24, (hh-8)/alle.length), max = Math.max(...alle.map(x=>x.n));
-  alle.forEach((x,i)=>{ const y = 9 + i*rij, val = nl(x.n) + (totaal?` · ${pct(100*x.n/totaal)}`:"");
-    T(s, 0, y, past(s, x.naam, 7.2*PT, w - tw(s, val, 7.2*PT, 600) - 8), {"font-size":7.2*PT, fill:C.zwart});
-    T(s, w, y, val, {"text-anchor":"end","font-size":7.2*PT,"font-weight":600, fill:C.zwart});
-    S("rect",{x:0,y:y+3.5,width:w,height:4.5,rx:2.2,fill:C.lblauw},s); S("rect",{x:0,y:y+3.5,width:Math.max(4.5,w*x.n/max),height:4.5,rx:2.2,fill:x.grijs?C.sblauw:kleur},s); });
+// kaart voor de instroom: zelfde opbouw, de balken tonen de groei t.o.v. het gemiddelde van de 3 jaar ervoor
+function instroomKaart(parent, {label, ib, kleur = "c0", waarde}) {
+  const spts = ib.spark.map(p => ({jaar: p.jaar, v: p.n})), laatste3 = spts.slice(-3), som3 = laatste3.every(p => p.v != null) ? laatste3.reduce((a, p) => a + p.v, 0) : null;
+  return tegel(parent, {label, kleur, getal: waarde, groot: 32, chip: `Cohort ${ib.jaar} · ${nTxt(ib.n)}`, fmt: pctd, groei: true, sparkFmt: v => nl(v),
+    balkKop: "Groei t.o.v. gemiddelde 3 jaar ervoor",
+    balken: [{label: LBL_OPL, val: ib.d, fill: C.blauw}, {label: LBL_VGL, val: ib.d_vgl, fill: C.oranje}],
+    spark: spts, sparkTitel: "Eerstejaars per cohort",
+    trend: ib.d == null ? "geen gemiddelde van de 3 cohorten ervoor" : `<b>${pctd(ib.d)}</b> t.o.v. gemiddelde 3 cohorten ervoor (${nl(ib.gem3)})`,
+    voet: som3 == null ? "" : `${laatste3[0].jaar}–${laatste3[2].jaar} samen: <b>${nl(som3)}</b> eerstejaars`});
 }
-const reeksPts = r => r.map(p=>({x:p.jaar, y:p.v, n:p.n}));
-const trendGrafiek = (host, t, extra={}) => lijnen(host, {xs:t.opl.map(p=>p.jaar), nRij:t.opl.map(p=>p.v==null?null:p.n),
-  series:[{pts:reeksPts(t.vgl), kleur:C.oranje, stip:true, label:VGL}, {pts:reeksPts(t.opl), kleur:C.blauw, label:"opleiding"}], ...extra});
+// horizontale 100%-balken, elk met eigen label en n erboven; rijen [{label, sub, delen:[{groep, aandeel}]}].
+// Directe labels, geen legenda: naam en percentage staan in het segment (op een of twee regels, wit of zwart naar
+// contrast); past dat niet, dan onder de balk met een streepje, zonder overlap (zo nodig een regel lager).
+// Een rij zonder delen = te weinig studenten. De hoogte van het beeld volgt het aantal labelregels.
+const SBH = 30, LBLH = 13;
+function stapelbalken(host, {rijen, kleur, naam = x => x, aria, sbh = SBH}) {
+  const [s, w] = svgIn(host, aria);
+  const lbl = (x, y, delen, at) => { const t = T(s, x, y, "", {"font-size": FS, ...at}); t.classList.add("lbl");
+    delen.forEach(([txt, vet]) => { const ts = S("tspan", vet ? {"font-weight": 600} : {}, t); ts.textContent = txt; }); return t; };
+  let y0 = 0;
+  rijen.forEach(r => { const by = y0 + (r.label ? 15 : 2), mid = by + sbh / 2;
+    if (r.label) { const l = past(s, r.label, FS, w * 0.6, 600); T(s, 0, y0 + 9, l, {"font-size": FS, "font-weight": 600, fill: C.zwart});
+      if (r.sub) T(s, tw(s, l, FS, 600) + 6, y0 + 9, r.sub, {"font-size": FS, fill: C.g600}); }
+    if (!r.delen.length) { S("rect", {x: 0, y: by, width: w, height: sbh, rx: 3, fill: C.g50}, s); T(s, 8, mid + 3, r.leeg || "te weinig studenten", {"font-size": FS, fill: C.g600}); y0 = by + sbh + 12; return; }
+    let x = 0; const buiten = [];   // segmenten waarvan het label niet in de balk past
+    r.delen.forEach(d => { const ww = w * d.aandeel / 100, fill = kleur(d.groep), nm = naam(d.groep), p = pct(d.aandeel), ruim = ww - 9;
+      const rect = S("rect", {x, y: by, width: Math.max(0, ww - 1), height: sbh, fill}, s); rect.classList.add("seg");
+      const bn = tw(s, nm, FS), bp = tw(s, p, FS, 600), ink = {fill: inkt(fill), "text-anchor": "middle"};
+      if (bn + 4 + bp <= ruim) lbl(x + ww / 2, mid + 3.2, [[nm + " ", false], [p, true]], ink);
+      else if (Math.max(bn, bp) <= ruim && sbh >= 26) { lbl(x + ww / 2, mid - 2, [[nm, false]], ink); lbl(x + ww / 2, mid + 9.5, [[p, true]], ink); }
+      else { const wd = nm.split(" "), k = sbh >= 26 ? [...Array(wd.length - 1).keys()].map(i => i + 1).find(i => tw(s, wd.slice(0, i).join(" "), FS) <= ruim && tw(s, wd.slice(i).join(" ") + " " + p, FS) <= ruim) : null;
+        if (k) { lbl(x + ww / 2, mid - 2, [[wd.slice(0, k).join(" "), false]], ink); lbl(x + ww / 2, mid + 9.5, [[wd.slice(k).join(" ") + " ", false], [p, true]], ink); }
+        else buiten.push({mid: x + ww / 2, nm, p, fill, tb: tw(s, nm + " ", FS) + bp}); }
+      x += ww; });
+    // labels onder de balk: op één regel met een kort streepje naar het segment (het streepje eindigt boven de tekst);
+    // raken de labels elkaar, dan een rij met een kleurblokje per segment (in de volgorde van de balk)
+    let rand = -1e9;
+    const opEen = buiten.map(c => { const cx = Math.min(w - c.tb / 2, Math.max(c.tb / 2, c.mid)); const ok = cx - c.tb / 2 >= rand + 8; rand = cx + c.tb / 2; return ok ? cx : null; });
+    let regels = 0;
+    if (buiten.length && opEen.every(cx => cx != null)) {
+      buiten.forEach((c, i) => { S("line", {x1: c.mid, x2: c.mid, y1: by + sbh, y2: by + sbh + 3, stroke: C.zwart, "stroke-width": 0.8}, s);
+        lbl(opEen[i], by + sbh + 15, [[c.nm + " ", false], [c.p, true]], {fill: C.zwart, "text-anchor": "middle"}).classList.add("onder"); });
+      regels = 1;
+    } else if (buiten.length) {
+      let cx = 0; regels = 1;
+      buiten.forEach(c => { const bw = 10 + 4 + c.tb; if (cx > 0 && cx + bw > w) { cx = 0; regels++; }
+        const ty = by + sbh + 15 + (regels - 1) * LBLH;
+        S("rect", {x: cx, y: ty - 7.5, width: 8, height: 8, rx: 1.5, fill: c.fill}, s);
+        lbl(cx + 12, ty, [[c.nm + " ", false], [c.p, true]], {fill: C.zwart}).classList.add("onder"); cx += bw + 10; });
+    }
+    y0 = by + sbh + (regels ? 15 + (regels - 1) * LBLH + 14 : 14); });
+  host.style.height = s.style.height = y0 + "px"; s.setAttribute("height", y0); s.setAttribute("viewBox", `0 0 ${w} ${y0}`);
+}
+// tekst voor het aria-label van een stapelbalk: "rij: groep 17%, groep 83%"
+const ariaStapel = (kop, rijen, naam) => kop + ". " + rijen.map(r => `${r.label}${r.sub ? " (" + r.sub + ")" : ""}: ` + (r.delen.length ? r.delen.map(d => `${naam(d.groep)} ${pct(d.aandeel)}`).join(", ") : "te weinig studenten")).join(". ");
+const PERIODE = (a, b) => a === b ? a : `${a}–${b}`;
 
 // =====================================================================
-// 1 — cover
+// 1 — samenvatting
 // =====================================================================
 (function(){
-  const {kop, body} = pagina(0);
-  kop.insertAdjacentHTML("beforeend", `<p class="lead">${esc(D.lead).replace(/(\d+(,\d+)?%)/g,"<b>$1</b>")}</p>`);
-  const kc = h("div","kerncijfers"); body.appendChild(kc);
-  D.kerncijfers.forEach((k,i) => {
-    let vgl;
-    if (k.id === "instroom") { const d = 100*(parseInt(k.waarde.replace(/\./g,""))-k.gem3)/k.gem3;
-      vgl = `<b>${d>=0?"+":"−"}${pct(Math.abs(d))}</b> t.o.v. gemiddeld ${nl(k.gem3)}<br>in de drie jaar ervoor`; }
-    else if (k.leeg) vgl = "nog niet waarneembaar";
-    else vgl = `Cohorten ${k.venster} samen: <b>${pct(k.o3)}</b> (n = ${nl(k.n3)})<br>${VGL}: <b>${pct(k.v3)}</b> (n ${k.nv3 == null ? "&lt; " + M.min_n : "= " + nl(k.nv3)})`;
-    const d = h("div","kc c"+i, `<div class="label">${k.label}</div><div class="sub">${k.sub}</div>
-      <div class="getal">${k.leeg ? "–" : k.waarde}</div><div class="mini" style="height:${k.id==="instroom"?10:7}mm;margin:2.6mm 0 1.4mm"></div><div class="vgl">${vgl}</div>`);
-    kc.appendChild(d);
-    const mini = d.querySelector(".mini");
-    tekenaars.push(()=>{ const [s,w,hh] = svgIn(mini);
-      if (k.id === "instroom") { const v = k.spark.map(p=>p.n), mx = Math.max(...v, 1), b0 = hh-9, bw = w/v.length;
-        v.forEach((n,j)=>{ const bh = Math.max(1.5, n/mx*b0); S("rect",{x:j*bw+0.8, y:b0-bh, width:bw-2.2, height:bh, rx:1.2, fill: j===v.length-1? C.blauw : C.sblauw}, s); });
-        T(s, 0.8, hh, k.spark[0].jaar, {"font-size":5.6*PT, fill:C.g600}); T(s, w-1.4, hh, k.spark[v.length-1].jaar, {"font-size":5.6*PT, fill:C.g600, "text-anchor":"end"});
-      } else if (!k.leeg) { const lw = Math.max(tw(s,"opleiding",6*PT), tw(s,VGL,6*PT)) + 5, bwid = w - lw;
-        [["opleiding",k.o3,C.blauw],[VGL,k.v3,C.oranje]].forEach(([lab,val,fill],r)=>{ const y = r*12 + 2;
-          T(s, 0, y+5, lab, {"font-size":6*PT, fill:C.zwart}); S("rect",{x:lw,y,width:bwid,height:5,rx:2.5,fill:"rgba(0,0,0,.07)"},s);
-          if (val>0) S("rect",{x:lw,y,width:Math.max(5, bwid*val/100),height:5,rx:2.5,fill},s); }); }
-    });
+  const {kop, body} = pagina(0), ib = D.instroom.nieuw;
+  kop.insertAdjacentHTML("beforeend", `<p class="lead" data-fit="2" data-min="12">${esc(D.lead).replace(/(\d+(,\d+)?%)/g,"<b>$1</b>")}</p>`);
+  const mid = h("div", "midden"); body.appendChild(mid);
+  const tg = h("div", "tegels"); mid.appendChild(tg);
+  D.kerncijfers.forEach((k, i) => {
+    if (k.id !== "instroom") { kaart(tg, {label: k.label, w: k.leeg ? null : k, kleur: "c" + i}); return; }
+    instroomKaart(tg, {label: k.label, ib, kleur: "c" + i, waarde: k.waarde});
   });
-  const mid = h("div","midden"); body.appendChild(mid);
-  const links = h("div"); links.style.cssText = "display:flex;flex-direction:column;min-height:0";
-  links.innerHTML = `<h2 class="bloktitel" style="margin-top:0">${esc(D.trend_kop)}</h2>`;
-  const duo = h("div"); duo.style.cssText = "flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-top:2.5mm";
-  [D.trend.uitval, D.trend.rend].forEach(t => { const c = h("div"); c.style.cssText = "display:flex;flex-direction:column;min-height:0";
-    c.innerHTML = `<div style="font-size:7.6pt;font-weight:600">${esc(t.label)}</div>`; const g = h("div","grafiek"); g.style.marginTop = "1mm"; c.appendChild(g); duo.appendChild(c);
-    tekenaars.push(()=>trendGrafiek(g, t, {labelW:50, eindGrootte:9.5})); });
-  links.appendChild(duo); links.appendChild(h("p","noot", esc(D.trend.noot + (M.nominaal_gevonden ? "" : M.nominaal_noot))));
-  mid.appendChild(links);
   let nr = 0;
   mid.appendChild(h("aside","opval", `<h3>Wat valt op</h3><ol>${D.opvallend.map(o=>{ const r = o.soort==="regel"; if (r) nr++;
       return `<li><span class="nr ${r?"":"ctx"}">${r?nr:"<i></i>"}</span><div><div class="k">${esc(o.kort)}</div><div class="t">${esc(o.tekst)}</div></div></li>`; }).join("")}</ol>
     ${nr===0?`<p class="t" style="margin-top:3mm;font-size:7.4pt">Geen enkele vaste regel slaat met zekerheid aan.</p>`:""}
-    <p class="regelnoot">Een regel slaat alleen aan bij genoeg studenten (minstens ${M.min_n_regel}), een verschil boven de drempel én een 95%-betrouwbaarheidsinterval dat de nul niet raakt. Zie pagina ${N}.</p>`));
+    <p class="regelnoot">Een regel slaat alleen aan bij genoeg studenten (minstens ${M.min_n_regel}), een verschil boven de drempel én een 95%-betrouwbaarheidsinterval dat de nul niet raakt. Het nieuwste cohort telt zwaarder dan de trend. Zie pagina ${N}.</p>`));
+  body.appendChild(h("p", "noot", esc(`Vergelijking: ${M.vgl_lang}. Elke tegel toont het nieuwste waarneembare cohort (het jaar staat erbij) tegen de vergelijking in hetzelfde cohort; bij de instroom de groei t.o.v. het gemiddelde van de 3 jaar ervoor. Sparkline: laatste cohorten, zonder as; punten met minder dan ${M.min_n} studenten ontbreken. ` + (M.nominaal_gevonden ? "" : M.nominaal_noot))));
 })();
 
 // =====================================================================
 // 2 — instroom
 // =====================================================================
 (function(){
-  const {body} = pagina(1), ib = D.instroom;
+  const {body} = pagina(1), ib = D.instroom, nw = ib.nieuw;
   body.appendChild(h("h2","paginakop", esc(ib.kop)));
-  const g = h("div","grid"); g.style.gridTemplate = "0.7fr 1.3fr / 1.55fr 1fr"; body.appendChild(g);
-  const HK = [C.blauw, C.sblauw, C.groen, C.geel, C.oranje, C.roze, C.g200];
-  const hkKleur = gr => HK[Math.max(0, ib.herkomst_lv.indexOf(gr))];
-  const legenda = ib.master ? ib.herkomst_lv.filter(x=>ib.volume.some(c=>c.delen.some(d=>d.groep===x))).map(x=>[hkKleur(x), x]) : null;
-  blok(g, {pil:"Volume", kleur:0, kop:ib.volume_kop, illu:"onderwijsaanbod", style:"grid-column:1/3", noot:ib.noot_volume, legenda,
-    teken: host => ib.master ? stapels(host, {cohorten:ib.volume, kleur:hkKleur, absoluut:true})
-      : kolommen(host, {items: ib.volume.map((c,i)=>({label:String(c.jaar), v:c.n, toon:c.n>=M.min_n, kleur: i===ib.volume.length-1 ? C.blauw : C.sblauw})), fmt:v=>nl(v), waardeGroot:8, B:18})});
-  const sm = h("div"); sm.style.cssText = `flex:1;min-height:0;display:grid;grid-template-columns:repeat(${Math.min(3, ib.samenstelling.length)},1fr);grid-template-rows:repeat(${Math.ceil(ib.samenstelling.length/3)},1fr);gap:4mm 5mm;margin-top:2.5mm`;
-  ib.samenstelling.forEach(dm => { const c = h("div"); c.style.cssText = "display:flex;flex-direction:column;min-height:0";
-    c.innerHTML = `<div style="font-size:7.4pt;font-weight:600;padding-bottom:1mm;border-bottom:1.2px solid var(--blauw)">${dm.naam}</div>`;
-    const gg = h("div","grafiek"); gg.style.marginTop = "1.5mm"; c.appendChild(gg); sm.appendChild(c);
-    tekenaars.push(()=>{ const [s,w,hh] = svgIn(gg), gr = dm.groepen, max = Math.max(...gr.flatMap(x=>[x.nu||0, x.voor||0]), 1), rij = Math.min(26, hh/Math.max(gr.length,1));
-      gr.forEach((x,i)=>{ const y = i*rij + 8, val = `${x.voor==null?"<10":x.voor} naar ${x.nu==null?"<10":x.nu}`;
-        T(s, 0, y, past(s, x.groep, 6.4*PT, w - tw(s, val, 6.2*PT, 600) - 6), {"font-size":6.4*PT, fill:C.zwart});
-        T(s, w, y, val, {"text-anchor":"end","font-size":6.2*PT,"font-weight":600, fill:C.zwart});
-        if (x.voor!=null) S("rect",{x:0,y:y+3,width:Math.max(2,w*x.voor/max),height:3.4,rx:1.7,fill:C.sblauw},s);
-        if (x.nu!=null) S("rect",{x:0,y:y+7.4,width:Math.max(2,w*x.nu/max),height:3.4,rx:1.7,fill:C.blauw},s); }); }); });
-  blok(g, {pil:"Samenstelling", kleur:1, kop:ib.samenstelling_kop, extra:sm, noot:ib.noot_samenstelling,
-    legenda:[[C.sblauw, ib.p_voor], [C.blauw, ib.p_nu]]});
+  const g = h("div","grid"); g.style.gridTemplate = (ib.master ? "84mm" : "72mm") + " 1fr / 1.55fr 1fr"; body.appendChild(g);
+  // kleur per herkomst (ook voor samengevoegde groepen): instelling blauw, ander ho groen of geel, de rest grijs
+  const HK = {"andere bachelor van de instelling": C.sblauw, "bachelor van deze instelling": C.blauw, "andere wo-instelling": C.groen, "hbo": C.geel,
+    "andere instelling in Nederland": C.groen, "buitenland": C.oranje};
+  const hkKleur = gr => gr.startsWith("eigen bachelor") ? C.blauw : HK[gr] || C.g200;
+  const ex = h("div"); ex.style.cssText = "flex:1;min-height:0;display:grid;grid-template-columns:52mm 1fr;gap:6mm;margin-top:2.5mm";
+  const vgd = d => d == null ? "" : (d >= 0 ? "+" : "−") + nl(Math.abs(d)) + "%";
+  ex.innerHTML = `<div class="vlak" style="background:var(--lblauw);align-self:stretch"><div class="chip">Cohort ${nw.jaar}</div><div class="g" style="font-size:36pt;margin-top:2mm">${nw.n == null ? "&lt; " + M.min_n : nl(nw.n)}</div>
+      <div class="l">eerstejaars</div><div class="v">${nw.d == null ? "" : `<b>${vgd(nw.d)}</b> t.o.v. gemiddeld ${nl(nw.gem3)} in de drie jaar ervoor`}${nw.d_vgl == null ? "" : `<br>${VGL}: <b>${vgd(nw.d_vgl)}</b>`}</div></div>
+    <div style="display:flex;flex-direction:column;min-height:0"><div class="spark" style="flex:1;min-height:0"></div>
+      ${ib.master && nw.herkomst.length ? `<div style="font-size:7pt;font-weight:600;margin:2mm 0 .6mm">Herkomst cohort ${nw.jaar}</div><div class="hk" style="height:17mm"></div>` : ""}</div>`;
+  blok(g, {pil:"Instroom", kleur:0, kop:ib.volume_kop, illu:"onderwijsaanbod", style:"grid-column:1/3", noot:ib.noot_volume, extra: ex});
+  tekenaars.push(() => spark(ex.querySelector(".spark"), nw.spark.map(p => ({jaar: p.jaar, v: p.n})), {fmt: v => nl(v), titel: "Eerstejaars per cohort", labels: true}));
+  if (ib.master && nw.herkomst.length) tekenaars.push(() => { const rijen = [{label: "", sub: "", delen: nw.herkomst}]; stapelbalken(ex.querySelector(".hk"), {rijen, kleur: hkKleur, naam: x => x[0].toUpperCase() + x.slice(1), aria: ariaStapel(`Herkomst cohort ${nw.jaar}`, [{...rijen[0], label: "herkomst"}], x => x)}); });
+  const sd = ib.samenstelling;
+  blok(g, {pil:"Samenstelling", kleur:1, kop:ib.samenstelling_kop, noot:ib.noot_samenstelling, leeg: sd.n == null ? `Minder dan ${M.min_n} eerstejaars in ${sd.label}.` : null,
+    legenda:[[C.blauw, "deze opleiding (" + sd.label + ")"], [C.oranje, VGL]],
+    teken: host => { const rijen = [];
+      sd.dims.forEach(d => { rijen.push({kop: d.naam}); d.groepen.forEach(x => rijen.push(x)); });
+      const [s,w,hh] = svgIn(host, `Samenstelling van cohort ${sd.label}, deze opleiding tegen ${VGL}: ` + sd.dims.map(d => d.naam + ": " + d.groepen.map(x => `${x.groep} ${x.o == null ? "onbekend" : pct(x.o)} tegen ${x.v == null ? "onbekend" : pct(x.v)}`).join(", ")).join(". "));
+      const wgt = r => r.kop ? 1.1 : 1.6, tot = rijen.reduce((a, r) => a + wgt(r), 0), u = Math.min(hh / tot, 23);
+      const vals = rijen.flatMap(r => r.kop ? [] : [r.o ?? 0, r.v ?? 0]), mx = Math.max(...vals, 1) * 1.05, lw = Math.min(w * 0.4, 130), R = 44, bw = w - lw - R;
+      let y = 0; rijen.forEach(r => {
+        if (r.kop) { T(s, 0, y + u * 0.85, r.kop.toUpperCase(), {"font-size": 7 * PT, "font-weight": 600, "letter-spacing": ".06em", fill: C.blauwd}); S("line", {x1: 0, x2: w, y1: y + u * 1.05, y2: y + u * 1.05, stroke: C.blauw, "stroke-width": 0.8}, s); y += u * 1.1; return; }
+        const hgt = u * 1.6, bh = Math.min(5, hgt * 0.32);
+        T(s, 0, y + hgt * 0.6, past(s, r.groep, 7 * PT, lw - 4), {"font-size": 7 * PT, fill: C.zwart});
+        [[r.o, C.blauw, 0.12], [r.v, C.oranje, 0.55]].forEach(([val, fill, off]) => { if (val) S("rect", {x: lw, y: y + hgt * off, width: Math.max(2, bw * val / mx), height: bh, rx: bh / 2, fill}, s); });
+        T(s, w, y + hgt * 0.6, `${pct(r.o)} | ${pct(r.v)}`, {"text-anchor": "end", "font-size": 7 * PT, "font-weight": 600, fill: C.zwart});
+        y += hgt; }); }});
   blok(g, {pil:"Woonplaats", kleur:2, kop:ib.herkomst_kop, illu:"locatie", noot:ib.noot_herkomst, teken: host => tegelkaart(host, ib.tegels)});
 })();
 function mix(a,b,f){ const p=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)); const A_=p(a),B_=p(b); return "rgb("+A_.map((v,i)=>Math.round(v+(B_[i]-v)*f)).join(",")+")"; }
 function tegelkaart(host, t) {
-  const [s,w,hh] = svgIn(host), zicht = t.filter(x=>x.zichtbaar), max = Math.max(...zicht.map(x=>x.aandeel), 1);
+  const zicht = t.filter(x=>x.zichtbaar);
+  const [s,w,hh] = svgIn(host, "Woonplaats van eerstejaars per provincie, aandeel: " + (zicht.map(x => `${x.afk} ${pct(x.aandeel)}`).join(", ") || "geen provincie met genoeg studenten")), max = Math.max(...zicht.map(x=>x.aandeel), 1);
   const g = 3, size = Math.min((hh - 30 - g*4)/5, (w - g*3)/4);
   t.forEach(x=>{ const X = (x.x-1)*(size+g), Y = (x.y-1)*(size+g);
     if (x.zichtbaar) { const f = Math.sqrt(x.aandeel/max); S("rect",{x:X,y:Y,width:size,height:size,rx:5,fill:mix(C.lblauw,C.blauw,f)},s);
-      const fg = f>0.55? C.wit : C.blauw; T(s, X+4, Y+10, x.afk, {"font-size":5.8*PT,"font-weight":600, fill:fg});
-      T(s, X+4, Y+size-5, pct(x.aandeel), {"font-size":Math.min(9, size/4.6)*PT,"font-weight":600, fill:fg});
-    } else { S("rect",{x:X,y:Y,width:size,height:size,rx:5,fill:C.g50},s); T(s, X+4, Y+10, x.afk, {"font-size":5.8*PT,"font-weight":600, fill:C.g600}); } });
+      const fg = inkt(mix(C.lblauw,C.blauw,f)); T(s, X+4, Y+10, x.afk, {"font-size":7 * PT,"font-weight":600, fill:fg});
+      T(s, X+4, Y+size-5, pct(x.aandeel), {"font-size":Math.max(7, Math.min(9, size/4.6))*PT,"font-weight":600, fill:fg});
+    } else { S("rect",{x:X+.5,y:Y+.5,width:size-1,height:size-1,rx:5,fill:C.g50,stroke:C.g200},s); T(s, X+4, Y+10, x.afk, {"font-size":7 * PT,"font-weight":600, fill:C.g600}); } });
   const yl = 5*(size+g) + 8, sw = 12;
   [0.15,0.45,0.75,1].forEach((f,i)=>S("rect",{x:i*(sw+2), y:yl, width:sw, height:6, rx:2, fill:mix(C.lblauw,C.blauw,f)},s));
-  T(s, 4*(sw+2)+3, yl+5.5, "minder tot meer studenten", {"font-size":5.6*PT, fill:C.g600});
-  S("rect",{x:0, y:yl+11, width:sw, height:6, rx:2, fill:C.g50},s); T(s, sw+4, yl+16.5, `minder dan ${M.min_n} of geen`, {"font-size":5.6*PT, fill:C.g600});
+  T(s, 4*(sw+2)+3, yl+5.5, "minder tot meer studenten", {"font-size":7 * PT, fill:C.g600});
+  S("rect",{x:.5, y:yl+11.5, width:sw-1, height:5, rx:2, fill:C.g50, stroke:C.g200},s); T(s, sw+4, yl+16.5, `minder dan ${M.min_n} of geen`, {"font-size":7 * PT, fill:C.g600});
+}
+function balklijst(host, {items, rest, totaal, kleur=C.blauw, leegTekst}) {
+  if (!items.length) { host.innerHTML = `<p style="font-size:7.4pt;color:${C.g600}">${leegTekst}</p>`; return; }
+  const [s,w,hh] = svgIn(host, "Meest gekozen masters: " + items.map(x => `${x.naam} ${nl(x.n)}`).join(", ")), alle = [...items, ...(rest>=M.min_n?[{naam:"andere", n:rest, grijs:true}]:[])];
+  const rij = Math.min(24, (hh-8)/alle.length), max = Math.max(...alle.map(x=>x.n));
+  alle.forEach((x,i)=>{ const y = 9 + i*rij, val = nl(x.n) + (totaal?` · ${pct(100*x.n/totaal)}`:"");
+    T(s, 0, y, past(s, x.naam, 7.2*PT, w - tw(s, val, 7.2*PT, 600) - 8), {"font-size":7.2*PT, fill:C.zwart});
+    T(s, w, y, val, {"text-anchor":"end","font-size":7.2*PT,"font-weight":600, fill:C.zwart});
+    S("rect",{x:0,y:y+3.5,width:w,height:4.5,rx:2.2,fill:C.lblauw},s); S("rect",{x:0,y:y+3.5,width:Math.max(4.5,w*x.n/max),height:4.5,rx:2.2,fill:x.grijs?C.sblauw:kleur},s); });
+}
+
+
+// =====================================================================
+// 3 — studiesucces: vier blokken, elk met één beeld
+//   bachelor en Ad: stand na 1 jaar, stand op nominaal + 1, rendement per venster, doorstroom
+//   master: studieduur, stand op nominaal + 1, rendement per venster, gestopt zonder diploma
+// =====================================================================
+(function(){
+  const {body} = pagina(2), sb = D.succes, e1 = D.eerste, sn = sb.status_nieuw;
+  // rustig: elk blok zo hoog als zijn inhoud; vrije ruimte gaat eerst naar hogere stapelbalken, dan naar gelijke
+  // tussenruimte tussen de rijen (begrensd), zie het laatste tekenstapje van deze pagina
+  const g = h("div","grid"); g.style.gridTemplate = `auto auto auto / ${e1 ? 1.7 : 1.45}fr 1fr`; g.style.alignContent = "start"; g.style.rowGap = "6mm"; body.appendChild(g);
+  const P3 = {sbh: SBH, teken: []};
+  // kleuren en leesbare namen per groep (de groepen en samenvoegingen komen uit blokken.py); Gestopt is overal
+  // oranje, wie nog studeert blauw, een diploma groen. Een samengevoegde groep heeft een eigen naam, nooit "overig".
+  const LORANJE = "#F2BFA8";
+  const KL = {"Nog in de opleiding":C.sblauw, "Gewisseld":C.blauw, "Ander niveau of elders":C.geel, "Gestopt":C.oranje,
+    "Andere opleiding":C.blauw, "Studeert nog":C.sblauw, "Niet meer in deze opleiding":LORANJE,
+    "Diploma eigen opleiding":C.groen, "Diploma elders (zelfde niveau)":C.mgroen, "Diploma":C.groen, "Nog bezig":C.sblauw, "Switch":C.blauw,
+    "Ander niveau":C.geel, "Uitval":C.oranje, "Geen diploma van deze opleiding":LORANJE, "Nog geen diploma":LORANJE, "Diploma of studeert nog":C.mgroen};
+  const NAAM = M.stapel_namen;   // dezelfde namen als in de noten (blokken.py)
+  const naam = k => NAAM[k] || k;
+  const kleurVan = k => KL[k] || C.g200;
+  // stapelbalk-blok: een beeld met twee balken (deze opleiding en de vergelijkingsgroep), directe labels
+  function stapelBlok({pil, kleur, kop, illu, noot, jaar, n, delen, nv, vdelen, leeg}) {
+    if (leeg) return blok(g, {pil, kleur, kop, illu, style:"grid-column:1/3", leeg});
+    const rijen = [{label: LBL_OPL, sub: `cohort ${jaar} · n = ${nl(n)}`, delen, leeg: `groepen te klein om te tonen (minder dan ${M.min_n} per groep)`},
+                   {label: VGL, sub: nv == null ? "n < " + M.min_n : "n = " + nl(nv), delen: vdelen, leeg: "te weinig studenten"}];
+    const host = h("div", "grafiek"); host.style.cssText = "flex:none;height:120px";
+    const teken = () => { host.innerHTML = ""; stapelbalken(host, {rijen, kleur: kleurVan, naam, aria: ariaStapel(kop, rijen, naam), sbh: P3.sbh}); };
+    P3.teken.push(teken); tekenaars.push(teken);
+    return blok(g, {pil, kleur, kop, illu, noot, style:"grid-column:1/3", extra: host});
+  }
+  if (e1) {
+    if (e1.jaar == null) stapelBlok({pil:"Na 1 jaar", kleur:0, kop:e1.kop, illu:"scan-vergrootglas", leeg:e1.noot});
+    else stapelBlok({pil:"Na 1 jaar", kleur:0, kop:e1.kop, illu:"scan-vergrootglas", noot:e1.noot, jaar:e1.jaar, n:e1.n, delen:e1.delen, nv:e1.nv, vdelen:e1.vdelen});
+  } else {   // master: studieduur eerst
+    blok(g, {pil:"Studieduur", kleur:0, kop:sb.duur_kop, illu:"kalender", style:"grid-column:1/3", noot:sb.noot_duur, leeg: sb.duur_leeg,
+      extra: (() => { const e = h("div", "grafiek"); e.style.cssText = "flex:none;height:60px";
+        const teken = () => { e.innerHTML = ""; studieduur(e, sb, P3.sbh); }; P3.teken.push(teken); tekenaars.push(teken); return e; })()});
+  }
+  // stand op nominaal + 1
+  stapelBlok({pil:"Na " + sb.horizon + " jaar", kleur:1, kop:sb.kop, illu:"afstudeerhoed", noot:sb.noot_status, jaar:sn && sn.jaar, n:sn && sn.n, delen:sn ? sn.delen : [], nv:sn && sn.nv, vdelen:sn ? sn.vdelen : [],
+    leeg: sn ? null : "Nog geen cohort waarvan je nominaal + 1 jaar kunt zien."});
+  // rendement: per venster twee kolommen (opleiding en vergelijking)
+  const rk = h("div", "grafiek"); rk.style.cssText = "flex:none;height:150px";
+  tekenaars.push(() => rendement(rk, sb.rend));
+  blok(g, {pil:"Rendement", kleur:2, kop:sb.rend_kop, extra: rk, noot: sb.noot_rend});
+  // doorstroom (bachelor en Ad) of gestopt (master): een tegel in dezelfde opbouw als op pagina 1
+  const ex = h("div"); ex.style.cssText = "flex:none;display:flex;flex-direction:column;margin-top:2.5mm";
+  if (e1) {
+    const ob = sb.door;
+    if (ob.leeg) blok(g, {pil:"Doorstroom", kleur:3, kop:"Doorstroom naar een master", leeg:ob.leeg});
+    else {
+      const t = tegel(ex, {label:"Direct naar een master", kleur:"c3", groot:32, chip:`Gediplomeerden · n = ${nl(ob.n)}`, balkKop:null,
+        getal: ob.direct == null ? "&lt; " + M.min_n : pct(ob.direct),
+        balken: [{label: LBL_OPL, val: ob.direct, fill: C.blauw, leeg: "n < " + M.min_n}, {label: LBL_VGL, val: ob.vgl, fill: C.oranje, leeg: "n < " + M.min_n}],
+        voetAuto: true, voet: ob.lijst.length ? `Meest gekozen: ${ob.lijst.slice(0, 3).map(x => `<b>${esc(x.naam)}</b> (${nl(x.n)})`).join(", ")}` : `Geen master met ${M.min_n} of meer doorstromers.`});
+      blok(g, {pil:"Doorstroom", kleur:3, kop:ob.kop, extra:ex, noot:ob.noot});
+    }
+  } else {
+    const k = D.kerncijfers.find(x => x.id === "uitval");
+    kaart(ex, {label: M.uitval_label, w: k.leeg ? null : k, kleur: "c1"});
+    blok(g, {pil:"Gestopt", kleur:3, kop:sb.uitval_kop, extra:ex, noot:`Gestopt = niet meer ingeschreven bij de instelling ${M.horizon} jaar na instroom en geen diploma.`});
+  }
+  // vrije ruimte: stapelbalken hoger (tot 42 px), daarna gelijke tussenruimte tussen de rijen (tot 12 mm)
+  tekenaars.push(() => {
+    const MM = 96 / 25.4, vrij = () => body.getBoundingClientRect().bottom - parseFloat(getComputedStyle(body).paddingBottom)
+      - Math.max(...[...g.children].map(c => c.getBoundingClientRect().bottom));
+    const balken = P3.teken.length * 2, v0 = vrij();
+    if (v0 > 0 && balken) { P3.sbh = SBH + Math.min(12, Math.floor(v0 * 0.4 / balken)); P3.teken.forEach(f => f()); }
+    const v1 = vrij(); if (v1 > 0) g.style.rowGap = (6 * MM + Math.min(6 * MM, v1 / 2)) + "px";
+  });
+})();
+// rendement: per venster (binnen 3, 4 en 5 jaar) twee balken op een spoor van 0 tot 100%, in de vorm van de tegels:
+// deze opleiding en de vergelijkingsgroep, met n bij het label en het percentage rechts. Eén beeld voor alle vensters.
+function rendement(host, rend) {
+  const delen = rend.map(r => { const kop = r.leeg ? `Binnen ${r.k} jaar: nog niet waarneembaar` : `Binnen ${r.k} jaar · cohort ${r.jaar}`;
+    const nT = nn => r.leeg ? "" : nn == null ? ` · n < ${M.min_n}` : ` · n = ${nl(nn)}`;
+    return {kop, rijen: [{label: LBL_OPL + nT(r.n), val: r.leeg ? null : r.o, fill: C.blauw, leeg: "–"},
+                         {label: LBL_VGL + nT(r.nv), val: r.leeg ? null : r.v, fill: C.oranje, leeg: "–"}]}; });
+  const GAP = 9, hs = delen.map(d => balkHoogte(host, d.kop, 2, d.rijen[1].label));
+  host.style.height = hs.reduce((a, x) => a + x, 0) + GAP * (delen.length - 1) + "px";
+  const [s, w] = svgIn(host, "Diploma binnen een aantal jaar. " + delen.map(d => balkAria(d.rijen, d.kop)).join(". "));
+  let y = 0; delen.forEach((d, i) => { balkenIn(s, w, y, d.rijen, {kop: d.kop, kopVet: true}); y += hs[i] + GAP; });
+}
+// studieduur (master): een stapelbalk zoals de stand na 1 jaar en op nominaal + 1; donkerblauw = binnen de nominale duur
+function studieduur(host, sb, sbh = SBH) {
+  const lichter = [C.sblauw, C.lblauw, C.g200]; let k = 0;
+  const kl = Object.fromEntries(sb.duur.map(q => [q.groep, q.nominaal ? C.blauw : lichter[Math.min(k++, 2)]]));
+  const rijen = [{label: "afgestudeerden", sub: `nominaal ${M.nominaal_tekst}`, delen: sb.duur}];
+  stapelbalken(host, {rijen, kleur: g => kl[g], aria: ariaStapel("Studiejaren tot het diploma", rijen, x => x), sbh});
 }
 
 // =====================================================================
-// 3 — eerste jaar (alleen Ad en bachelor)
-// =====================================================================
-if (D.eerste) (function(){
-  const {body} = pagina(2), eb = D.eerste;
-  body.appendChild(h("h2","paginakop", esc(eb.kop)));
-  const g = h("div","grid"); g.style.gridTemplate = "1fr 1fr / 1fr 1fr"; body.appendChild(g);
-  blok(g, {pil:"Uitval", kleur:0, kop:"Uitval na 1 jaar per cohort", illu:"scan-vergrootglas", noot: esc(eb.uitval.venster) + ". " + eb.noot_uitval,
-    teken: host => trendGrafiek(host, eb.uitval)});
-  blok(g, {pil:"Switch", kleur:1, kop:eb.switch.kop, noot: eb.switch.venster + ". " + eb.noot_switch,
-    teken: host => { const t = eb.switch, mx = Math.max(5, ...t.opl.concat(t.vgl).map(p=>p.v||0)); trendGrafiek(host, t, {ydom:[0, Math.ceil(mx/5)*5+5], ystap:5}); }});
-  const RK = {"Doorgaan":C.groen, "Switch":C.blauw, "Ander niveau of elders":C.geel, "Uitval":C.oranje, "overig":C.g200};
-  blok(g, {pil:"Vooropleiding", kleur:2, kop:eb.route_kop, illu:"afstudeerhoed", noot:eb.noot_route,
-    legenda: Object.entries(RK).filter(([k])=>eb.route.some(r=>r.delen.some(d=>d.groep===k))).map(([k,v])=>[v,k]),
-    teken: host => { const [s,w,hh] = svgIn(host), rows = eb.route, rij = Math.min(46, hh/rows.length), lw = 44;
-      rows.forEach((r,i)=>{ const y = i*rij + 4;
-        T(s, 0, y+9, r.groep, {"font-size":7.6*PT,"font-weight":600, fill:C.zwart}); T(s, 0, y+18, r.toon ? "n " + r.n : (r.klein ? `minder dan ${M.min_n}` : r.n == null ? "verborgen (privacy)" : `n ${r.n}, te klein om uit te splitsen`), {"font-size":5.8*PT, fill:C.g600});
-        if (!r.toon) return; let x = lw;
-        r.delen.forEach(d=>{ const ww = (w-lw)*d.aandeel/100; S("rect",{x, y, width:Math.max(0,ww-1), height:20, fill:RK[d.groep]||C.g200},s);
-          if (ww > 24) T(s, x+4, y+13.5, pct(d.aandeel), {"font-size":6.6*PT,"font-weight":600, fill: d.groep==="Doorgaan"? C.wit : C.zwart}); x += ww; }); }); }});
-  const feb = h("div","groot"); feb.style.gridTemplateColumns = "46mm 1fr";
-  feb.innerHTML = eb.voor_feb == null ? "" : `<div class="vlak" style="background:var(--loranje)"><div class="g">${pct(eb.voor_feb)}</div>
-    <div class="l">van de uitvallers schreef zich vóór 1 februari uit</div><div class="v">n = ${eb.n_uitv} uitvallers</div></div>
-    <p style="font-size:7.8pt;line-height:1.45;max-width:70mm">De rest stopt aan het eind van het jaar: wie zich niet opnieuw inschrijft, staat per 31 augustus uitgeschreven. Die datum zegt dus niets over het moment van stoppen; een uitschrijving vóór 1 februari wel.</p>`;
-  blok(g, {pil:"Vroeg stoppen", kleur:3, kop:eb.feb_kop, illu:"kalender", noot:eb.noot_feb, leeg: eb.voor_feb == null ? "Minder dan 10 uitvallers." : null, extra:feb});
-})();
-
-// =====================================================================
-// 4 — studiesucces
+// 4 — groepen en bijlage
 // =====================================================================
 (function(){
-  const {body} = pagina(D.eerste ? 3 : 2), sb = D.succes;
-  body.appendChild(h("h2","paginakop", esc(sb.kop)));
-  const g = h("div","grid"); g.style.gridTemplate = "1.15fr 0.9fr 0.95fr / 1fr 1fr"; body.appendChild(g);
-  const SK = {"Diploma eigen opleiding":C.groen, "Diploma elders (zelfde niveau)":C.mgroen, "Nog bezig":C.sblauw, "Switch":C.blauw, "Ander niveau":C.geel, "Uitval":C.oranje, "overig":C.g200};
-  const statusInhoud = h("div"); statusInhoud.style.cssText = "flex:1;min-height:0;display:grid;grid-template-columns:1fr 46mm;gap:6mm;margin-top:2.5mm";
-  const sg = h("div","grafiek"); sg.style.margin = "0"; statusInhoud.appendChild(sg);
-  statusInhoud.appendChild(h("div", null, `<div style="font-size:7.2pt;font-weight:600;margin-bottom:1.5mm">Cohorten ${sb.pool_venster} samen</div>
-    <table class="kt" style="font-size:6.6pt"><thead><tr><th style="text-align:left">Status</th><th>opl.</th><th>${VGL.replace("alle ","")}</th></tr></thead><tbody>${
-      sb.pool.map(p=>`<tr><td><i style="display:inline-block;width:2.4mm;height:2.4mm;border-radius:.8mm;background:${SK[p.s]};margin-right:1.2mm"></i>${p.s}</td><td>${pct(p.o)}</td><td>${pct(p.v)}</td></tr>`).join("")}</tbody></table>`));
-  blok(g, {pil:"Status", kleur:0, kop:`Waar staat elk cohort ${sb.horizon} jaar na instroom?`, illu:"afstudeerhoed", style:"grid-column:1/3", noot:sb.noot_status,
-    leeg: sb.status.length ? null : "Nog geen cohort waarvan je nominaal + 1 jaar kunt zien.", extra: statusInhoud,
-    legenda: Object.entries(SK).filter(([k])=>sb.status.some(c=>c.delen.some(d=>d.groep===k))).map(([k,v])=>[v,k])});
-  if (sb.status.length) tekenaars.push(()=>stapels(sg, {cohorten:sb.status, kleur:gr=>SK[gr]||C.roze, labelGroep:"Diploma eigen opleiding"}));
-  const rk = h("div"); rk.style.cssText = `flex:1;min-height:0;display:grid;grid-template-columns:repeat(${sb.rend.length},1fr);gap:5mm;margin-top:2.5mm`;
-  sb.rend.forEach(p => { const c = h("div"); c.style.cssText = "display:flex;flex-direction:column;min-height:0";
-    c.innerHTML = `<div style="font-size:7.4pt;font-weight:600">Binnen ${p.k} jaar</div>`; const gg = h("div","grafiek"); gg.style.marginTop = "1mm"; c.appendChild(gg); rk.appendChild(c);
-    tekenaars.push(()=>{ const mx = Math.max(10, ...p.opl.concat(p.vgl).map(x=>x.v||0)); trendGrafiek(gg, p, {ydom:[0, Math.min(100, Math.ceil((mx+5)/10)*10)], labelW:60, eindGrootte:9}); }); });
-  blok(g, {pil:"Rendement", kleur:1, kop:sb.rend_kop, style:"grid-column:1/3", noot:sb.noot_rend, extra:rk});
-  blok(g, {pil:"Studieduur", kleur:2, kop:sb.duur_kop, illu:"kalender", noot:sb.noot_duur, leeg: sb.duur_leeg ? "Minder dan 10 afgestudeerden in de waarneembare cohorten." : null,
-    style: sb.door ? null : "grid-column:1/3",
-    teken: host => { const r = kolommen(host, {items: sb.duur.map(b=>({label:b.label + " jr", v:b.aandeel, toon:b.toon, kleur: b.nominaal ? C.blauw : C.sblauw})), waardeGroot:8.4, B:18});
-      const k = sb.duur.filter(b=>b.nominaal).length, xn = k * r.bw;
-      S("line",{x1:xn, x2:xn, y1:4, y2:r.hh-r.B+3, stroke:C.zwart, "stroke-width":1, "stroke-dasharray":"2 3"}, r.s);
-      T(r.s, xn+4, 9, `nominaal ${M.nominaal_tekst}`, {"font-size":6.2*PT,"font-weight":600, fill:C.zwart}); }});
-  if (sb.door) {
-    const ob = sb.door;
-    if (ob.leeg) blok(g, {pil:"Doorstroom", kleur:3, kop:"Doorstroom naar een master", leeg:ob.leeg});
-    else { const ex = h("div","groot"); ex.style.gridTemplateColumns = "38mm 1fr";
-      ex.innerHTML = `<div class="vlak" style="background:var(--lblauw)"><div class="g">${pct(ob.direct)}</div><div class="l">direct naar een master</div>
-        <div class="v">${VGL}: <b style="font-weight:600">${pct(ob.vgl)}</b><br>n = ${nl(ob.n)}</div></div><div class="lst" style="min-height:0"></div>`;
-      blok(g, {pil:"Doorstroom", kleur:3, kop:ob.kop, noot:ob.noot, extra:ex});
-      tekenaars.push(()=>balklijst(ex.querySelector(".lst"), {items:ob.lijst, rest:ob.rest, leegTekst:`Geen master met ${M.min_n} of meer doorstromers.`})); }
-  }
-})();
-
-// =====================================================================
-// 5 — groepen en kansengelijkheid
-// =====================================================================
-(function(){
-  const {body} = pagina(D.eerste ? 4 : 3), gb = D.groepen;
+  const {body} = pagina(3), gb = D.groepen, bb = D.bijlage;
   body.appendChild(h("h2","paginakop", esc(gb.kop)));
-  const kol = gb.groepen.length > 4 ? 3 : 2;
-  const g = h("div","grid"); g.style.gridTemplate = `repeat(${Math.ceil((gb.groepen.length+1)/kol)}, 1fr) / repeat(${kol}, 1fr)`; body.appendChild(g);
-  gb.groepen.forEach(dm => {
-    const c = dm.contrast, zeker = c.d != null && c.zeker;
-    const zin = c.d == null ? `${c.label}: te weinig studenten` :
-      `${c.label}: ${c.d>0?"+":"−"}${nl(Math.abs(c.d))} pp (95%-BI ${nl(c.lo)} tot ${nl(c.hi)}) — ${zeker ? "verschil" : "geen zeker verschil"}`;
-    const b = h("article","blok");
-    b.innerHTML = `<div style="font-size:6.4pt;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--blauw)">${dm.naam}</div>
-      <p style="margin-top:1.4mm;font-size:7pt;line-height:1.3;padding:1.2mm 2.4mm;border-radius:2.5mm;background:${zeker?C.lgeel:C.g50};font-weight:${zeker?600:400}">${esc(zin)}</p>`;
-    const gg = h("div","grafiek"); gg.style.marginTop = "2mm"; b.appendChild(gg);
-    g.appendChild(b);
-    tekenaars.push(()=>{ const [s,w,hh] = svgIn(gg), gr = dm.groepen, rij = Math.min(40, (hh-14)/Math.max(gr.length,1)), nw = 30;
-      const lw = Math.min(w*0.42, Math.max(...gr.map(x=>tw(s, x.groep, 6.6*PT))) + 8), x0 = lw, x1 = w - nw;
-      const X = v => x0 + (x1-x0)*v/100;
-      [0,50,100].forEach(v=>{ S("line",{x1:X(v),x2:X(v),y1:0,y2:gr.length*rij,stroke:C.g200,"stroke-width":0.7},s); T(s, X(v), gr.length*rij+9, v+"%", {"text-anchor":"middle","font-size":5.4*PT, fill:C.g600}); });
-      if (gb.gem!=null) { S("line",{x1:X(gb.gem),x2:X(gb.gem),y1:-2,y2:gr.length*rij,stroke:C.zwart,"stroke-width":1,"stroke-dasharray":"2 2"},s); }
-      gr.forEach((x,i)=>{ const y = i*rij + rij/2;
-        T(s, 0, y+3, past(s, x.groep, 6.6*PT, lw-4), {"font-size":6.6*PT, fill:C.zwart});
-        if (!x.toon) { T(s, w, y+3, x.klein ? `<${M.min_n}` : "verborgen", {"text-anchor":"end","font-size":5.8*PT, fill:C.g600}); return; }
-        S("line",{x1:X(x.lo),x2:X(x.hi),y1:y,y2:y,stroke:C.sblauw,"stroke-width":3,"stroke-linecap":"round"},s);
-        S("circle",{cx:X(x.uitval), cy:y, r:3.4, fill:C.blauw, stroke:"#fff","stroke-width":1},s);
-        T(s, w, y-0.5, pct(x.uitval), {"text-anchor":"end","font-size":6.4*PT,"font-weight":600, fill:C.zwart});
-        T(s, w, y+7, "n " + x.n, {"text-anchor":"end","font-size":5.2*PT, fill:C.g600}); }); });
-  });
-  g.appendChild(h("aside", null, `<div style="background:var(--lblauw);border-radius:4mm;padding:4.5mm">
-    <h3 style="font-size:9.6pt;font-weight:600;color:var(--blauw);margin-bottom:2mm">Zo lees je dit</h3>
-    <p style="font-size:7.2pt;margin-bottom:1.6mm">Stip: ${esc(gb.wat)} per groep, cohorten ${gb.venster} samen. Lijn: 95%-betrouwbaarheidsinterval. Streep: gemiddelde van de opleiding (${pct(gb.gem)}).</p>
-    <p style="font-size:7.2pt;margin-bottom:1.6mm">Per kenmerk staat één vaste vergelijking. Een verschil telt alleen als het interval de nul niet raakt; anders is het verschil niet zeker.</p>
-    <p style="font-size:7.2pt">Groepen kleiner dan ${M.min_n} tonen we niet.</p></div>`));
-  body.appendChild(h("p","noot", esc(gb.noot)));
-})();
-
-// =====================================================================
-// 6 — bijlage
-// =====================================================================
-(function(){
-  const {body} = pagina(N-1), bb = D.bijlage;
-  const tabel = (titel, rijen, kleur) => { const w = h("div"); w.style.marginBottom = "3.5mm";
-    w.innerHTML = `<div class="tabkop"><span class="pil klein ${kleur}">${esc(titel)}</span></div><table class="kt"><thead><tr><th>Cohort</th>${bb.kolommen.map(k=>`<th>${k.t}</th>`).join("")}</tr></thead><tbody>${
-      rijen.map(r=>`<tr><td><b style="font-weight:600">${r.jaar}</b></td>${bb.kolommen.map(k=>{ const v = r[k.k]; return v==null ? `<td class="x">–</td>` : `<td>${k.e==="n" ? nl(v) : pct(v)}</td>`; }).join("")}</tr>`).join("")}</tbody></table>`;
-    return w; };
-  body.appendChild(h("h2","paginakop", "Kengetallen per instroomcohort"));
-  body.appendChild(tabel("Deze opleiding", bb.opl, "blauw"));
-  body.appendChild(tabel(M.vgl_lang, bb.vgl, "oranje"));
-  body.appendChild(h("p","noot", `– = nog niet waarneembaar of minder dan ${M.min_n} studenten. Percentages van alle eerstejaars van dat cohort${bb.kolommen.some(k=>k.k==="rh") ? ", behalve herinschrijvers (alleen wie in jaar 2 nog in de opleiding zit)" : ""}. ${esc(M.nominaal_noot)}`));
-  const bl = h("div","bijl"); bl.style.marginTop = "4mm"; body.appendChild(bl);
+  const rijen = gb.groepen.map(dm => ({naam: dm.naam, c: dm.contrast}));
+  const RGH = 34;   // px per vergelijking
+  const fh = h("div", "grafiek"); fh.style.cssText = `flex:none;height:${rijen.length * RGH}px;margin-top:1.5mm`;
+  const fb = h("article", "blok"); fb.style.flex = "none";
+  fb.innerHTML = `<div class="bkop"><div><span class="pil klein blauw">Groepen</span><h2 class="bloktitel" style="font-size:9.6pt">${M.master ? "Gestopt zonder diploma" : "Uitval na 1 jaar"} per groep: waar zit een verschil?</h2></div></div>`;
+  fb.appendChild(fh); body.appendChild(fb);
+  const deel = c => c.label.split(" tegen ");
+  const aria = (M.master ? "Gestopt per groep. " : "Uitval per groep. ") + rijen.map(r => { const c = r.c, [a, b] = deel(c); return c.d == null ? `${c.label}: te weinig studenten om te vergelijken.` :
+    `${c.label}: ${a} ${pct(c.pa)} (n = ${nl(c.na)}), ${b} ${pct(c.pb)} (n = ${nl(c.nb)}): ${c.oordeel}.`; }).join(" ");
+  tekenaars.push(() => { const [s, w] = svgIn(fh, aria), lw = 178, nw = 78, ow = 150, bx = lw + nw, tx = 74;
+    const bmax = 100, bwmax = w - bx - ow - tx - 6;   // spoor = 0 tot 100%, zoals de tegels
+    rijen.forEach((r, i) => { const c = r.c, y = i * RGH, [a, b] = deel(c), zeker = c.d != null && c.zeker;
+      S("line", {x1: 0, x2: w, y1: y, y2: y, stroke: C.g200, "stroke-width": 0.6}, s);
+      T(s, 0, y + 12, r.naam.toUpperCase(), {"font-size": FS, "font-weight": 600, "letter-spacing": ".06em", fill: C.blauwd});
+      T(s, 0, y + 24, past(s, c.label, FS, lw - 8), {"font-size": FS, fill: C.zwart});
+      if (c.d == null) { T(s, bx, y + 20, "te weinig studenten om te vergelijken", {"font-size": FS, fill: C.g600}); return; }
+      [[a, c.pa, c.na, C.blauw], [b, c.pb, c.nb, C.oranje]].forEach(([nm, p, nn, fill], k) => { const by = y + 6 + k * 13;
+        T(s, bx - 6, by + 7, past(s, nm, FS, nw - 6), {"text-anchor": "end", "font-size": FS, fill: C.zwart});
+        S("rect", {x: bx, y: by, width: bwmax, height: 8, rx: 4, fill: "rgba(0,0,0,.07)"}, s);
+        S("rect", {x: bx, y: by, width: Math.max(2, bwmax * p / bmax), height: 8, rx: Math.min(4, bwmax * p / bmax / 2), fill}, s);
+        T(s, bx + bwmax + 6, by + 7.4, `${pct(p)} · n = ${nl(nn)}`, {"font-size": FS, "font-weight": 600, fill: C.zwart}); });
+      T(s, w, y + 21, c.oordeel, {"text-anchor": "end", "font-size": 8.6 * PT, "font-weight": 600, fill: zeker ? C.blauwd : C.g600}); });
+    S("line", {x1: 0, x2: w, y1: rijen.length * RGH, y2: rijen.length * RGH, stroke: C.g200, "stroke-width": 0.6}, s); });
+  body.appendChild(h("p", "noot", esc(gb.noot + "")));
+  // kengetallen: deze opleiding (laatste 6 cohorten) en de vergelijkingsgroep als een regel
+  const kt = h("div"); kt.style.marginTop = "3mm";
+  const cel = (k, r) => { const v = r[k.k]; return v == null ? `<td class="x">–</td>` : `<td>${k.e==="n" ? nl(v) : pct(v)}</td>`; };
+  kt.innerHTML = `<div class="tabkop"><span class="pil klein blauw">Kengetallen per instroomcohort</span></div><table class="kt"><thead><tr><th>Cohort</th>${bb.kolommen.map(k=>`<th>${k.t}</th>`).join("")}</tr></thead><tbody>${
+    bb.opl.map(r=>`<tr><td><b style="font-weight:600">${r.jaar}</b></td>${bb.kolommen.map(k=>cel(k, r)).join("")}</tr>`).join("")}
+    <tr style="font-weight:600"><td style="max-width:62mm">${esc(M.vgl_kort)}, gemiddeld</td>${bb.kolommen.map(k=>cel(k, bb.vgl_gem)).join("")}</tr></tbody></table>
+    <p class="noot">– = nog niet waarneembaar of minder dan ${M.min_n} studenten. Percentages van alle eerstejaars van dat cohort${bb.kolommen.some(k=>k.k==="rh") ? ", behalve herinschrijvers (alleen wie in jaar 2 nog in de opleiding zit)" : ""}. Onderste regel: de vergelijking, n = gemiddeld per cohort.</p>`;
+  body.appendChild(kt);
+  const bl = h("div","bijl"); bl.style.marginTop = "3mm"; body.appendChild(bl);
   bl.innerHTML = `<section><h3>Definities</h3><dl>${D.definities.map(d=>`<dt>${d.t}</dt><dd>${esc(d.d)}</dd>`).join("")}</dl></section>
-    <section><h3>Zo kiezen we wat opvalt</h3><p style="font-size:6.8pt;margin-bottom:1.4mm">Geen AI. Een regel slaat aan bij minstens ${M.min_n_regel} studenten per groep, een effect boven de drempel en een 95%-BI zonder nul. Score = effect / drempel × gewicht; de hoogste drie staan op pagina 1.</p>
+    <section><h3>Zo kiezen we wat opvalt</h3><p style="font-size:7pt;margin-bottom:1.2mm">Geen AI. Een regel slaat aan bij minstens ${M.min_n_regel} studenten per groep, een effect boven de drempel en een 95%-BI zonder nul. Score = effect / drempel × gewicht; de hoogste drie staan op pagina 1.</p>
       <table class="rg"><tbody>${bb.regels.map(r=>`<tr><td><span class="${bb.gevuurd.includes(r.id)?"ja":"nee"}"></span></td><td style="font-weight:600">${r.r}</td><td>${esc(r.d)}</td><td style="white-space:nowrap">${r.drempel}</td><td>${r.gewicht}</td></tr>`).join("")}</tbody></table>
       <p class="noot">Gevulde stip: slaat aan voor deze opleiding. Bron: ${M.bron} (DUO), bewerkt met staat1cho; studielast: DUO Overzicht Erkenningen ho (CC-BY 4.0).${M.demo ? " Demodata: de cijfers zijn niet echt." : ""}</p></section>`;
 })();
@@ -494,9 +610,9 @@ if (D.eerste) (function(){
 function pas(el) { const regels = +el.dataset.fit, min = +(el.dataset.min || 14); let pt = parseFloat(getComputedStyle(el).fontSize) * 0.75;
   const lh = () => parseFloat(getComputedStyle(el).lineHeight);
   while (el.getBoundingClientRect().height > regels * lh() + 2 && pt > min) { pt -= 1; el.style.fontSize = pt + "pt"; } }
-// Signaal voor render.py: klaar na fonts + pas() + tekenen. Laden de fonts niet (offline), dan na 10 s toch verder.
-Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 10000))]).then(() => {
-  window.fontOk = [...document.fonts].some(f => /General Sans/.test(f.family) && f.status === "loaded");
+// Signaal voor render.py: klaar na fonts + pas() + tekenen. Het font is lokaal; laadt het niet, dan meldt render.py een fout.
+Promise.race([Promise.all([document.fonts.load('400 10pt "Plus Jakarta Sans"'), document.fonts.load('600 10pt "Plus Jakarta Sans"')]).then(() => document.fonts.ready), new Promise(r => setTimeout(r, 10000))]).then(() => {
+  window.fontOk = document.fonts.check('600 10pt "Plus Jakarta Sans"') && [...document.fonts].some(f => f.family.replace(/"/g, "") === "Plus Jakarta Sans" && f.status === "loaded");
   try { document.querySelectorAll("[data-fit]").forEach(pas); tekenaars.forEach(f => f()); document.body.dataset.klaar = "1"; }
   catch (e) { window.renderfout = String(e && e.message || e); }
   window.klaar = true; });

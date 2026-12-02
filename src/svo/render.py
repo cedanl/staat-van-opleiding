@@ -6,6 +6,7 @@ na fonts, `pas()` en tekenen. Geen Chrome-pad, geen tijdbudget.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Self
 
@@ -24,8 +25,8 @@ class Renderer:
 
     def __init__(self, timeout_ms: int = TIMEOUT_MS):
         self.timeout_ms = timeout_ms
+        self.geblokkeerd: list[str] = []  # netwerkverzoeken die de pagina deed (hoort leeg te blijven)
         self.waarschuwingen: list[str] = []
-        self._font_gemeld = False
 
     def __enter__(self) -> Self:
         from playwright.sync_api import Error, sync_playwright
@@ -45,6 +46,11 @@ class Renderer:
         self._browser.close()
         self._pw.stop()
 
+    def _blokkeer(self, route) -> None:
+        """Renderen werkt offline: alles wat van het netwerk komt wordt geweigerd en onthouden."""
+        self.geblokkeerd.append(route.request.url)
+        route.abort()
+
     def pdf(self, D: dict, pad: str | Path) -> Path:
         """Render `D` naar een A4-PDF op `pad`."""
         from playwright.sync_api import Error as PlaywrightError
@@ -52,6 +58,7 @@ class Renderer:
         pad = Path(pad)
         pad.parent.mkdir(parents=True, exist_ok=True)
         page = self._browser.new_page()
+        page.route(re.compile(r"^(https?|wss?|ftp)://"), self._blokkeer)
         fouten: list[str] = []
         page.on("pageerror", lambda e: fouten.append(str(e)))
         try:
@@ -68,17 +75,18 @@ class Renderer:
             fout = page.evaluate("window.renderfout || null")
             if fout:
                 raise RenderFout(f"Fout bij het tekenen van de factsheet: {fout}")
-            if not page.evaluate("window.fontOk") and not self._font_gemeld:
-                self._font_gemeld = True
-                self.waarschuwingen.append(
-                    "General Sans (Fontshare) is niet geladen, de PDF gebruikt een vervangend "
-                    "lettertype. Offline? Dan wijkt de opmaak iets af."
+            if not page.evaluate("window.fontOk"):
+                raise RenderFout(
+                    "Het lettertype Plus Jakarta Sans (src/svo/assets/fonts/) is niet geladen. "
+                    "Is het fontbestand aanwezig en onbeschadigd?"
                 )
             page.pdf(
                 path=str(pad),
                 prefer_css_page_size=True,
                 print_background=True,
                 display_header_footer=False,
+                tagged=True,  # getagde PDF (leesvolgorde en structuur voor schermlezers)
+                outline=True,  # bladwijzers uit de koppen
             )
         finally:
             page.close()
