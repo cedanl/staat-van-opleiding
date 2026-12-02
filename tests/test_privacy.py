@@ -79,9 +79,8 @@ def test_stand_na_1_jaar_verbergt_ook_de_kleinste_zichtbare_groep():
 
 def test_stand_na_1_jaar_zonder_kleine_cel_blijft_ongemoeid():
     _, delen = _na1(Nog_bezig=50, Diploma_eigen_opleiding=10, Uitval=20, Switch=12)
-    assert [(q["groep"], q["n"]) for q in delen] == [
-        ("Nog in de opleiding", 60), ("Gewisseld", 12), ("Gestopt", 20)  # fmt: skip
-    ]
+    verwacht = [("Nog in de opleiding", 60), ("Gewisseld", 12), ("Gestopt", 20)]
+    assert [(q["groep"], q["n"]) for q in delen] == verwacht
 
 
 def test_stand_na_1_jaar_met_twee_kleine_cellen_voegt_ze_samen_in_overig():

@@ -196,7 +196,7 @@ def bouw_factsheet(
     verrijk_opleiding(inst, opl)
     L = inst.L
     coh, vgl = opl.coh, opl.vgl
-    is_master, laag = opl.is_master, opl.laag
+    is_master = opl.is_master
     nom, horizon = opl.nom, opl.horizon
     rend_k, rend_kpi, herinschr = opl.rend_k, opl.rend_kpi, opl.herinschr
     vgl_kort, vgl_lang = opl.vgl_kort, opl.vgl_lang
