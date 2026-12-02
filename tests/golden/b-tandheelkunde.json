@@ -328,17 +328,12 @@
             {
               "groep": "vwo",
               "o": 84.285714,
-              "v": 77.508651
+              "v": 77.329975
             },
             {
               "groep": "overig",
               "o": 15.714286,
-              "v": 20.761246
-            },
-            {
-              "groep": "onbekend",
-              "o": 0,
-              "v": 1.730104
+              "v": 22.670025
             }
           ]
         },
@@ -348,12 +343,12 @@
             {
               "groep": "vrouw",
               "o": 75.714286,
-              "v": 46.193772
+              "v": 52.82167
             },
             {
               "groep": "man",
               "o": 24.285714,
-              "v": 53.806228
+              "v": 47.17833
             }
           ]
         },
@@ -363,28 +358,28 @@
             {
               "groep": "18 of jonger",
               "o": 47.142857,
-              "v": 36.50519
+              "v": 40.632054
             },
             {
               "groep": "19",
               "o": 21.428571,
-              "v": 19.896194
+              "v": 20.730117
             },
             {
               "groep": "20",
               "o": 15.714286,
-              "v": 17.820069
+              "v": 16.782247
             },
             {
               "groep": "21 of ouder",
               "o": 15.714286,
-              "v": 25.778547
+              "v": 22.620519
             }
           ]
         }
       ]
     },
-    "samenstelling_kop": "Aandeel man (geslacht) is 24% in cohort 2023, tegen 54% bij alle wo-bachelors van Demo-instelling (21PL)",
+    "samenstelling_kop": "Aandeel man (geslacht) is 24% in cohort 2023, tegen 47% bij alle wo-bachelors van Demo-instelling (21PL)",
     "tegels": [
       {
         "prov": "Groningen",
@@ -497,7 +492,7 @@
     ],
     "herkomst_kop": "69% woont in Noord-Holland",
     "noot_volume": "Eerstejaars van de opleiding (hoofdinschrijving, voltijd, geen schakelprogramma). Alle eerstejaars zijn voltijd.",
-    "noot_samenstelling": "Cohort 2023 tegen alle wo-bachelors van Demo-instelling (21PL); aandeel van de eerstejaars per groep. Groepen onder 10 vallen onder overig; bij de vergelijking ook groepen die een andere opleiding zelf niet apart toont.",
+    "noot_samenstelling": "Cohort 2023 tegen alle wo-bachelors van Demo-instelling (21PL); aandeel van de eerstejaars per groep. Groepen onder 10 vallen onder overig. De vergelijking telt per groep alleen de opleidingen die die groep zelf apart tonen.",
     "noot_herkomst": "Woonplaats van eerstejaars 2019–2023 met een Nederlandse postcode (n = 341). Provincie benaderd uit de postcode."
   },
   "eerste": {

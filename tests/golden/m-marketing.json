@@ -567,12 +567,12 @@
             {
               "groep": "vrouw",
               "o": 38.383838,
-              "v": 55.742297
+              "v": 62.438221
             },
             {
               "groep": "man",
               "o": 61.616162,
-              "v": 44.257703
+              "v": 37.561779
             }
           ]
         },
@@ -582,22 +582,22 @@
             {
               "groep": "23 of jonger",
               "o": 58.585859,
-              "v": 49.859944
+              "v": 52.813853
             },
             {
               "groep": "24",
               "o": 10.10101,
-              "v": 21.288515
+              "v": 15.413534
             },
             {
               "groep": "25",
               "o": 17.171717,
-              "v": 9.243697
+              "v": 13.75
             },
             {
               "groep": "26 of ouder",
               "o": 14.141414,
-              "v": 19.607843
+              "v": 23.175966
             }
           ]
         },
@@ -607,12 +607,12 @@
             {
               "groep": "Nederlands",
               "o": 84.848485,
-              "v": 91.596639
+              "v": 91.216216
             },
             {
               "groep": "internationaal",
               "o": 15.151515,
-              "v": 8.403361
+              "v": 8.783784
             }
           ]
         },
@@ -622,18 +622,18 @@
             {
               "groep": "bachelor bij deze instelling",
               "o": 32.323232,
-              "v": 26.05042
+              "v": 24.711697
             },
             {
               "groep": "elders of onbekend",
               "o": 67.676768,
-              "v": 73.94958
+              "v": 75.288303
             }
           ]
         }
       ]
     },
-    "samenstelling_kop": "Aandeel vrouw (geslacht) is 38% in cohort 2023, tegen 56% bij alle wo-masters van Demo-instelling (21PL)",
+    "samenstelling_kop": "Aandeel vrouw (geslacht) is 38% in cohort 2023, tegen 62% bij alle wo-masters van Demo-instelling (21PL)",
     "tegels": [
       {
         "prov": "Groningen",
@@ -746,7 +746,7 @@
     ],
     "herkomst_kop": "68% woont in Noord-Holland",
     "noot_volume": "Eerstejaars van de opleiding (hoofdinschrijving, voltijd, geen schakelprogramma). Herkomst: bachelordiploma van de instelling uit de inschrijvingen; anders de hoogste vooropleiding binnen het ho. Groepen onder 10 staan samen met een verwante groep. Andere vormen (alle cohorten): deeltijd 18; die tellen hier niet mee.",
-    "noot_samenstelling": "Cohort 2023 tegen alle wo-masters van Demo-instelling (21PL); aandeel van de eerstejaars per groep. Groepen onder 10 vallen onder overig; bij de vergelijking ook groepen die een andere opleiding zelf niet apart toont.",
+    "noot_samenstelling": "Cohort 2023 tegen alle wo-masters van Demo-instelling (21PL); aandeel van de eerstejaars per groep. Groepen onder 10 vallen onder overig. De vergelijking telt per groep alleen de opleidingen die die groep zelf apart tonen.",
     "noot_herkomst": "Woonplaats van eerstejaars 2019–2023 met een Nederlandse postcode (n = 507). Provincie benaderd uit de postcode."
   },
   "eerste": null,

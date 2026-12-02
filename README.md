@@ -128,13 +128,17 @@ het totaal, de segmenten en de sommen die elders in het factsheet staan. Gepoold
 gemiddelden laten cohorten onder 10 weg en noemen de cohorten die meetellen. Eén vensterconventie (nieuwste cohort per
 indicator, met jaar en n, plus de laatste 3 cohorten samen als context); sparklinepunten onder 10 ontbreken.
 
-**Tussen factsheets** (`--alle`): de vergelijkingsgroep is "de instelling zonder deze opleiding". Zonder maatregel volgt
-uit factsheet X (eigen cijfer + vergelijking) het groepstotaal, en daarmee uit de vergelijking van een kleine
-opleiding Z haar verborgen cijfers (in de demodata o.a. "nog bezig" van 1 tot 4 studenten). Daarom telt de vergelijking
-alleen op wat elke andere opleiding zelf mag tonen (`regels.vgl_verdeling`, `blokken.vgl_samenstelling`): opleidingen
-of cohorten onder 10 tellen niet mee, en de vergelijking toont een groep alleen als elke meegetelde opleiding die zelf
-apart toont. Prijs: de vergelijkingsbalken zijn soms grover (bijv. "diploma | nog geen diploma") en kleine opleidingen
-ontbreken in de vergelijking. Zie `tests/test_tussen_factsheets.py`.
+**Tussen factsheets** (`--alle`): de vergelijkingsgroep is "de instelling zonder deze opleiding". Telt de vergelijking
+een cel mee die een andere opleiding Z zelf verbergt, dan volgt die cel uit twee factsheets (vergelijking van X min
+vergelijking van Y = eigen cijfer van Y min dat van X) of uit de vergelijking min wat de anderen wel tonen. Daarom telt
+de vergelijking **per getal alleen de opleidingen die dat getal zelf tonen**, in teller én noemer: per groep in de
+samenstelling (19-jarigen: alleen opleidingen die hun 19-jarigen apart tonen; "overig": alleen opleidingen die alle
+rijen van deze opleiding tonen), per stapelbalk de opleidingen die die indeling zelf tonen (de fijnste indeling die
+minstens twee derde van de studenten telt), per cohort en indicator de opleidingen met n >= 10. Elke andere opleiding
+telt met de cohorten uit haar eigen factsheet. Zo is elk getal van de vergelijking na te rekenen uit de andere
+factsheets en voegt het niets toe, ook niet in combinatie. Prijs: een groep die bijna overal klein is (bijv. havo bij
+Ad's) heeft soms geen vergelijking ("–"), en het aandeel geldt voor de opleidingen die de groep tonen. De exacte toets
+in `tests/test_tussen_factsheets.py` rekent op de demobestanden elke vergelijking na uit wat de andere factsheets tonen.
 
 ## Voorbeelden
 

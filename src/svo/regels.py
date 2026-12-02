@@ -179,38 +179,68 @@ def in_span(sommen: list[set], doel: set, cellen: list[str]) -> bool:
     return _rang(basis + [vec(doel)]) == _rang(basis)
 
 
-def vgl_verdeling(
-    leden: list[list[tuple]], indelingen: list[list[tuple[str, set]]], bekend: list[set] = ()
-) -> list[tuple]:
-    """De verdeling van de vergelijkingsgroep als som van wat elke andere opleiding zelf mag tonen.
+DEKKING = 2 / 3  # een vergelijkingsbalk telt minstens dit deel van de studenten, anders een grovere indeling
 
-    `leden`: per andere opleiding de aantallen (groep, n) in hetzelfde cohort. Een opleiding telt mee als
-    ze minstens MIN_N studenten heeft. De gekozen indeling is de fijnste waarin elk segment voor elk lid
-    al uit diens eigen factsheet volgt (totaal, eigen segmenten en `bekend`, zoals uitval en switch);
-    zo voegt de vergelijking niets toe wat uit de factsheets van de andere opleidingen samen af te leiden
-    is. Daarnaast gelden voor de som dezelfde regels als voor een opleiding (`kies_indeling`).
+
+def getoond_verdeling(
+    groepen: list[tuple], indelingen: list[list[tuple[str, set]]], bekend: list[set], gepubliceerd: list[set]
+) -> list[set]:
+    """Wat een opleiding in haar eigen factsheet over deze verdeling toont, als sommen van groepen.
+
+    Het totaal, de sommen uit `gepubliceerd` (die elders in haar factsheet staan voor hetzelfde cohort,
+    zoals uitval en switch) en, als ze de verdeling toont, haar segmenten en de lege groepen (0).
+    `bekend` zijn de sommen waarmee ze zelf haar indeling kiest (`kies_index`). Onder MIN_N: niets.
     """
-    leden = [[(g, int(n)) for g, n in d if n] for d in leden]
-    leden = [d for d in leden if sum(n for _, n in d) >= MIN_N]
-    if not leden:
+    n_van = {g: int(n) for g, n in groepen if n}
+    if sum(n_van.values()) < MIN_N:
         return []
     cellen = list(dict.fromkeys(g for ind in indelingen for _, s in ind for g in s))
-    spans = []
-    for d in leden:
-        i = kies_index(d, indelingen, bekend)
-        eigen = [s for _, s in indelingen[i]] if i is not None else []
-        nul = [{g} for g in cellen if g not in dict(d)]  # lege cellen: 0, dat verraadt niemand
-        spans.append([set(cellen), *bekend, *eigen, *nul])
-    som: dict[str, int] = {}
-    for d in leden:
-        for g, n in d:
-            som[g] = som.get(g, 0) + n
+    sp = [set(cellen), *gepubliceerd]
+    i = kies_index(list(n_van.items()), indelingen, bekend)
+    if i is not None:  # de getoonde segmenten; een segment dat ontbreekt is leeg, dus elke groep erin is 0
+        # (een lege groep binnen een getoond segment is niet te zien: die telt niet als bekend)
+        segs = [s for _, s in indelingen[i]]
+        sp += segs + [{g} for s in segs if not any(n_van.get(g) for g in s) for g in s]
+    return sp
+
+
+def vgl_verdeling(
+    leden: list[tuple[list[tuple], list[set]]], indelingen: list[list[tuple[str, set]]]
+) -> tuple[list[tuple], int, int]:
+    """De verdeling van de vergelijkingsgroep als som van wat de andere opleidingen zelf tonen.
+
+    `leden`: per andere opleiding de aantallen (groep, n) in hetzelfde cohort en wat die opleiding daarover
+    zelf toont (`getoond_verdeling`; leeg als ze dit cohort niet toont). Een opleiding telt mee in een
+    indeling als elk segment uit haar eigen factsheet volgt; de vergelijking is dan een som van bekende
+    getallen en voegt niets toe aan wat de factsheets samen al tonen (ook niet in combinatie).
+    De indeling is de fijnste die minstens DEKKING van de studenten meetelt, anders die met de meeste.
+    Elk getoond segment telt minstens MIN_N. Geeft (segmenten, n van de meegetelde opleidingen, n van alle
+    opleidingen die dit cohort zelf tonen).
+    """
+    leden = [({g: int(n) for g, n in d if n}, sp) for d, sp in leden]
+    leden = [(d, sp) for d, sp in leden if sum(d.values()) >= MIN_N and sp]  # alleen wie dit cohort zelf toont
+    n_alle = sum(sum(d.values()) for d, _ in leden)
+    cellen = list(dict.fromkeys(g for ind in indelingen for _, s in ind for g in s))
+    beste = None
     for i, indeling in enumerate(indelingen):
-        if not all(in_span(sp, s, cellen) for sp in spans for _, s in indeling):
+        mee = [d for d, sp in leden if all(in_span(sp, s, cellen) for _, s in indeling)]
+        n_mee = sum(sum(d.values()) for d in mee)
+        segs = segmenten([(g, sum(d.get(g, 0) for d in mee)) for g in cellen], indeling)
+        if n_mee < MIN_N or any(n < MIN_N for _, n in segs):  # een smal segment is onleesbaar en hoort niet in de export
             continue
-        if kies_index(list(som.items()), [indeling], bekend) == 0:
-            return segmenten(list(som.items()), indeling)
-    return []
+        if beste is None or n_mee > beste[2]:
+            beste = (i, mee, n_mee)
+        if n_mee >= DEKKING * n_alle:
+            beste = (i, mee, n_mee)
+            break
+    if beste is None:
+        return [], 0, n_alle
+    i, mee, n_mee = beste
+    som: dict[str, int] = {}
+    for d in mee:
+        for g, n in d.items():
+            som[g] = som.get(g, 0) + n
+    return segmenten(list(som.items()), indelingen[i]), n_mee, n_alle
 
 
 def complement_index(ns: list[int]) -> int | None:
