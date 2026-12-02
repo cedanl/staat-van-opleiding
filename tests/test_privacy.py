@@ -57,14 +57,50 @@ def test_groepenpagina_verbergt_ook_de_kleinste_zichtbare_groep(D):
         assert c["d"] is None and c["na"] is None and c["nb"] is None
 
 
-def test_route_verbergt_ook_de_kleinste_zichtbare_groep(D):
-    route = {r["groep"]: r for r in D["eerste"]["route"]}
-    assert route["mbo"]["toon"] is False
-    verborgen = [g for g, r in route.items() if not r["toon"] and not r["klein"]]
-    zichtbaar = [g for g, r in route.items() if r["toon"]]
-    assert len(verborgen) == 1 and zichtbaar  # n >= 10 maar toch verborgen: complement
-    assert route[verborgen[0]]["n"] is None  # ook de n, anders is de verborgen groep af te leiden
-    assert route[verborgen[0]]["delen"] == []
+def _na1(**aantallen: int):
+    """Een cohort 2022 met per status na 1 jaar het opgegeven aantal studenten (alle waarneembaar)."""
+    from svo.blokken import stand_na_1_jaar
+
+    rijen = [
+        {"jaar": 2022, "obs1": True, "st1": status.replace("_", " ")}
+        for status, n in aantallen.items()
+        for _ in range(n)
+    ]
+    return stand_na_1_jaar(pl.DataFrame(rijen), 2022)
+
+
+def test_stand_na_1_jaar_verbergt_ook_de_kleinste_zichtbare_groep():
+    # 5 gewisseld is verborgen: uit totaal en zichtbare groepen terug te rekenen, dus ook gestopt (20) naar overig
+    n, delen = _na1(Nog_bezig=50, Uitval=20, Switch=5)
+    assert n == 75
+    assert [(q["groep"], q["n"]) for q in delen] == [("Nog in de opleiding", 50), ("overig", 25)]
+    assert sum(q["aandeel"] for q in delen) == pytest.approx(100)
+
+
+def test_stand_na_1_jaar_zonder_kleine_cel_blijft_ongemoeid():
+    _, delen = _na1(Nog_bezig=50, Diploma_eigen_opleiding=10, Uitval=20, Switch=12)
+    assert [(q["groep"], q["n"]) for q in delen] == [
+        ("Nog in de opleiding", 60), ("Gewisseld", 12), ("Gestopt", 20)  # fmt: skip
+    ]
+
+
+def test_stand_na_1_jaar_met_twee_kleine_cellen_voegt_ze_samen_in_overig():
+    _, delen = _na1(Nog_bezig=50, Uitval=6, Switch=4, Ander_niveau=20)
+    groepen = {q["groep"]: q["n"] for q in delen}
+    assert groepen == {"Nog in de opleiding": 50, "Ander niveau of elders": 20, "overig": 10}
+
+
+def test_stand_na_1_jaar_met_alleen_kleine_cellen_toont_niets():
+    assert _na1(Nog_bezig=4, Uitval=3)[1] == []
+
+
+def test_stand_na_1_jaar_in_het_model_heeft_alleen_cellen_vanaf_min_n(D):
+    e = D["eerste"]
+    assert e["delen"] and all(q["n"] >= MIN_N for q in e["delen"])
+    assert all(q["n"] >= MIN_N for q in e["vdelen"])
+    assert e["nv"] is None or e["nv"] >= MIN_N
+    assert sum(q["aandeel"] for q in e["delen"]) == pytest.approx(100)
+    assert "route" not in e  # uitkomst per vooropleiding staat niet meer op pagina 3
 
 
 # ---- complement in gecombineerde contrasten en de doorstroom naar een master ----------------------

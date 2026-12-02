@@ -67,7 +67,8 @@ def test_verborgen_tegels_en_staven_hebben_geen_aandeel(inst):
             assert k["nv3"] is None or k["nv3"] >= MIN_N
 
 
-def test_route_klein_behoudt_vlag(inst):
+def test_stand_na_1_jaar_in_de_export_heeft_geen_kleine_n(inst):
     D = json.loads(naar_json(bouw_factsheet(inst, kies_opleiding(inst, "Ad Mix"))))
-    klein = [r for r in D["eerste"]["route"] if r["klein"]]
-    assert klein and all(r["n"] is None and r["toon"] is False for r in klein)
+    e = D["eerste"]
+    assert e["n"] is None or e["n"] >= MIN_N
+    assert all(q["n"] >= MIN_N for q in e["delen"] + e["vdelen"])

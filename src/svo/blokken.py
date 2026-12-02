@@ -118,6 +118,71 @@ def eerste_max(waarden: list) -> int | None:
     return max(geldig, key=lambda t: (t[1], -t[0]))[0]
 
 
+# Stand na 1 jaar in vier groepen (pagina 3): welke status (cohort.STATUSSEN) bij welke groep hoort.
+NA1_ORDE = ["Nog in de opleiding", "Gewisseld", "Ander niveau of elders", "Gestopt"]
+NA1_BLOKKEN = [{"Gestopt"}, {"Gewisseld"}]  # staan als eigen percentage op pagina 1: elk apart een blok
+NA1_GROEP = {
+    "Nog bezig": "Nog in de opleiding",
+    "Diploma eigen opleiding": "Nog in de opleiding",
+    "Switch": "Gewisseld",
+    "Uitval": "Gestopt",
+}
+
+
+def stand_na_1_jaar(d: pl.DataFrame, jaar: int) -> tuple[int, list[dict]]:
+    """Totaal n (waarneembaar) en de onderdrukte verdeling over `NA1_ORDE` voor een cohort.
+
+    Cellen onder MIN_N gaan naar "overig" (met het complement-effect van `onderdruk_blokken`), zodat
+    geen verborgen cel uit het totaal af te leiden is."""
+    x = d.filter(pl.col("jaar") == jaar, pl.col("obs1"))
+    groep = pl.col("st1").replace_strict(NA1_GROEP, default="Ander niveau of elders")
+    cnt = tel(x, groep, NA1_ORDE)
+    o = onderdruk_blokken(cnt, NA1_BLOKKEN)
+    return x.height, aandelen(o) if o else []
+
+
+def oordeel_groep(v: dict | None) -> str | None:
+    """Het oordeel in woorden bij een vast contrast van twee groepen (pagina 4)."""
+    if v is None or v["d"] is None:
+        return None
+    if not v["zeker"]:
+        return "geen duidelijk verschil"
+    return f"{pp(v['d'])} {'meer' if v['d'] > 0 else 'minder'} uitval"
+
+
+def na_1_jaar_kop(jaar: int, delen: list[dict]) -> str:
+    aand = {q["groep"]: q["aandeel"] for q in delen}
+    if "Nog in de opleiding" not in aand:
+        return f"Waar staat cohort {jaar} na 1 jaar?"
+    kop = f"Na 1 jaar zit {pct(aand['Nog in de opleiding'])} van cohort {jaar} nog in de opleiding"
+    if "Gestopt" in aand:
+        kop += f" en is {pct(aand['Gestopt'])} gestopt"
+    return kop
+
+
+def bouw_na_1_jaar(coh: pl.DataFrame, vgl: pl.DataFrame, w_uit: dict | None, vgl_kort: str) -> dict:
+    """Stapelbalk-gegevens na 1 jaar: nieuwste waarneembare cohort, opleiding tegen vergelijkingsgroep."""
+    if w_uit is None:
+        return {"jaar": None, "kop": "Stand na 1 jaar nog niet waarneembaar", "n": None, "delen": [],
+                "nv": None, "vdelen": [], "noot": "Nog geen cohort waarvan je de stand na 1 jaar kunt zien."}  # fmt: skip
+    j = w_uit["jaar"]
+    n, delen = stand_na_1_jaar(coh, j)
+    nv, vdelen = stand_na_1_jaar(vgl, j)
+    return {
+        "jaar": j,
+        "kop": na_1_jaar_kop(j, delen),
+        "n": n,
+        "delen": delen,
+        "nv": nv if nv >= MIN_N else None,
+        "vdelen": vdelen if nv >= MIN_N else [],
+        "noot": (
+            f"Stand op 1 oktober van jaar 2, cohort {j}, tegen {vgl_kort} in hetzelfde cohort. "
+            "Nog in de opleiding = ingeschreven in deze opleiding of al diploma. Gewisseld = naar een andere "
+            f"opleiding op hetzelfde niveau. Cellen onder {MIN_N} (en zo nodig de kleinste andere) vallen onder overig."
+        ),
+    }
+
+
 # ---- hoofdfunctie ---------------------------------------------------------------------------------------------------
 def bouw_factsheet(
     inst: Instelling, opl: Opleiding, assets: str | None = None, logo: str | None = None
@@ -472,113 +537,9 @@ def bouw_factsheet(
         ),
     }
 
-    # ---- eerste jaar (alleen Ad en bachelor) -----------------------------------------------------------------
+    # ---- eerste jaar (alleen Ad en bachelor): waar staat het nieuwste cohort na 1 jaar? -------------------------
     if not is_master:
-        # zonder waarneembaar cohort van minstens MIN_N is er niets te tonen: lege tegels
-        if W_UIT is None:
-            j1 = coh.clear()
-            uit_venster = "nog niet waarneembaar"
-        else:
-            j1 = coh.filter(pl.col("obs1"), pl.col("jaar").is_between(W_UIT["van"], W_UIT["tot"]))
-            uit_venster = f"{W_UIT['van']}–{W_UIT['tot']}"
-        route_groepen = ["havo", "vwo", "mbo", "overig"]
-        vg = (
-            pl.when(pl.col("voorop").is_in(["havo", "vwo", "mbo"]))
-            .then(pl.col("voorop"))
-            .otherwise(pl.lit("overig"))
-        )
-        route_x = {g: j1.filter(vg == g) for g in route_groepen}
-        # complement: het totaal is bekend (n van het venster), dus bij een verborgen groep
-        # verbergen we ook de kleinste zichtbare, met n en al
-        extra = complement_index([route_x[g].height for g in route_groepen])
-        route = []
-        for i, g in enumerate(route_groepen):
-            x = route_x[g]
-            if i == extra:
-                route.append({"groep": g, "n": None, "toon": False, "klein": False, "delen": []})
-                continue
-            if x.height < MIN_N:
-                route.append({"groep": g, "n": x.height, "toon": False, "klein": True, "delen": []})
-                continue
-            u = (
-                pl.when(pl.col("st1").is_in(["Nog bezig", "Diploma eigen opleiding"]))
-                .then(pl.lit("Doorgaan"))
-                .when(pl.col("st1") == "Switch")
-                .then(pl.lit("Switch"))
-                .when(pl.col("st1") == "Uitval")
-                .then(pl.lit("Uitval"))
-                .otherwise(pl.lit("Ander niveau of elders"))
-            )
-            o = onderdruk(tel(x, u))
-            if not o:
-                route.append({"groep": g, "n": x.height, "toon": False, "klein": False, "delen": []})
-            else:
-                route.append({"groep": g, "n": x.height, "toon": True, "klein": False,
-                              "delen": aandelen(o)})  # fmt: skip
-        zichtbaar = [x for x in route if x["toon"]]
-        if len(zichtbaar) < 2:
-            route_kop = "Uitkomst na 1 jaar per vooropleiding"
-        else:
-            uv = []
-            for x in zichtbaar:
-                d_ = [q for q in x["delen"] if q["groep"] == "Uitval"]
-                uv.append(d_[0]["aandeel"] if d_ else None)
-            i = eerste_max(uv)
-            route_kop = (
-                f"Studenten met {zichtbaar[i]['groep']} vallen het vaakst uit ({pct(uv[i])})"
-            )
-        uitv = j1.filter(pl.col("uitval1")).with_columns(
-            (
-                pl.col("d_uit").is_not_null()
-                & (pl.col("d_uit") < pl.date(pl.col("jaar") + 1, 2, 1))
-            ).alias("voor_feb")
-        )
-        vf = 100 * uitv["voor_feb"].mean() if uitv.height >= MIN_N else None
-        pag_eerste = {
-            "kop": (
-                "Uitval na 1 jaar nog niet waarneembaar"
-                if W_UIT is None
-                else f"Cohort {W_UIT['jaar']}: {pct(W_UIT['o'])} stopt in het eerste jaar"
-                + (f"; {pct(W_UIT['v'])} bij {vgl_kort}" if W_UIT["v"] is not None else "")
-            ),
-            "uitval": {**(nieuw_export(W_UIT) or {}), "leeg": W_UIT is None},
-            "switch": {
-                **(nieuw_export(W_SW) or {}),
-                "leeg": W_SW is None,
-                "kop": (
-                    "Switch nog niet waarneembaar"
-                    if W_SW is None
-                    else f"{pct(W_SW['o'])} switcht binnen 1 jaar naar een andere {laag} (cohort {W_SW['jaar']})"
-                    + (f"; {pct(W_SW['v'])} bij {vgl_kort}" if W_SW["v"] is not None else "")
-                ),
-            },
-            "route": route,
-            "route_kop": route_kop,
-            "voor_feb": vf,
-            "n_uitv": uitv.height,
-            "feb_kop": (
-                "Te weinig uitvallers om te tonen"
-                if vf is None
-                else f"{pct(vf)} van de uitvallers schreef zich al vóór 1 februari uit"
-            ),
-            "noot_uitval": (
-                "Uitval = niet ingeschreven bij de instelling op 1 oktober van jaar 2 en geen diploma (vaste horizon). "
-                f"Vergelijking: {vgl_lang}. Sparkline: laatste {SPARK} waarneembare cohorten, zonder as."
-            ),
-            "noot_switch": (
-                "Switch = op 1 oktober van jaar 2 ingeschreven bij een andere opleiding van hetzelfde niveau, niet meer bij deze. "
-                "Noemer = alle eerstejaars van waarneembare cohorten."
-            ),
-            "noot_route": (
-                f"Uitkomst op 1 oktober van jaar 2, cohorten {uit_venster}. "
-                f"Doorgaan = nog in deze opleiding of al diploma. Cellen onder {MIN_N} (en zo nodig de kleinste andere) vallen onder overig."
-            ),
-            "noot_feb": (
-                f"Uitvallers uit cohorten {uit_venster} ({n_tekst(uitv.height)}). "
-                "Uitschrijven per 31 augustus betekent: niet opnieuw ingeschreven. "
-                "Alleen een uitschrijving vóór 1 februari zegt iets over vroeg stoppen."
-            ),
-        }
+        pag_eerste = bouw_na_1_jaar(coh, vgl, W_UIT, vgl_kort)
     else:
         pag_eerste = None
 
@@ -676,6 +637,14 @@ def bouw_factsheet(
     ]
     dip_o = next((q["aandeel"] for q in (status_nieuw or {}).get("delen", []) if q["groep"] == "Diploma eigen opleiding"), None)
     dip_v = next((q["aandeel"] for q in (status_nieuw or {}).get("vdelen", []) if q["groep"] == "Diploma eigen opleiding"), None)
+    rk = next((r for r in rend_nieuw if r["k"] == rend_kpi and not r["leeg"] and r["o"] is not None), None)
+    rk = rk or next((r for r in rend_nieuw if not r["leeg"] and r["o"] is not None), None)
+    if rk is None:
+        rend_kop = "Rendement nog niet waarneembaar"
+    else:
+        rend_kop = f"Binnen {rk['k']} jaar haalt {pct(rk['o'])} van cohort {rk['jaar']} een diploma" + (
+            f", tegen {pct(rk['v'])} bij {vgl_kort}" if rk["v"] is not None else ""
+        )
     pag_succes = {
         "kop": (
             "Studiesucces nog niet waarneembaar"
@@ -694,12 +663,7 @@ def bouw_factsheet(
         "pool": pool,
         "pool_venster": f"{min(pool_j)}–{max(st_c)}" if st_c else "",
         "rend": rend_nieuw,
-        "rend_kop": (
-            "Rendement nog niet waarneembaar"
-            if W_REND is None
-            else f"{rend_label}: {pct(W_REND['o'])} in cohort {W_REND['jaar']}"
-            + (f"; {pct(W_REND['v'])} bij {vgl_kort}" if W_REND["v"] is not None else "")
-        ),
+        "rend_kop": rend_kop,
         "duur": duur_t,
         "duur_kop": (
             "Te weinig afgestudeerden voor de studieduur"
@@ -714,7 +678,8 @@ def bouw_factsheet(
             f"Elke student telt één keer; cellen onder {MIN_N} vallen onder overig."
         ),
         "noot_rend": (
-            f"Diploma van de instelling op hetzelfde niveau binnen k jaar, alle eerstejaars. Per k het nieuwste waarneembare cohort; sparkline: laatste {SPARK} cohorten."
+            f"Diploma van de instelling op hetzelfde niveau binnen {', '.join(str(k) for k in rend_k[:-1])} of {rend_k[-1]} jaar, alle eerstejaars. "
+            "Per venster het nieuwste cohort dat al waarneembaar is, daarom verschilt het cohortjaar."
         ),
         "noot_duur": (
             f"Van de afgestudeerden in de eigen opleiding uit cohorten {min(duur_c)}–{max(duur_c)} ({n_tekst(duur_df.height)}): "
@@ -825,6 +790,7 @@ def bouw_factsheet(
                     "lo": v["lo"] if v else None,
                     "hi": v["hi"] if v else None,
                     "zeker": v["zeker"] if v else False,
+                    "oordeel": oordeel_groep(v),
                     "na": None if contrast_verborgen else a.height,
                     "nb": None if contrast_verborgen else b.height,
                     "pa": 100 * a["uit"].sum() / a.height if v else None,
@@ -853,11 +819,22 @@ def bouw_factsheet(
                 if POOL_G5
                 else "Nog geen waarneembaar cohort. "
             )
-            + "Stip = "
-            + ("gestopt zonder diploma" if is_master else "uitval na 1 jaar")
-            + f", lijn = 95%-betrouwbaarheidsinterval; streep = gemiddelde {pct(gem_g)}. "
-            "Verschil: vaste vergelijking per kenmerk, met 95%-BI; een verschil telt als het interval de nul niet raakt. "
-            f"Groepen onder {MIN_N} (en zo nodig de kleinste andere) tonen we niet."
+            + "Balken: aandeel dat "
+            + ("zonder diploma gestopt is" if is_master else "na 1 jaar uitvalt")
+            + ", per vaste vergelijking van twee groepen. Een verschil telt alleen als het buiten het toeval valt "
+            "(het 95%-betrouwbaarheidsinterval van het verschil raakt de nul niet); anders staat er "
+            "'geen duidelijk verschil'. "
+            + (
+                "95%-interval van het verschil in procentpunt: "
+                + "; ".join(
+                    f"{g['contrast']['label']} {nl(g['contrast']['lo'])} tot {nl(g['contrast']['hi'])}".replace("-", "−")
+                    for g in cz
+                )
+                + ". "
+                if cz
+                else ""
+            )
+            + f"Groepen onder {MIN_N} (en zo nodig de kleinste andere) tonen we niet."
         ),
     }
 

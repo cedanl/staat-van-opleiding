@@ -43,7 +43,7 @@ def verberg_kleine_n(D: dict) -> dict:
     """Kopie van `D` zonder aantallen onder `min_n` op plekken die het template verbergt.
 
     Het template toont daar "minder dan 10" of niets. Een aantal onder `min_n` wordt null; waar
-    het template de reden nodig heeft (route, groepen) staat al een vlag `klein` in het model.
+    het template de reden nodig heeft (groepen) staat al een vlag `klein` in het model.
     Het aandeel van een verborgen tegel of staaf gaat ook weg: n is er anders uit terug te rekenen.
     Cohortgroottes van de eigen opleiding in de cover (`spark`, `waarde`) blijven staan, die
     toont het template zelf.
@@ -71,12 +71,7 @@ def verberg_kleine_n(D: dict) -> dict:
         if not t["zichtbaar"]:
             t.update(n=None, aandeel=None)
     if D["eerste"]:
-        e = D["eerste"]
-        for sleutel in ("uitval", "switch"):
-            nul(e[sleutel], "nv", "nv3")
-        for r in e["route"]:
-            nul(r, "n")
-        nul(e, "n_uitv")
+        nul(D["eerste"], "n", "nv")
     s = D["succes"]
     if s["status_nieuw"]:
         nul(s["status_nieuw"], "nv")

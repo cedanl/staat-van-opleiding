@@ -268,7 +268,7 @@ def vergelijk_regel(w, drempel: float, wat_kort: str, wat: str, vgl_kort: str) -
         "tekst": (
             f"Cohorten {w['van']}–{w['tot']}: {pct(w['o3'])} (n = {nl(w['n3'])}) tegen "
             f"{pct(w['v3'])} bij {vgl_kort} (n = {nl(w['nv3'])}). Verschil {nl(abs(v['d']))} "
-            f"procentpunt, 95%-BI {nl(v['lo'])} tot {nl(v['hi'])}."
+            "procentpunt."
         ),
     }
 
@@ -287,7 +287,7 @@ def nieuw_regel(w, drempel: float, wat_kort: str, wat: str, vgl_kort: str) -> di
         "kop": f"{wat} ligt in cohort {w['jaar']} {pp(v['d'])} {'hoger' if hoger else 'lager'} dan bij {vgl_kort}.",
         "tekst": (
             f"Cohort {w['jaar']}: {pct(w['o'])} (n = {nl(w['n'])}) tegen {pct(w['v'])} bij {vgl_kort} "
-            f"(n = {nl(w['nv'])}). Verschil {nl(abs(v['d']))} procentpunt, 95%-BI {nl(v['lo'])} tot {nl(v['hi'])}."
+            f"(n = {nl(w['nv'])}). Verschil {nl(abs(v['d']))} procentpunt."
         ),
     }
 
@@ -307,8 +307,7 @@ def trend_regel(t, drempel: float, wat_kort: str, wat: str) -> dict | None:
         "kop": f"{wat} is {'gestegen' if stijgt else 'gedaald'} van {pct(p0)} naar {pct(p1)}.",
         "tekst": (
             f"Cohorten {t['tot'] - POOL + 1}–{t['tot']}: {pct(p1)} (n = {nl(t['n1'])}), tegen "
-            f"{pct(p0)} in {t['van']}–{t['tot'] - POOL} (n = {nl(t['n0'])}). "
-            f"95%-BI van het verschil: {nl(v['lo'])} tot {nl(v['hi'])} procentpunt."
+            f"{pct(p0)} in {t['van']}–{t['tot'] - POOL} (n = {nl(t['n0'])})."
         ),
     }
 
@@ -358,9 +357,8 @@ def groepkloof_regel(groot: dict | None, pool_g5: list[int]) -> dict | None:
         "kort": f"Verschil bij {groot['naam'].lower()}",
         "kop": f"Verschil in uitval: {g['label']} {pp(g['d'])}.",
         "tekst": (
-            f"{g['label']}: {pp(g['d'])} {'meer' if meer else 'minder'} uitval (95%-BI "
-            f"{nl(g['lo'])} tot {nl(g['hi'])}; n = {g['na']} en {g['nb']}, cohorten "
-            f"{min(pool_g5)}–{max(pool_g5)})."
+            f"{g['label']}: {pp(g['d'])} {'meer' if meer else 'minder'} uitval "
+            f"(n = {g['na']} en {g['nb']}, cohorten {min(pool_g5)}–{max(pool_g5)})."
         ),
     }
 
@@ -371,18 +369,18 @@ def context_regel(w, wat: str, vgl_kort: str) -> dict | None:
         return None
     v = verschil(w["k3"], w["n3"], w["kv3"], w["nv3"])
     if is_na(v["d"]):
-        oordeel = "niet te bepalen"
+        oordeel = "Het verschil is niet te bepalen."
     elif v["zeker"]:
-        oordeel = "klein"  # (sic) zo staat het in bereken.R
+        oordeel = "Dat verschil is klein."
     else:
-        oordeel = "niet zeker"
+        oordeel = "Geen duidelijk verschil."
     return {
         "id": "ctx",
         "soort": "context",
         "kort": "Ter vergelijking",
         "tekst": (
             f"{wat}, cohorten {w['van']}–{w['tot']}: {pct(w['o3'])} (n = {nl(w['n3'])}), bij "
-            f"{vgl_kort} {pct(w['v3'])}. Dat verschil is {oordeel}."
+            f"{vgl_kort} {pct(w['v3'])}. {oordeel}"
         ),
     }
 

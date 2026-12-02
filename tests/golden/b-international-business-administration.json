@@ -39,13 +39,13 @@
       "id": "ctx",
       "soort": "context",
       "kort": "Ter vergelijking",
-      "tekst": "Uitval na 1 jaar, cohorten 2020–2022: 83% (n = 286), bij alle wo-bachelors van Demo-instelling (21PL) 86%. Dat verschil is niet zeker."
+      "tekst": "Uitval na 1 jaar, cohorten 2020–2022: 83% (n = 286), bij alle wo-bachelors van Demo-instelling (21PL) 86%. Geen duidelijk verschil."
     },
     {
       "id": "ctx",
       "soort": "context",
       "kort": "Ter vergelijking",
-      "tekst": "Diploma binnen 4 jaar (herinschrijvers), cohorten 2017–2019: 22% (n = 41), bij alle wo-bachelors van Demo-instelling (21PL) 11%. Dat verschil is niet zeker."
+      "tekst": "Diploma binnen 4 jaar (herinschrijvers), cohorten 2017–2019: 22% (n = 41), bij alle wo-bachelors van Demo-instelling (21PL) 11%. Geen duidelijk verschil."
     }
   ],
   "kerncijfers": [
@@ -522,137 +522,35 @@
     "noot_herkomst": "Woonplaats van eerstejaars 2019–2023 met een Nederlandse postcode (n = 456). Provincie benaderd uit de postcode."
   },
   "eerste": {
-    "kop": "Cohort 2022: 83% stopt in het eerste jaar; 86% bij alle wo-bachelors van Demo-instelling (21PL)",
-    "uitval": {
-      "jaar": 2022,
-      "n": 100,
-      "o": 83,
-      "v": 85.85086,
-      "nv": 523,
-      "voor": 81.481481,
-      "spark": [
-        {
-          "jaar": 2017,
-          "v": 85.714286
-        },
-        {
-          "jaar": 2018,
-          "v": 84.883721
-        },
-        {
-          "jaar": 2019,
-          "v": 79.279279
-        },
-        {
-          "jaar": 2020,
-          "v": 80.21978
-        },
-        {
-          "jaar": 2021,
-          "v": 85.263158
-        },
-        {
-          "jaar": 2022,
-          "v": 83
-        }
-      ],
-      "o3": 82.867133,
-      "n3": 286,
-      "v3": 85.632184,
-      "nv3": 1740,
-      "venster": "2020–2022",
-      "leeg": false
-    },
-    "switch": {
-      "jaar": 2022,
-      "n": 100,
-      "o": 0,
-      "v": 0.764818,
-      "nv": 523,
-      "voor": 0.673401,
-      "spark": [
-        {
-          "jaar": 2017,
-          "v": 2.040816
-        },
-        {
-          "jaar": 2018,
-          "v": 0
-        },
-        {
-          "jaar": 2019,
-          "v": 0.900901
-        },
-        {
-          "jaar": 2020,
-          "v": 1.098901
-        },
-        {
-          "jaar": 2021,
-          "v": 0
-        },
-        {
-          "jaar": 2022,
-          "v": 0
-        }
-      ],
-      "o3": 0.34965,
-      "n3": 286,
-      "v3": 0.747126,
-      "nv3": 1740,
-      "venster": "2020–2022",
-      "leeg": false,
-      "kop": "0% switcht binnen 1 jaar naar een andere bachelor (cohort 2022); 1% bij alle wo-bachelors van Demo-instelling (21PL)"
-    },
-    "route": [
+    "jaar": 2022,
+    "kop": "Na 1 jaar zit 17% van cohort 2022 nog in de opleiding en is 83% gestopt",
+    "n": 100,
+    "delen": [
       {
-        "groep": "havo",
-        "n": 38,
-        "toon": false,
-        "klein": false,
-        "delen": []
+        "groep": "Nog in de opleiding",
+        "n": 17,
+        "aandeel": 17
       },
       {
-        "groep": "vwo",
-        "n": 239,
-        "toon": true,
-        "klein": false,
-        "delen": [
-          {
-            "groep": "Uitval",
-            "n": 197,
-            "aandeel": 82.426778
-          },
-          {
-            "groep": "overig",
-            "n": 42,
-            "aandeel": 17.573222
-          }
-        ]
-      },
+        "groep": "Gestopt",
+        "n": 83,
+        "aandeel": 83
+      }
+    ],
+    "nv": 523,
+    "vdelen": [
       {
-        "groep": "mbo",
-        "n": null,
-        "toon": false,
-        "klein": true,
-        "delen": []
+        "groep": "Gestopt",
+        "n": 449,
+        "aandeel": 85.85086
       },
       {
         "groep": "overig",
-        "n": null,
-        "toon": false,
-        "klein": true,
-        "delen": []
+        "n": 74,
+        "aandeel": 14.14914
       }
     ],
-    "route_kop": "Uitkomst na 1 jaar per vooropleiding",
-    "voor_feb": 13.924051,
-    "n_uitv": 237,
-    "feb_kop": "14% van de uitvallers schreef zich al vóór 1 februari uit",
-    "noot_uitval": "Uitval = niet ingeschreven bij de instelling op 1 oktober van jaar 2 en geen diploma (vaste horizon). Vergelijking: alle wo-bachelors van Demo-instelling (21PL) (voltijd), zonder deze opleiding. Sparkline: laatste 6 waarneembare cohorten, zonder as.",
-    "noot_switch": "Switch = op 1 oktober van jaar 2 ingeschreven bij een andere opleiding van hetzelfde niveau, niet meer bij deze. Noemer = alle eerstejaars van waarneembare cohorten.",
-    "noot_route": "Uitkomst op 1 oktober van jaar 2, cohorten 2020–2022. Doorgaan = nog in deze opleiding of al diploma. Cellen onder 10 (en zo nodig de kleinste andere) vallen onder overig.",
-    "noot_feb": "Uitvallers uit cohorten 2020–2022 (n = 237). Uitschrijven per 31 augustus betekent: niet opnieuw ingeschreven. Alleen een uitschrijving vóór 1 februari zegt iets over vroeg stoppen."
+    "noot": "Stand op 1 oktober van jaar 2, cohort 2022, tegen alle wo-bachelors van Demo-instelling (21PL) in hetzelfde cohort. Nog in de opleiding = ingeschreven in deze opleiding of al diploma. Gewisseld = naar een andere opleiding op hetzelfde niveau. Cellen onder 10 (en zo nodig de kleinste andere) vallen onder overig."
   },
   "succes": {
     "kop": "Cohort 2019, 4 jaar na instroom: 13% heeft een diploma van deze opleiding",
@@ -852,7 +750,7 @@
         "leeg": false
       }
     ],
-    "rend_kop": "Diploma binnen 4 jaar (herinschrijvers): 32% in cohort 2019; 13% bij alle wo-bachelors van Demo-instelling (21PL)",
+    "rend_kop": "Binnen 4 jaar haalt 13% van cohort 2019 een diploma, tegen 10% bij alle wo-bachelors van Demo-instelling (21PL)",
     "duur": [
       {
         "jr": 1,
@@ -909,7 +807,7 @@
       "noot": "Eerstejaars van deze opleiding met het bachelordiploma (alle cohorten, n = 98). Direct = masterinschrijving bij de instelling uiterlijk het studiejaar na het diploma; ooit: 17%. Masters onder 10 vallen onder andere."
     },
     "noot_status": "Nominaal + 1 = 4 jaar na instroom, nieuwste cohort met minstens 10 waarneembare studenten. Elke student telt één keer; cellen onder 10 vallen onder overig.",
-    "noot_rend": "Diploma van de instelling op hetzelfde niveau binnen k jaar, alle eerstejaars. Per k het nieuwste waarneembare cohort; sparkline: laatste 6 cohorten.",
+    "noot_rend": "Diploma van de instelling op hetzelfde niveau binnen 3, 4 of 5 jaar, alle eerstejaars. Per venster het nieuwste cohort dat al waarneembaar is, daarom verschilt het cohortjaar.",
     "noot_duur": "Van de afgestudeerden in de eigen opleiding uit cohorten 2014–2018 (n = 26): studiejaren tot het diploma. Nominale duur: 180 EC = 3 jaar (DUO, Overzicht Erkenningen ho)."
   },
   "groepen": {
@@ -975,6 +873,7 @@
           "lo": null,
           "hi": null,
           "zeker": false,
+          "oordeel": null,
           "na": null,
           "nb": null,
           "pa": null,
@@ -1011,6 +910,7 @@
           "lo": -10.732576,
           "hi": 3.739101,
           "zeker": false,
+          "oordeel": "geen duidelijk verschil",
           "na": 344,
           "nb": 139,
           "pa": 81.395349,
@@ -1067,6 +967,7 @@
           "lo": -9.128332,
           "hi": 4.822707,
           "zeker": false,
+          "oordeel": "geen duidelijk verschil",
           "na": 196,
           "nb": 287,
           "pa": 81.122449,
@@ -1103,6 +1004,7 @@
           "lo": 14.669413,
           "hi": 21.655374,
           "zeker": true,
+          "oordeel": "18 procentpunt meer uitval",
           "na": 15,
           "nb": 468,
           "pa": 100,
@@ -1139,6 +1041,7 @@
           "lo": -8.366308,
           "hi": 5.888906,
           "zeker": false,
+          "oordeel": "geen duidelijk verschil",
           "na": 174,
           "nb": 309,
           "pa": 81.609195,
@@ -1149,7 +1052,7 @@
     "gem": 82.401656,
     "venster": "2018–2022",
     "wat": "uitval na 1 jaar",
-    "noot": "Cohorten 2018–2022 samen (n = 483). Stip = uitval na 1 jaar, lijn = 95%-betrouwbaarheidsinterval; streep = gemiddelde 82%. Verschil: vaste vergelijking per kenmerk, met 95%-BI; een verschil telt als het interval de nul niet raakt. Groepen onder 10 (en zo nodig de kleinste andere) tonen we niet."
+    "noot": "Cohorten 2018–2022 samen (n = 483). Balken: aandeel dat na 1 jaar uitvalt, per vaste vergelijking van twee groepen. Een verschil telt alleen als het buiten het toeval valt (het 95%-betrouwbaarheidsinterval van het verschil raakt de nul niet); anders staat er 'geen duidelijk verschil'. 95%-interval van het verschil in procentpunt: mannen tegen vrouwen −11 tot 4; ouder dan 19 tegen 19 of jonger −9 tot 5; internationaal tegen Nederlands 15 tot 22; eerder in het ho tegen nieuw −8 tot 6. Groepen onder 10 (en zo nodig de kleinste andere) tonen we niet."
   },
   "bijlage": {
     "opl": [

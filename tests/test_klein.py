@@ -60,7 +60,7 @@ def test_opleiding_zonder_waarneembaar_cohort_geeft_een_factsheet(inst, naam):
     assert D["groepen"]["kop"] == "Te weinig studenten om groepen te vergelijken"
     assert all(q["toon"] is False for g in D["groepen"]["groepen"] for q in g["groepen"])
     if not D["meta"]["master"]:
-        assert D["eerste"]["route"] == [] or all(not r["toon"] for r in D["eerste"]["route"])
+        assert D["eerste"]["delen"] == [] and D["eerste"]["vdelen"] == []
         assert "nog niet waarneembaar" in D["eerste"]["kop"]
 
 

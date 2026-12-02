@@ -32,7 +32,7 @@
       "ratio": 3.862559,
       "kort": "Uitval 2021 lager dan alle wo-masters van Demo-instelling (21PL)",
       "kop": "Het aandeel dat zonder diploma stopt binnen 2 jaar ligt in cohort 2021 19 procentpunt lager dan bij alle wo-masters van Demo-instelling (21PL).",
-      "tekst": "Cohort 2021: 25% (n = 132) tegen 44% bij alle wo-masters van Demo-instelling (21PL) (n = 422). Verschil 19 procentpunt, 95%-BI -28 tot -11.",
+      "tekst": "Cohort 2021: 25% (n = 132) tegen 44% bij alle wo-masters van Demo-instelling (21PL) (n = 422). Verschil 19 procentpunt.",
       "score": 5.793839
     },
     {
@@ -41,7 +41,7 @@
       "ratio": 4.043516,
       "kort": "Rendement 2021 hoger dan alle wo-masters van Demo-instelling (21PL)",
       "kop": "Het aandeel met een diploma binnen 2 jaar ligt in cohort 2021 20 procentpunt hoger dan bij alle wo-masters van Demo-instelling (21PL).",
-      "tekst": "Cohort 2021: 70% (n = 132) tegen 50% bij alle wo-masters van Demo-instelling (21PL) (n = 422). Verschil 20 procentpunt, 95%-BI 11 tot 29.",
+      "tekst": "Cohort 2021: 70% (n = 132) tegen 50% bij alle wo-masters van Demo-instelling (21PL) (n = 422). Verschil 20 procentpunt.",
       "score": 5.660922
     }
   ],
@@ -844,7 +844,7 @@
         "leeg": false
       }
     ],
-    "rend_kop": "Diploma binnen 2 jaar: 70% in cohort 2021; 50% bij alle wo-masters van Demo-instelling (21PL)",
+    "rend_kop": "Binnen 2 jaar haalt 70% van cohort 2021 een diploma, tegen 50% bij alle wo-masters van Demo-instelling (21PL)",
     "duur": [
       {
         "jr": 1,
@@ -876,7 +876,7 @@
     "nominaal": 1,
     "door": null,
     "noot_status": "Nominaal + 1 = 2 jaar na instroom, nieuwste cohort met minstens 10 waarneembare studenten. Elke student telt één keer; cellen onder 10 vallen onder overig.",
-    "noot_rend": "Diploma van de instelling op hetzelfde niveau binnen k jaar, alle eerstejaars. Per k het nieuwste waarneembare cohort; sparkline: laatste 6 cohorten.",
+    "noot_rend": "Diploma van de instelling op hetzelfde niveau binnen 1 of 2 jaar, alle eerstejaars. Per venster het nieuwste cohort dat al waarneembaar is, daarom verschilt het cohortjaar.",
     "noot_duur": "Van de afgestudeerden in de eigen opleiding uit cohorten 2016–2020 (n = 447): studiejaren tot het diploma. Nominale duur: 60 EC = 1 jaar (DUO, Overzicht Erkenningen ho)."
   },
   "groepen": {
@@ -912,6 +912,7 @@
           "lo": -13.876788,
           "hi": 0.605785,
           "zeker": false,
+          "oordeel": "geen duidelijk verschil",
           "na": 403,
           "nb": 224,
           "pa": 22.828784,
@@ -968,6 +969,7 @@
           "lo": -2.990638,
           "hi": 11.361304,
           "zeker": false,
+          "oordeel": "geen duidelijk verschil",
           "na": 226,
           "nb": 401,
           "pa": 27.876106,
@@ -1004,6 +1006,7 @@
           "lo": -13.225236,
           "hi": 8.489403,
           "zeker": false,
+          "oordeel": "geen duidelijk verschil",
           "na": 65,
           "nb": 562,
           "pa": 23.076923,
@@ -1040,6 +1043,7 @@
           "lo": -6.885478,
           "hi": 8.232817,
           "zeker": false,
+          "oordeel": "geen duidelijk verschil",
           "na": 453,
           "nb": 174,
           "pa": 25.386313,
@@ -1050,7 +1054,7 @@
     "gem": 25.199362,
     "venster": "2017–2021",
     "wat": "gestopt zonder diploma binnen 2 jaar",
-    "noot": "Cohorten 2017–2021 samen (n = 627). Stip = gestopt zonder diploma, lijn = 95%-betrouwbaarheidsinterval; streep = gemiddelde 25%. Verschil: vaste vergelijking per kenmerk, met 95%-BI; een verschil telt als het interval de nul niet raakt. Groepen onder 10 (en zo nodig de kleinste andere) tonen we niet."
+    "noot": "Cohorten 2017–2021 samen (n = 627). Balken: aandeel dat zonder diploma gestopt is, per vaste vergelijking van twee groepen. Een verschil telt alleen als het buiten het toeval valt (het 95%-betrouwbaarheidsinterval van het verschil raakt de nul niet); anders staat er 'geen duidelijk verschil'. 95%-interval van het verschil in procentpunt: mannen tegen vrouwen −14 tot 1; ouder dan 24 tegen 24 of jonger −3 tot 11; internationaal tegen Nederlands −13 tot 8; elders tegen eigen bachelor −7 tot 8. Groepen onder 10 (en zo nodig de kleinste andere) tonen we niet."
   },
   "bijlage": {
     "opl": [
