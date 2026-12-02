@@ -135,6 +135,14 @@ def ververs(args: argparse.Namespace) -> int:
     return 0
 
 
+def demodata(args: argparse.Namespace) -> int:
+    from .demodata import maak_demodata
+
+    for pad in maak_demodata(args.uit, args.seed):
+        print(f"Geschreven: {pad} ({pad.stat().st_size / 1e6:.1f} MB)")
+    return 0
+
+
 def preview(args: argparse.Namespace) -> int:
     from .preview import maak_preview
 
@@ -183,6 +191,10 @@ def main(argv: list[str] | None = None) -> None:
     v.add_argument("bron", nargs="?", help="een al gedownload DUO-csv gebruiken i.p.v. downloaden")
     v.add_argument("--uit", help="uitvoerbestand (standaard: de meegeleverde tabel)")
     v.set_defaults(functie=ververs)
+    dd = sub.add_parser("demodata", help="maak verzonnen 1CHO-bestanden (wo-instelling en hogeschool)")
+    dd.add_argument("--uit", default="data/demo", help="uitvoermap (standaard data/demo/)")
+    dd.add_argument("--seed", type=int, default=None, help="andere seed (standaard vast)")
+    dd.set_defaults(functie=demodata)
     pv = sub.add_parser("preview", help="PNG per pagina van een factsheet-PDF")
     pv.add_argument("pdf")
     pv.add_argument("map")
