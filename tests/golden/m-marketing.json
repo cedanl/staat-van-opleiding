@@ -9,8 +9,8 @@
     "croho_extra": [],
     "instelling": "Demo-instelling (21PL)",
     "demo": true,
-    "vgl_kort": "alle wo-masters",
-    "vgl_lang": "alle wo-masters (voltijd) van Demo-instelling (21PL), zonder deze opleiding",
+    "vgl_kort": "alle wo-masters van Demo-instelling (21PL)",
+    "vgl_lang": "alle wo-masters van Demo-instelling (21PL) (voltijd), zonder deze opleiding",
     "min_n": 10,
     "min_n_regel": 30,
     "peildatum": "1 oktober 2023",
@@ -24,24 +24,24 @@
     "rend_label": "Diploma binnen 2 jaar",
     "assets": "file:///C:/Users/Aslam/.cache/ceda/npuls-assets/0.3.0/"
   },
-  "lead": "Het aandeel dat zonder diploma stopt binnen 2 jaar ligt in cohort 2021 19 procentpunt lager dan bij alle wo-masters.",
+  "lead": "Het aandeel dat zonder diploma stopt binnen 2 jaar ligt in cohort 2021 19 procentpunt lager dan bij alle wo-masters van Demo-instelling (21PL).",
   "opvallend": [
     {
       "id": "uitval_nieuw",
       "soort": "regel",
       "ratio": 3.862559,
-      "kort": "Uitval 2021 lager dan alle wo-masters",
-      "kop": "Het aandeel dat zonder diploma stopt binnen 2 jaar ligt in cohort 2021 19 procentpunt lager dan bij alle wo-masters.",
-      "tekst": "Cohort 2021: 25% (n = 132) tegen 44% bij alle wo-masters (n = 422). Verschil 19 procentpunt, 95%-BI -28 tot -11.",
+      "kort": "Uitval 2021 lager dan alle wo-masters van Demo-instelling (21PL)",
+      "kop": "Het aandeel dat zonder diploma stopt binnen 2 jaar ligt in cohort 2021 19 procentpunt lager dan bij alle wo-masters van Demo-instelling (21PL).",
+      "tekst": "Cohort 2021: 25% (n = 132) tegen 44% bij alle wo-masters van Demo-instelling (21PL) (n = 422). Verschil 19 procentpunt, 95%-BI -28 tot -11.",
       "score": 5.793839
     },
     {
       "id": "rend_nieuw",
       "soort": "regel",
       "ratio": 4.043516,
-      "kort": "Rendement 2021 hoger dan alle wo-masters",
-      "kop": "Het aandeel met een diploma binnen 2 jaar ligt in cohort 2021 20 procentpunt hoger dan bij alle wo-masters.",
-      "tekst": "Cohort 2021: 70% (n = 132) tegen 50% bij alle wo-masters (n = 422). Verschil 20 procentpunt, 95%-BI 11 tot 29.",
+      "kort": "Rendement 2021 hoger dan alle wo-masters van Demo-instelling (21PL)",
+      "kop": "Het aandeel met een diploma binnen 2 jaar ligt in cohort 2021 20 procentpunt hoger dan bij alle wo-masters van Demo-instelling (21PL).",
+      "tekst": "Cohort 2021: 70% (n = 132) tegen 50% bij alle wo-masters van Demo-instelling (21PL) (n = 422). Verschil 20 procentpunt, 95%-BI 11 tot 29.",
       "score": 5.660922
     }
   ],
@@ -211,7 +211,7 @@
     }
   ],
   "instroom": {
-    "kop": "99 eerstejaars in 2023: −7% t.o.v. gemiddeld 106 in de drie jaar ervoor; bij alle wo-masters −7%",
+    "kop": "99 eerstejaars in 2023: −7% t.o.v. gemiddeld 106 in de drie jaar ervoor; bij alle wo-masters van Demo-instelling (21PL) −7%",
     "nieuw": {
       "jaar": 2023,
       "n": 99,
@@ -575,7 +575,7 @@
         }
       ]
     },
-    "samenstelling_kop": "Aandeel vrouw (geslacht) is 38% in cohort 2023, tegen 56% bij alle wo-masters",
+    "samenstelling_kop": "Aandeel vrouw (geslacht) is 38% in cohort 2023, tegen 56% bij alle wo-masters van Demo-instelling (21PL)",
     "tegels": [
       {
         "prov": "Groningen",
@@ -688,7 +688,7 @@
     ],
     "herkomst_kop": "68% woont in Noord-Holland",
     "noot_volume": "Eerstejaars van de opleiding (hoofdinschrijving, voltijd, geen schakelprogramma). Herkomst: bachelordiploma van de instelling uit de inschrijvingen; anders de hoogste vooropleiding binnen het ho. Groepen onder 10 vallen onder overig. Andere vormen (alle cohorten): deeltijd 18; die tellen hier niet mee.",
-    "noot_samenstelling": "Cohort 2023 tegen alle wo-masters; aandeel van de eerstejaars per groep. Groepen onder 10 vallen onder overig.",
+    "noot_samenstelling": "Cohort 2023 tegen alle wo-masters van Demo-instelling (21PL); aandeel van de eerstejaars per groep. Groepen onder 10 vallen onder overig.",
     "noot_herkomst": "Woonplaats van eerstejaars 2019–2023 met een Nederlandse postcode (n = 507). Provincie benaderd uit de postcode."
   },
   "eerste": null,
@@ -844,7 +844,7 @@
         "leeg": false
       }
     ],
-    "rend_kop": "Diploma binnen 2 jaar: 70% in cohort 2021; 50% bij alle wo-masters",
+    "rend_kop": "Diploma binnen 2 jaar: 70% in cohort 2021; 50% bij alle wo-masters van Demo-instelling (21PL)",
     "duur": [
       {
         "jr": 1,
@@ -1233,7 +1233,7 @@
     },
     {
       "t": "Vergelijking",
-      "d": "alle wo-masters (voltijd) van Demo-instelling (21PL), zonder deze opleiding."
+      "d": "alle wo-masters van Demo-instelling (21PL) (voltijd), zonder deze opleiding."
     },
     {
       "t": "Venster",

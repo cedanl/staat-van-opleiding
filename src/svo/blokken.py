@@ -119,8 +119,13 @@ def eerste_max(waarden: list) -> int | None:
 
 
 # ---- hoofdfunctie ---------------------------------------------------------------------------------------------------
-def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) -> dict:
-    """Bereken alles voor een opleiding en geef het datamodel (dict) voor het template."""
+def bouw_factsheet(
+    inst: Instelling, opl: Opleiding, assets: str | None = None, logo: str | None = None
+) -> dict:
+    """Bereken alles voor een opleiding en geef het datamodel (dict) voor het template.
+
+    `logo` is een data-URI van het instellingslogo (zie `logo.logo_data_uri`); zonder logo staat de
+    sleutel `meta.logo` er niet."""
     if opl.coh.height == 0:
         raise ValueError(f"Geen eerstejaars-cohort voor {opl.naam} ({opl.vorm})")
     verrijk_opleiding(inst, opl)
@@ -975,17 +980,17 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
         "kolommen": kolommen,
         "regels": [
             {"id": "uitval_nieuw", "r": "Uitval: nieuwste cohort",
-             "d": f"nieuwste cohort (minstens {MIN_N_REGEL}) tegen {vgl_kort}", "drempel": "5 pp"},
+             "d": f"nieuwste cohort (minstens {MIN_N_REGEL}) tegen {opl.vgl_type}", "drempel": "5 pp"},
             {"id": "uitval_vgl", "r": "Uitval: 3 cohorten",
-             "d": f"laatste 3 cohorten samen tegen {vgl_kort}", "drempel": "5 pp"},
+             "d": f"laatste 3 cohorten samen tegen {opl.vgl_type}", "drempel": "5 pp"},
             {"id": "rend_nieuw", "r": "Rendement: nieuwste cohort",
-             "d": f"nieuwste cohort (minstens {MIN_N_REGEL}) tegen {vgl_kort}", "drempel": "5 pp"},
+             "d": f"nieuwste cohort (minstens {MIN_N_REGEL}) tegen {opl.vgl_type}", "drempel": "5 pp"},
             {"id": "rend_vgl", "r": "Rendement: 3 cohorten",
-             "d": f"laatste 3 cohorten samen tegen {vgl_kort}", "drempel": "5 pp"},
+             "d": f"laatste 3 cohorten samen tegen {opl.vgl_type}", "drempel": "5 pp"},
             {"id": "switch_nieuw", "r": "Switch: nieuwste cohort",
-             "d": f"nieuwste cohort (minstens {MIN_N_REGEL}) tegen {vgl_kort}", "drempel": "3 pp"},
+             "d": f"nieuwste cohort (minstens {MIN_N_REGEL}) tegen {opl.vgl_type}", "drempel": "3 pp"},
             {"id": "switch_vgl", "r": "Switch: 3 cohorten",
-             "d": f"laatste 3 cohorten samen (zelfde niveau) tegen {vgl_kort}", "drempel": "3 pp"},
+             "d": f"laatste 3 cohorten samen (zelfde niveau) tegen {opl.vgl_type}", "drempel": "3 pp"},
             {"id": "instroom", "r": "Instroom verandert",
              "d": "laatste cohort tegen het gemiddelde van de 3 daarvoor", "drempel": "20%"},
             {"id": "groep_kloof", "r": "Verschil tussen groepen",
@@ -1074,6 +1079,7 @@ def bouw_factsheet(inst: Instelling, opl: Opleiding, assets: str | None = None) 
             "uitval_label": uitval_label,
             "rend_label": rend_label,
             "assets": assets,
+            **({"logo": logo} if logo else {}),
         },
         "lead": lead,
         "opvallend": opvallend,

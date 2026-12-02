@@ -161,8 +161,9 @@ class Opleiding:
     rend_kpi: int
     herinschr: bool
     horizon: int  # status op nominaal + 1
-    vgl_kort: str
+    vgl_kort: str  # "alle wo-bachelors van <instelling>"
     vgl_lang: str
+    vgl_type: str  # "alle wo-bachelors": de vergelijkingsgroep zonder instelling, voor smalle plekken
     coh: pl.DataFrame = field(repr=False, default=None)
     vgl: pl.DataFrame = field(repr=False, default=None)
 
@@ -233,8 +234,9 @@ def kies_opleiding(inst: Instelling, naam: str, vorm: str | None = None) -> Ople
         rend_kpi=rend_kpi,
         herinschr=typ in ("wo_ba", "hbo_ba"),
         horizon=nom + 1,
-        vgl_kort=f"alle {TYPE_MV[typ]}",
-        vgl_lang=f"alle {TYPE_MV[typ]} ({vorm}) van {inst.inst_naam}, zonder deze opleiding",
+        vgl_kort=f"alle {TYPE_MV[typ]} van {inst.inst_naam}",
+        vgl_type=f"alle {TYPE_MV[typ]}",
+        vgl_lang=f"alle {TYPE_MV[typ]} van {inst.inst_naam} ({vorm}), zonder deze opleiding",
     )
     ca = inst.coh_alle
     opl.coh = ca.filter(pl.col("code") == code, pl.col("vorm") == vorm)

@@ -9,8 +9,8 @@
     "croho_extra": [],
     "instelling": "Demo-instelling (21PL)",
     "demo": true,
-    "vgl_kort": "alle wo-bachelors",
-    "vgl_lang": "alle wo-bachelors (voltijd) van Demo-instelling (21PL), zonder deze opleiding",
+    "vgl_kort": "alle wo-bachelors van Demo-instelling (21PL)",
+    "vgl_lang": "alle wo-bachelors van Demo-instelling (21PL) (voltijd), zonder deze opleiding",
     "min_n": 10,
     "min_n_regel": 30,
     "peildatum": "1 oktober 2023",
@@ -39,13 +39,13 @@
       "id": "ctx",
       "soort": "context",
       "kort": "Ter vergelijking",
-      "tekst": "Uitval na 1 jaar, cohorten 2020–2022: 83% (n = 286), bij alle wo-bachelors 86%. Dat verschil is niet zeker."
+      "tekst": "Uitval na 1 jaar, cohorten 2020–2022: 83% (n = 286), bij alle wo-bachelors van Demo-instelling (21PL) 86%. Dat verschil is niet zeker."
     },
     {
       "id": "ctx",
       "soort": "context",
       "kort": "Ter vergelijking",
-      "tekst": "Diploma binnen 4 jaar (herinschrijvers), cohorten 2017–2019: 22% (n = 41), bij alle wo-bachelors 11%. Dat verschil is niet zeker."
+      "tekst": "Diploma binnen 4 jaar (herinschrijvers), cohorten 2017–2019: 22% (n = 41), bij alle wo-bachelors van Demo-instelling (21PL) 11%. Dat verschil is niet zeker."
     }
   ],
   "kerncijfers": [
@@ -214,7 +214,7 @@
     }
   ],
   "instroom": {
-    "kop": "124 eerstejaars in 2023: +30% t.o.v. gemiddeld 95 in de drie jaar ervoor; bij alle wo-bachelors −10%",
+    "kop": "124 eerstejaars in 2023: +30% t.o.v. gemiddeld 95 in de drie jaar ervoor; bij alle wo-bachelors van Demo-instelling (21PL) −10%",
     "nieuw": {
       "jaar": 2023,
       "n": 124,
@@ -405,7 +405,7 @@
         }
       ]
     },
-    "samenstelling_kop": "Aandeel vrouw (geslacht) is 31% in cohort 2023, tegen 54% bij alle wo-bachelors",
+    "samenstelling_kop": "Aandeel vrouw (geslacht) is 31% in cohort 2023, tegen 54% bij alle wo-bachelors van Demo-instelling (21PL)",
     "tegels": [
       {
         "prov": "Groningen",
@@ -518,11 +518,11 @@
     ],
     "herkomst_kop": "71% woont in Noord-Holland",
     "noot_volume": "Eerstejaars van de opleiding (hoofdinschrijving, voltijd, geen schakelprogramma). Alle eerstejaars zijn voltijd.",
-    "noot_samenstelling": "Cohort 2023 tegen alle wo-bachelors; aandeel van de eerstejaars per groep. Groepen onder 10 vallen onder overig.",
+    "noot_samenstelling": "Cohort 2023 tegen alle wo-bachelors van Demo-instelling (21PL); aandeel van de eerstejaars per groep. Groepen onder 10 vallen onder overig.",
     "noot_herkomst": "Woonplaats van eerstejaars 2019–2023 met een Nederlandse postcode (n = 456). Provincie benaderd uit de postcode."
   },
   "eerste": {
-    "kop": "Cohort 2022: 83% stopt in het eerste jaar; 86% bij alle wo-bachelors",
+    "kop": "Cohort 2022: 83% stopt in het eerste jaar; 86% bij alle wo-bachelors van Demo-instelling (21PL)",
     "uitval": {
       "jaar": 2022,
       "n": 100,
@@ -602,7 +602,7 @@
       "nv3": 1740,
       "venster": "2020–2022",
       "leeg": false,
-      "kop": "0% switcht binnen 1 jaar naar een andere bachelor (cohort 2022); 1% bij alle wo-bachelors"
+      "kop": "0% switcht binnen 1 jaar naar een andere bachelor (cohort 2022); 1% bij alle wo-bachelors van Demo-instelling (21PL)"
     },
     "route": [
       {
@@ -649,7 +649,7 @@
     "voor_feb": 13.924051,
     "n_uitv": 237,
     "feb_kop": "14% van de uitvallers schreef zich al vóór 1 februari uit",
-    "noot_uitval": "Uitval = niet ingeschreven bij de instelling op 1 oktober van jaar 2 en geen diploma (vaste horizon). Vergelijking: alle wo-bachelors (voltijd) van Demo-instelling (21PL), zonder deze opleiding. Sparkline: laatste 6 waarneembare cohorten, zonder as.",
+    "noot_uitval": "Uitval = niet ingeschreven bij de instelling op 1 oktober van jaar 2 en geen diploma (vaste horizon). Vergelijking: alle wo-bachelors van Demo-instelling (21PL) (voltijd), zonder deze opleiding. Sparkline: laatste 6 waarneembare cohorten, zonder as.",
     "noot_switch": "Switch = op 1 oktober van jaar 2 ingeschreven bij een andere opleiding van hetzelfde niveau, niet meer bij deze. Noemer = alle eerstejaars van waarneembare cohorten.",
     "noot_route": "Uitkomst op 1 oktober van jaar 2, cohorten 2020–2022. Doorgaan = nog in deze opleiding of al diploma. Cellen onder 10 (en zo nodig de kleinste andere) vallen onder overig.",
     "noot_feb": "Uitvallers uit cohorten 2020–2022 (n = 237). Uitschrijven per 31 augustus betekent: niet opnieuw ingeschreven. Alleen een uitschrijving vóór 1 februari zegt iets over vroeg stoppen."
@@ -852,7 +852,7 @@
         "leeg": false
       }
     ],
-    "rend_kop": "Diploma binnen 4 jaar (herinschrijvers): 32% in cohort 2019; 13% bij alle wo-bachelors",
+    "rend_kop": "Diploma binnen 4 jaar (herinschrijvers): 32% in cohort 2019; 13% bij alle wo-bachelors van Demo-instelling (21PL)",
     "duur": [
       {
         "jr": 1,
@@ -1363,7 +1363,7 @@
     },
     {
       "t": "Vergelijking",
-      "d": "alle wo-bachelors (voltijd) van Demo-instelling (21PL), zonder deze opleiding."
+      "d": "alle wo-bachelors van Demo-instelling (21PL) (voltijd), zonder deze opleiding."
     },
     {
       "t": "Venster",
