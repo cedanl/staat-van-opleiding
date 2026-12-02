@@ -14,11 +14,17 @@ Gepoolde cijfers van 3 cohorten staan als kleine context eronder. Maximaal 4 bee
 
 1. **Samenvatting**: vier tegels met dezelfde opbouw (instroom, uitval of gestopt, rendement, switch; bij instroom tonen de balken de groei t.o.v. de 3 jaar ervoor), wat opvalt (vaste regels)
 2. **Instroom**: nieuwste cohort met sparkline (master: ook herkomst), samenstelling tegen de vergelijkingsgroep, woonplaats
-3. **Studiesucces**: eerste jaar (alleen Ad en bachelor: uitval, switch, uitkomst per vooropleiding),
-   status op nominaal + 1 (opleiding tegen vergelijking), rendement per venster, doorstroom naar een master
-   (master: studieduur in plaats van het eerste jaar en de doorstroom)
-4. **Groepen en bijlage**: verschil in uitval tussen groepen (vaste vergelijkingen met 95%-betrouwbaarheidsinterval),
-   kengetallen van de laatste 6 cohorten, definities en regels in kleine tekst
+3. **Studiesucces**: vier blokken, elk met precies één beeld en een kop die het antwoord geeft. Ad en bachelor: waar
+   staat het nieuwste cohort na 1 jaar (stapelbalk, opleiding tegen vergelijking), waar na nominaal + 1 (zelfde vorm),
+   rendement per venster (3/4/5 jaar: per venster twee kolommen) en doorstroom naar een master (tegel in de opbouw van
+   pagina 1). Master: studieduur, stand na nominaal + 1, rendement per venster en gestopt zonder diploma
+4. **Groepen en bijlage**: per vaste vergelijking (bijv. mannen tegen vrouwen) twee balken met percentage en n en het
+   oordeel in woorden ("18 procentpunt meer uitval" of "geen duidelijk verschil"; het 95%-interval staat alleen in de
+   noot), kengetallen van de laatste 6 cohorten, definities en regels in kleine tekst
+
+Toegankelijkheid: niets kleiner dan 7 pt, tekstcontrast minstens 4,5:1 (WCAG AA; in gekleurde segmenten wit of zwart
+naar contrast), `lang="nl"`, documenttitel "Factsheet {opleiding} · {instelling}", een getagde PDF met bladwijzers en
+bij elke grafiek een beschrijving (`role="img"` met `aria-label`); decoratieve bogen en illustraties zijn verborgen.
 
 Geen AI: vaste regels bepalen wat opvalt. Een regel slaat alleen aan bij genoeg studenten
 (minstens 30), een effect boven de drempel en een 95%-betrouwbaarheidsinterval zonder nul. Afwijking
