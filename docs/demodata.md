@@ -5,7 +5,7 @@
 
 | Bestand | Instelling | Opleidingen |
 |---|---|---|
-| `DEMO_wo_99DU_1cho.csv` | Demo-universiteit (`99DU`) | 18 wo-bachelors (11 tot ~400 eerstejaars, waarvan 3 onder 30), 12 wo-masters (8 van 60 EC, 4 van 120 EC; 1 onder 30) |
+| `DEMO_wo_99DU_1cho.csv` | Demo-universiteit (`99DU`) | 18 wo-bachelors (~8 tot ~400 eerstejaars, waarvan 3 onder 30), 12 wo-masters (8 van 60 EC, 4 van 120 EC; 1 onder 10) |
 | `DEMO_hbo_99DH_1cho.csv` | Hogeschool Demo (`99DH`) | 18 hbo-bachelors (4 ook in deeltijd), 3 Ad's, 3 hbo-masters (deeltijd, 60 EC) |
 
 Alles is verzonnen: geen echte personen of studentdata, geen bestaande instelling of BRIN (`99DU`, `99DH` en
