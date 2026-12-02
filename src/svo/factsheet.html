@@ -532,9 +532,9 @@ function balklijst(host, {items, rest, totaal, kleur=C.blauw, leegTekst}) {
   // doorstroom (bachelor en Ad) of gestopt (master): een tegel in dezelfde opbouw als op pagina 1
   const ex = h("div"); ex.style.cssText = "flex:none;display:flex;flex-direction:column;margin-top:2.5mm";
   if (e1 && !sb.door) {   // hbo-bachelor: studieduur van de afgestudeerden (de doorstroom naar een master ligt buiten de instelling)
-    blok(g, {pil:"Studieduur", kleur:3, kop:sb.duur_kop, illu:"kalender", noot:sb.noot_duur, leeg: sb.duur_leeg,
-      extra: (() => { const e = h("div", "grafiek"); e.style.cssText = "flex:none;height:60px;margin-top:2.5mm";
-        const teken = () => { e.innerHTML = ""; studieduur(e, sb, P3.sbh); }; P3.teken.push(teken); tekenaars.push(teken); return e; })()});
+    const e = h("div", "grafiek"); e.style.cssText = "flex:none;margin-top:2.5mm";
+    tekenaars.push(() => duurBalken(e, sb));
+    blok(g, {pil:"Studieduur", kleur:3, kop:sb.duur_kop, illu:"kalender", noot:sb.noot_duur, leeg: sb.duur_leeg, extra: e});
   } else if (e1) {
     const ob = sb.door;
     const vervolg = ob.vervolg || (M.type === "ad" ? "bachelor" : "master");
@@ -571,6 +571,14 @@ function rendement(host, rend) {
   host.style.height = hs.reduce((a, x) => a + x, 0) + GAP * (delen.length - 1) + "px";
   const [s, w] = svgIn(host, "Diploma binnen een aantal jaar. " + delen.map(d => balkAria(d.rijen, d.kop)).join(". "));
   let y = 0; delen.forEach((d, i) => { balkenIn(s, w, y, d.rijen, {kop: d.kop, kopVet: true}); y += hs[i] + GAP; });
+}
+// studieduur in een smalle kolom (hbo-bachelor): per aantal studiejaren een balk op 0-100%, binnen de nominale duur blauw
+function duurBalken(host, sb) {
+  const laatste = sb.duur.map(q => q.nominaal).lastIndexOf(true);   // de nominale duur zelf krijgt "(nominaal)"
+  const rijen = sb.duur.map((q, i) => ({label: q.groep + (i === laatste ? " (nominaal)" : ""), val: q.aandeel, fill: q.nominaal ? C.blauw : C.sblauw}));
+  host.style.height = 3 + rijen.length * (LH + 1 + BH + 4) + "px";
+  const [s, w] = svgIn(host, `Studiejaren tot het diploma, nominaal ${M.nominaal_tekst}: ` + rijen.map(r => `${r.label} ${pct(r.val)}`).join(", "));
+  balkenIn(s, w, 0, rijen);
 }
 // studieduur (master): een stapelbalk zoals de stand na 1 jaar en op nominaal + 1; donkerblauw = binnen de nominale duur
 function studieduur(host, sb, sbh = SBH) {
